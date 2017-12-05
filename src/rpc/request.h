@@ -86,8 +86,14 @@ public:
     //! dispatchers like the wallet's replace it with their own.
     std::any context;
     JSONRPCVersion m_json_version = JSONRPCVersion::V1_LEGACY;
+<<<<<<< HEAD
     //! Set at the end of a successful parse() of a JSON-RPC 2.0 request without an "id" member.
     bool m_notification{false};
+||||||| parent of 3f9732d4be6 (ipc: Add capnp wrappers for stable Chain and UnstableChain interfaces)
+=======
+    // Note: If you add fields to this struct, you should also update the
+    // JSONRPCRequest struct in ipc/capnp/chain.capnp.
+>>>>>>> 3f9732d4be6 (ipc: Add capnp wrappers for stable Chain and UnstableChain interfaces)
 
     void parse(const UniValue& valRequest);
     [[nodiscard]] bool IsNotification() const { return m_notification; };
