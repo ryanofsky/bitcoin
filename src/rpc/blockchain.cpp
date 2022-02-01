@@ -1025,10 +1025,22 @@ static std::optional<kernel::CCoinsStats> GetUTXOStats(const CCoinsViewDB& view,
     // Use CoinStatsIndex if it is provided and a hash_type of MuHash or None was requested.
     if ((hash_type == kernel::CoinStatsHashType::MUHASH || hash_type == kernel::CoinStatsHashType::NONE) && coin_stats_index) {
         if (pindex) {
+<<<<<<< HEAD
             return coin_stats_index->LookUpStats(*pindex);
+||||||| parent of b99303dd3db (indexes, refactor: Remove remaining CBlockIndex* pointers from indexing code)
+            return g_coin_stats_index->LookUpStats(*pindex);
+=======
+            return g_coin_stats_index->LookUpStats({pindex->GetBlockHash(), pindex->nHeight});
+>>>>>>> b99303dd3db (indexes, refactor: Remove remaining CBlockIndex* pointers from indexing code)
         } else {
             CBlockIndex& block_index = *CHECK_NONFATAL(WITH_LOCK(::cs_main, return blockman.LookupBlockIndex(view.GetBestBlock())));
+<<<<<<< HEAD
             return coin_stats_index->LookUpStats(block_index);
+||||||| parent of b99303dd3db (indexes, refactor: Remove remaining CBlockIndex* pointers from indexing code)
+            return g_coin_stats_index->LookUpStats(block_index);
+=======
+            return g_coin_stats_index->LookUpStats({block_index.GetBlockHash(), block_index.nHeight});
+>>>>>>> b99303dd3db (indexes, refactor: Remove remaining CBlockIndex* pointers from indexing code)
         }
     }
 
@@ -2705,7 +2717,7 @@ static RPCMethod scanblocks()
                     WITH_LOCK(::cs_main, return chainman.ActiveChain()[start_block + amount_per_chunk]) :
                     stop_block;
 
-            if (index->LookupFilterRange(start_block, end_range, filters)) {
+            if (index->LookupFilterRange(start_block, {end_range->GetBlockHash(), end_range->nHeight}, filters)) {
                 for (const BlockFilter& filter : filters) {
                     // compare the elements-set with each filter
                     if (filter.GetFilter().MatchAny(needle_set)) {
@@ -3032,8 +3044,8 @@ static RPCMethod getblockfilter()
 
     BlockFilter filter;
     uint256 filter_header;
-    if (!index->LookupFilter(block_index, filter) ||
-        !index->LookupFilterHeader(block_index, filter_header)) {
+    if (!index->LookupFilter({block_index->GetBlockHash(), block_index->nHeight}, filter) ||
+        !index->LookupFilterHeader({block_index->GetBlockHash(), block_index->nHeight}, filter_header)) {
         int err_code;
         std::string errmsg = "Filter not found.";
 
