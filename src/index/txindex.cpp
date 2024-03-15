@@ -26,8 +26,13 @@
 #include <uint256.h>
 #include <util/fs.h>
 #include <util/log.h>
+<<<<<<< HEAD
 #include <util/string.h>
 #include <validation.h>
+||||||| parent of 7e6c3fb04aa (Remove direct index -> node dependency)
+#include <validation.h>
+=======
+>>>>>>> 7e6c3fb04aa (Remove direct index -> node dependency)
 
 #include <algorithm>
 #include <array>
@@ -135,8 +140,8 @@ void TxIndex::DB::WriteTxs(const interfaces::BlockInfo& block)
     WriteBatch(batch);
 }
 
-TxIndex::TxIndex(std::unique_ptr<interfaces::Chain> chain, size_t n_cache_size, bool f_memory, bool f_wipe)
-    : BaseIndex(std::move(chain), "txindex", "txidx"), m_db(std::make_unique<TxIndex::DB>(n_cache_size, f_memory, f_wipe))
+TxIndex::TxIndex(std::unique_ptr<interfaces::Chain> chain, node::BlockManager& blockman, size_t n_cache_size, bool f_memory, bool f_wipe)
+    : BaseIndex(std::move(chain), "txindex", "txidx"), m_db(std::make_unique<TxIndex::DB>(n_cache_size, f_memory, f_wipe)), m_blockman(blockman)
 {
     if (m_db->m_has_legacy) {
         LogInfo("txindex contains entries in the legacy format, which uses excessive disk space. "
@@ -193,6 +198,7 @@ std::optional<TxIndexResult> TxIndex::FindTx(const Txid& tx_hash) const
                                 GetName(), key.pos.block_seq, tx_hash.ToString());
             }
             LOCK(cs_main);
+<<<<<<< HEAD
             const CBlockIndex* block_index{m_chainstate->m_blockman.LookupBlockIndex(candidate_block_hash)};
             // Stale entries can remain after an unclean shutdown. Unknown blocks
             // cannot be in the active chain, so skip them.
@@ -204,9 +210,28 @@ std::optional<TxIndexResult> TxIndex::FindTx(const Txid& tx_hash) const
                 if (!in_active_chain) continue;
                 WarnAndThrowErr("%s: Block data %s unexpectedly unavailable for txid %s. Caused by data corruption?",
                                 GetName(), candidate_block_hash.ToString(), tx_hash.ToString());
+||||||| parent of 7e6c3fb04aa (Remove direct index -> node dependency)
+            const CBlockIndex* block_index{m_chainstate->m_blockman.LookupBlockIndex(candidate_block_hash)};
+            if (!block_index) {
+                LogWarning("Block index entry %s not found for txid %s", candidate_block_hash.ToString(), tx_hash.ToString());
+                continue;
+=======
+            const CBlockIndex* block_index{m_blockman.LookupBlockIndex(candidate_block_hash)};
+            if (!block_index) {
+                LogWarning("Block index entry %s not found for txid %s", candidate_block_hash.ToString(), tx_hash.ToString());
+                continue;
+>>>>>>> 7e6c3fb04aa (Remove direct index -> node dependency)
             }
             const FlatFilePos tx_position{block_index->nFile, block_index->nDataPos + key.pos.tx_offset_in_block};
+<<<<<<< HEAD
             candidates.emplace_back(tx_position, candidate_block_hash, key.pos.block_seq, in_active_chain);
+||||||| parent of 7e6c3fb04aa (Remove direct index -> node dependency)
+            candidates.emplace_back(tx_position, candidate_block_hash, key.pos.block_seq, m_chainstate->m_chain.Contains(*block_index));
+=======
+            bool in_active_chain{false};
+            m_chain->findBlock(candidate_block_hash, interfaces::FoundBlock().inActiveChain(in_active_chain));
+            candidates.emplace_back(tx_position, candidate_block_hash, key.pos.block_seq, in_active_chain);
+>>>>>>> 7e6c3fb04aa (Remove direct index -> node dependency)
         }
     }
 
@@ -214,7 +239,7 @@ std::optional<TxIndexResult> TxIndex::FindTx(const Txid& tx_hash) const
     std::ranges::sort(candidates, std::greater{}, [](const Candidate& c) { return std::pair{c.in_active_chain, c.block_seq}; });
 
     for (const auto& candidate : candidates) {
-        AutoFile file{m_chainstate->m_blockman.OpenBlockFile(candidate.tx_position, /*fReadOnly=*/true)};
+        AutoFile file{m_blockman.OpenBlockFile(candidate.tx_position, /*fReadOnly=*/true)};
         if (file.IsNull()) {
             WarnAndThrowErr("%s: Failed to open block file for txid %s at %s in block %s",
                             GetName(), tx_hash.ToString(), candidate.tx_position.ToString(), candidate.block_hash.ToString());
@@ -247,7 +272,7 @@ std::optional<TxIndexResult> TxIndex::FindLegacyTx(const Txid& tx_hash) const
         return std::nullopt;
     }
 
-    AutoFile file{m_chainstate->m_blockman.OpenBlockFile(postx, /*fReadOnly=*/true)};
+    AutoFile file{m_blockman.OpenBlockFile(postx, /*fReadOnly=*/true)};
     if (file.IsNull()) {
         WarnAndThrowErr("%s: Failed to open block file for txid %s at %s",
                         GetName(), tx_hash.ToString(), postx.ToString());

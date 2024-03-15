@@ -2013,13 +2013,29 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     // ********************************************************* Step 8: start indexers
 
     if (args.GetBoolArg("-txindex", DEFAULT_TXINDEX)) {
+<<<<<<< HEAD
         node.txindex = MakeIndex<TxIndex>(interfaces::MakeChain(node), index_cache_sizes.tx_index, /*f_memory=*/false, do_reindex);
         node.indexes.emplace_back(node.txindex.get());
+||||||| parent of 7e6c3fb04aa (Remove direct index -> node dependency)
+        g_txindex = std::make_unique<TxIndex>(interfaces::MakeChain(node), index_cache_sizes.tx_index, false, do_reindex);
+        node.indexes.emplace_back(g_txindex.get());
+=======
+        g_txindex = std::make_unique<TxIndex>(interfaces::MakeChain(node), chainman.m_blockman, index_cache_sizes.tx_index, false, do_reindex);
+        node.indexes.emplace_back(g_txindex.get());
+>>>>>>> 7e6c3fb04aa (Remove direct index -> node dependency)
     }
 
     if (args.GetBoolArg("-txospenderindex", DEFAULT_TXOSPENDERINDEX)) {
+<<<<<<< HEAD
         node.txospenderindex = MakeIndex<TxoSpenderIndex>(interfaces::MakeChain(node), index_cache_sizes.txospender_index, /*f_memory=*/false, do_reindex);
         node.indexes.emplace_back(node.txospenderindex.get());
+||||||| parent of 7e6c3fb04aa (Remove direct index -> node dependency)
+        g_txospenderindex = std::make_unique<TxoSpenderIndex>(interfaces::MakeChain(node), index_cache_sizes.txospender_index, false, do_reindex);
+        node.indexes.emplace_back(g_txospenderindex.get());
+=======
+        g_txospenderindex = std::make_unique<TxoSpenderIndex>(interfaces::MakeChain(node), chainman.m_blockman, index_cache_sizes.txospender_index, false, do_reindex);
+        node.indexes.emplace_back(g_txospenderindex.get());
+>>>>>>> 7e6c3fb04aa (Remove direct index -> node dependency)
     }
 
     for (const auto& filter_type : g_enabled_filter_types) {
