@@ -10,6 +10,7 @@
 #include <interfaces/chain.h>
 #include <interfaces/types.h>
 #include <kernel/types.h>
+#include <logging.h>
 #include <node/abort.h>
 #include <node/blockstorage.h>
 #include <node/context.h>
@@ -22,7 +23,14 @@
 #include <undo.h>
 #include <util/check.h>
 #include <util/fs.h>
+<<<<<<< HEAD
 #include <util/log.h>
+||||||| parent of 974c2daa314 (refactor: Pass Logger instances to kernel objects)
+#include <util/log.h>
+#include <util/string.h>
+=======
+#include <util/string.h>
+>>>>>>> 974c2daa314 (refactor: Pass Logger instances to kernel objects)
 #include <util/thread.h>
 #include <util/threadinterrupt.h>
 #include <util/time.h>
@@ -65,7 +73,7 @@ CBlockLocator GetLocator(interfaces::Chain& chain, const uint256& block_hash)
 }
 
 BaseIndex::DB::DB(const fs::path& path, size_t n_cache_size, bool f_memory, bool f_wipe, bool f_obfuscate, bool f_bloom) :
-    CDBWrapper{DBParams{
+    CDBWrapper{LogInstance(), DBParams{
         .path = path,
         .cache_bytes = n_cache_size,
         .memory_only = f_memory,
