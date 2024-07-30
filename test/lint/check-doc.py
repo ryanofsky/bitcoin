@@ -12,10 +12,27 @@ from subprocess import check_output
 import os
 import re
 
+<<<<<<< HEAD
+||||||| parent of 1ffa1b630a2 (doc: Add detailed ArgsManager type flag documention)
+FOLDER_GREP = 'src'
+FOLDER_TEST = 'src/test/'
+=======
+FOLDER_GREP = 'src'
+EXCLUDE_PATHS = ['src/test/', 'src/common/args.h']
+EXCLUDE_ARGS = ' '.join(f"':(exclude){path}'" for path in EXCLUDE_PATHS)
+>>>>>>> 1ffa1b630a2 (doc: Add detailed ArgsManager type flag documention)
 REGEX_ARG = r'\b(?:GetArg|GetArgs|GetBoolArg|GetIntArg|GetPathArg|IsArgSet|get_net)\("(-[^"]+)"'
 REGEX_DOC = r'AddArg\("(-[^"=]+?)(?:=|")'
+<<<<<<< HEAD
 CMD_ROOT_DIR = "src"
 CMD_GREP_ARGS = r"git grep --perl-regexp '{}' -- {} ':(exclude)src/test/'".format(REGEX_ARG, CMD_ROOT_DIR)
+||||||| parent of 1ffa1b630a2 (doc: Add detailed ArgsManager type flag documention)
+CMD_ROOT_DIR = '$(git rev-parse --show-toplevel)/{}'.format(FOLDER_GREP)
+CMD_GREP_ARGS = r"git grep --perl-regexp '{}' -- {} ':(exclude){}'".format(REGEX_ARG, CMD_ROOT_DIR, FOLDER_TEST)
+=======
+CMD_ROOT_DIR = '$(git rev-parse --show-toplevel)/{}'.format(FOLDER_GREP)
+CMD_GREP_ARGS = f"git grep --perl-regexp '{REGEX_ARG}' -- {CMD_ROOT_DIR} {EXCLUDE_ARGS}"
+>>>>>>> 1ffa1b630a2 (doc: Add detailed ArgsManager type flag documention)
 CMD_GREP_WALLET_ARGS = r"git grep --function-context 'void WalletInit::AddWalletOptions' -- {} | grep AddArg".format(CMD_ROOT_DIR)
 CMD_GREP_WALLET_HIDDEN_ARGS = r"git grep --function-context 'void DummyWalletInit::AddWalletOptions' -- {}".format(CMD_ROOT_DIR)
 CMD_GREP_DOCS = r"git grep --perl-regexp '{}' {}".format(REGEX_DOC, CMD_ROOT_DIR)
