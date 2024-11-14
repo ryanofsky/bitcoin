@@ -12,6 +12,7 @@ from subprocess import check_output
 import os
 import re
 
+<<<<<<< HEAD
 # Settings can be registered and retrieved either by calling ArgsManager methods
 # with the setting name, or through Setting types declared in settings
 # namespaces in _settings.h files. Both forms can be used in the same program,
@@ -27,9 +28,24 @@ REGEX_SUMMARY_CONSTANT = r'\bconstexpr char {}\[\]\{{"([^"=(]+)'
 # Retrieval through Get() or Value(), directly or through an As<T> accessor.
 REGEX_SETTING_ARG = r'\bsettings::(\w+)::(?:As\w*(?:<[^()]*>)?::)?(?:Get|Value)\('
 REGEX_SETTING_DOC = r'\bsettings::(\w+)(?:::Hidden)?::Register\('
+||||||| parent of c254f42016f (lint: Fixes for _settings.h headers)
+REGEX_ARG = r'\b(?:GetArg|GetArgs|GetBoolArg|GetIntArg|GetPathArg|IsArgSet|get_net)\("(-[^"]+)"'
+REGEX_DOC = r'AddArg\("(-[^"=]+?)(?:=|")'
+=======
+REGEX_ARG = r'(\w+Setting)::Get'
+REGEX_DOC = r'(\w+Setting)::Register'
+>>>>>>> c254f42016f (lint: Fixes for _settings.h headers)
 CMD_ROOT_DIR = "src"
+<<<<<<< HEAD
 CMD_GREP = r"git grep --perl-regexp '{}' -- {}"
 CMD_GREP_WALLET_ARGS = r"git grep --function-context 'void WalletInit::AddWalletOptions' -- {}".format(CMD_ROOT_DIR)
+||||||| parent of c254f42016f (lint: Fixes for _settings.h headers)
+CMD_GREP_ARGS = r"git grep --perl-regexp '{}' -- {} ':(exclude)src/test/'".format(REGEX_ARG, CMD_ROOT_DIR)
+CMD_GREP_WALLET_ARGS = r"git grep --function-context 'void WalletInit::AddWalletOptions' -- {} | grep AddArg".format(CMD_ROOT_DIR)
+=======
+CMD_GREP_ARGS = r"git grep --perl-regexp '{}' -- {} ':(exclude)src/test/'".format(REGEX_ARG, CMD_ROOT_DIR)
+CMD_GREP_WALLET_ARGS = r"git grep --function-context 'void WalletInit::AddWalletOptions' -- {} | grep 'Setting::Register'".format(CMD_ROOT_DIR)
+>>>>>>> c254f42016f (lint: Fixes for _settings.h headers)
 CMD_GREP_WALLET_HIDDEN_ARGS = r"git grep --function-context 'void DummyWalletInit::AddWalletOptions' -- {}".format(CMD_ROOT_DIR)
 # list unsupported, deprecated and duplicate args as they need no documentation
 SET_DOC_OPTIONAL = set(['-h', '-?', '-dbcrashratio', '-forcecompactdb', '-ipcconnect', '-ipcchild'])
@@ -94,8 +110,16 @@ def lint_missing_hidden_wallet_args():
     wallet_args = check_output(CMD_GREP_WALLET_ARGS, shell=True, text=True)
     wallet_hidden_args = check_output(CMD_GREP_WALLET_HIDDEN_ARGS, shell=True, text=True)
 
+<<<<<<< HEAD
     wallet_args = find_args(wallet_args, REGEX_DOC, REGEX_SETTING_DOC, names)
     wallet_hidden_args = find_args(wallet_hidden_args, r'    "([^"=]+)', REGEX_SETTING_DOC, names)
+||||||| parent of c254f42016f (lint: Fixes for _settings.h headers)
+    wallet_args = set(re.findall(re.compile(REGEX_DOC), wallet_args))
+    wallet_hidden_args = set(re.findall(re.compile(r'    "([^"=]+)'), wallet_hidden_args))
+=======
+    wallet_args = set(re.findall(re.compile(REGEX_DOC), wallet_args))
+    wallet_hidden_args = set(re.findall(re.compile(r'([A-Za-z0-9]+Setting)Hidden::Register'), wallet_hidden_args))
+>>>>>>> c254f42016f (lint: Fixes for _settings.h headers)
 
     hidden_missing = wallet_args.difference(wallet_hidden_args)
     if hidden_missing:
