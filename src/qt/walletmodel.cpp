@@ -39,7 +39,6 @@
 
 using wallet::CCoinControl;
 using wallet::CRecipient;
-using wallet::DEFAULT_DISABLE_WALLET;
 
 WalletModel::WalletModel(std::unique_ptr<interfaces::Wallet> wallet, ClientModel& client_model, const PlatformStyle *platformStyle, QObject *parent) :
     QObject(parent),
@@ -553,7 +552,13 @@ void WalletModel::displayAddress(std::string sAddress) const
 
 bool WalletModel::isWalletEnabled()
 {
+<<<<<<< HEAD
    return !wallet::settings::DisableWallet::Get(gArgs);
+||||||| parent of 4e572ad9faf (init, refactor: Prepare AddArg calls for scripted-diff)
+   return !gArgs.GetBoolArg("-disablewallet", DEFAULT_DISABLE_WALLET);
+=======
+   return !gArgs.GetBoolArg("-disablewallet", wallet::DEFAULT_DISABLE_WALLET);
+>>>>>>> 4e572ad9faf (init, refactor: Prepare AddArg calls for scripted-diff)
 }
 
 QString WalletModel::getWalletName() const
