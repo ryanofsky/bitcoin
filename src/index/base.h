@@ -8,6 +8,7 @@
 #include <attributes.h>
 #include <dbwrapper.h>
 #include <interfaces/chain.h>
+#include <interfaces/types.h>
 #include <kernel/cs_main.h>
 #include <sync.h>
 #include <uint256.h>
@@ -33,10 +34,19 @@ struct IndexSummary {
     int best_block_height{0};
     uint256 best_block_hash;
 };
+<<<<<<< HEAD
 namespace interfaces {
 struct BlockRef;
 }
 namespace util::log {
+||||||| parent of d95fc9cc7c6 (kernel: Remove BlockInfo from kernel)
+namespace interfaces {
+struct BlockRef;
+}
+namespace util {
+=======
+namespace util {
+>>>>>>> d95fc9cc7c6 (kernel: Remove BlockInfo from kernel)
 template <unsigned int num_params>
 struct FormatString;
 }
