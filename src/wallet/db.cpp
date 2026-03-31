@@ -7,7 +7,12 @@
 #include <common/args.h>
 #include <util/fs.h>
 #include <util/log.h>
+<<<<<<< HEAD
 #include <util/translation.h>
+||||||| parent of 73c1f852eba (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+=======
+#include <wallet/init_settings.h>
+>>>>>>> 73c1f852eba (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
 #include <wallet/db.h>
 
 #include <algorithm>
@@ -174,7 +179,7 @@ bool IsSQLiteFile(const fs::path& path)
 void ReadDatabaseArgs(const ArgsManager& args, DatabaseOptions& options)
 {
     // Override current options with args values, if any were specified
-    options.use_unsafe_sync = args.GetBoolArg("-unsafesqlitesync", options.use_unsafe_sync);
+    options.use_unsafe_sync = UnsafeSqliteSyncSetting::Get(args, options.use_unsafe_sync);
 }
 
 util::Result<void> MoveDatabase(std::unique_ptr<WalletDatabase>& db, const fs::path& dst_path, DatabaseOptions& opts)
