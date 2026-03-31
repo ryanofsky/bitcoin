@@ -149,7 +149,13 @@ bool ArgsManager::ReadConfigFiles(std::string& error, bool ignore_invalid_keys)
         }
         stream = std::ifstream{conf_path.std_path()};
         // If the file is explicitly specified, it must be readable
+<<<<<<< HEAD
         if (!settings::Conf::Value(*this).isNull() && !stream.good()) {
+||||||| parent of e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+        if (IsArgSet("-conf") && !stream.good()) {
+=======
+        if (!ConfSetting::Value(*this).isNull() && !stream.good()) {
+>>>>>>> e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
             error = strprintf("specified config file \"%s\" could not be opened.", fs::PathToString(conf_path));
             return false;
         }
@@ -229,7 +235,7 @@ bool ArgsManager::ReadConfigFiles(std::string& error, bool ignore_invalid_keys)
     // If datadir is changed in .conf file:
     ClearPathCache();
     if (!CheckDataDirOption(*this)) {
-        error = strprintf("specified data directory \"%s\" does not exist.", GetArg("-datadir", ""));
+        error = strprintf("specified data directory \"%s\" does not exist.", DataDirSetting::Get(*this));
         return false;
     }
     return true;

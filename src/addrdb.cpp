@@ -196,7 +196,13 @@ void ReadFromStream(AddrMan& addr, DataStream& ssPeers)
 
 util::Result<std::unique_ptr<AddrMan>> LoadAddrman(const NetGroupManager& netgroupman, const ArgsManager& args)
 {
+<<<<<<< HEAD
     auto check_addrman = std::clamp<int32_t>(settings::CheckAddrMan::Get(args, DEFAULT_ADDRMAN_CONSISTENCY_CHECKS), 0, 1000000);
+||||||| parent of e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+    auto check_addrman = std::clamp<int32_t>(args.GetIntArg("-checkaddrman", DEFAULT_ADDRMAN_CONSISTENCY_CHECKS), 0, 1000000);
+=======
+    auto check_addrman = std::clamp<int32_t>(CheckAddrManSetting::Get(args, DEFAULT_ADDRMAN_CONSISTENCY_CHECKS), 0, 1000000);
+>>>>>>> e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
     bool deterministic = HasTestOption(args, "addrman"); // use a deterministic addrman only for tests
 
     auto addrman{std::make_unique<AddrMan>(netgroupman, deterministic, /*consistency_check_ratio=*/check_addrman)};

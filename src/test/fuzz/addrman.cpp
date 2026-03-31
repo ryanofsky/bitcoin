@@ -32,7 +32,13 @@ const BasicTestingSetup* g_setup;
 
 int32_t GetCheckRatio()
 {
+<<<<<<< HEAD
     return std::clamp<int32_t>(settings::CheckAddrMan::Get(*g_setup->m_node.args, 0), 0, 1000000);
+||||||| parent of e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+    return std::clamp<int32_t>(g_setup->m_node.args->GetIntArg("-checkaddrman", 0), 0, 1000000);
+=======
+    return std::clamp<int32_t>(CheckAddrManSetting::Get(*g_setup->m_node.args, 0), 0, 1000000);
+>>>>>>> e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
 }
 } // namespace
 

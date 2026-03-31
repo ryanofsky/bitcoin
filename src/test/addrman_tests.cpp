@@ -38,7 +38,13 @@ static const bool DETERMINISTIC{true};
 
 static int32_t GetCheckRatio(const NodeContext& node_ctx)
 {
+<<<<<<< HEAD
     return std::clamp<int32_t>(settings::CheckAddrMan::Get(*node_ctx.args, 100), 0, 1000000);
+||||||| parent of e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+    return std::clamp<int32_t>(node_ctx.args->GetIntArg("-checkaddrman", 100), 0, 1000000);
+=======
+    return std::clamp<int32_t>(CheckAddrManSetting::Get(*node_ctx.args, 100), 0, 1000000);
+>>>>>>> e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
 }
 
 static CNetAddr ResolveIP(const std::string& ip)

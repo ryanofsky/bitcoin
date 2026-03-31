@@ -553,12 +553,18 @@ void WalletModel::displayAddress(std::string sAddress) const
 bool WalletModel::isWalletEnabled()
 {
 <<<<<<< HEAD
+<<<<<<< HEAD
    return !wallet::settings::DisableWallet::Get(gArgs);
 ||||||| parent of 4e572ad9faf (init, refactor: Prepare AddArg calls for scripted-diff)
    return !gArgs.GetBoolArg("-disablewallet", DEFAULT_DISABLE_WALLET);
 =======
    return !gArgs.GetBoolArg("-disablewallet", wallet::DEFAULT_DISABLE_WALLET);
 >>>>>>> 4e572ad9faf (init, refactor: Prepare AddArg calls for scripted-diff)
+||||||| parent of e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
+   return !gArgs.GetBoolArg("-disablewallet", wallet::DEFAULT_DISABLE_WALLET);
+=======
+   return !wallet::DisableWalletSetting::Get(gArgs);
+>>>>>>> e0db70d48bf (scripted-diff: Replace AddArgs / GetArgs calls with Setting Register / Get calls)
 }
 
 QString WalletModel::getWalletName() const
