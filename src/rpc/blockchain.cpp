@@ -34,7 +34,12 @@
 #include <node/block_template_manager.h>
 #include <node/blockstorage.h>
 #include <node/context.h>
+<<<<<<< HEAD
 #include <node/indexes.h>
+||||||| parent of 67cad9f5c7e (move-only: move node constants to settings header)
+=======
+#include <node/settings.h>
+>>>>>>> 67cad9f5c7e (move-only: move node constants to settings header)
 #include <node/utxo_snapshot.h>
 #include <node/warnings.h>
 #include <policy/feerate.h>
