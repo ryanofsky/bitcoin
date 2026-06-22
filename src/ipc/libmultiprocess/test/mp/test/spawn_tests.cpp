@@ -12,7 +12,6 @@
 #include <chrono>
 #include <compare>
 #include <condition_variable>
-#include <csignal>
 #include <cstdlib>
 <<<<<<< HEAD
 #include <fcntl.h>
@@ -25,18 +24,24 @@
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <sys/wait.h>
 #include <thread>
 #include <tuple>
-#include <unistd.h>
 #include <utility>
 #include <vector>
+
+#ifndef WIN32
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 namespace mp {
 namespace test {
 namespace {
 
 constexpr auto FAILURE_TIMEOUT = std::chrono::seconds{30};
+
+#ifndef WIN32
 
 // Poll for child process exit using waitpid(..., WNOHANG) until the child exits
 // or timeout expires. Returns true if the child exited and status_out was set.
@@ -57,13 +62,14 @@ static bool WaitPidWithTimeout(ProcessId pid, std::chrono::milliseconds timeout,
     return false;
 }
 
-} // namespace
-
 KJ_TEST("SpawnProcess does not run callback in child")
 {
     // This test is designed to fail deterministically if fd_to_args is invoked
     // in the post-fork child: a mutex held by another parent thread at fork
     // time appears locked forever in the child.
+    //
+    // This test is Unix-only: Windows uses CreateProcess (not fork), so the
+    // inherited-locked-mutex hazard does not apply there.
     std::mutex target_mutex;
     std::mutex control_mutex;
     std::condition_variable control_cv;
@@ -138,6 +144,7 @@ KJ_TEST("SpawnProcess throws on execvp failure")
         KJ_EXPECT(std::string_view{e.what()}.find("execvp") != std::string_view::npos);
     }
 }
+<<<<<<< HEAD
 
 KJ_TEST("SpawnProcess closes the socket passed to the callback when it throws")
 {
@@ -157,5 +164,10 @@ KJ_TEST("SpawnProcess closes the socket passed to the callback when it throws")
     const int err{errno};
     KJ_EXPECT(ret == -1 && err == EBADF, ret, err);
 }
+||||||| parent of 8c19861cb75 (util, test: guard Unix-only code for Windows build)
+=======
+#endif // !WIN32
+} // namespace
+>>>>>>> 8c19861cb75 (util, test: guard Unix-only code for Windows build)
 } // namespace test
 } // namespace mp
