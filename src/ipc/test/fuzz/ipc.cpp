@@ -4,6 +4,21 @@
 
 #include <capnp/capability.h>
 #include <capnp/rpc.h>
+<<<<<<< HEAD
+||||||| parent of 53b3cdbe22c (ipc: remove compatibility shim after libmultiprocess update)
+#include <ipc/util.h>
+#include <kj/memory.h>
+#include <mp/proxy-io.h>
+#include <mp/proxy.h>
+#include <test/fuzz/FuzzedDataProvider.h>
+#include <test/fuzz/fuzz.h>
+=======
+#include <kj/memory.h>
+#include <mp/proxy-io.h>
+#include <mp/proxy.h>
+#include <test/fuzz/FuzzedDataProvider.h>
+#include <test/fuzz/fuzz.h>
+>>>>>>> 53b3cdbe22c (ipc: remove compatibility shim after libmultiprocess update)
 #include <ipc/test/fuzz/ipc_fuzz.capnp.h>
 #include <ipc/test/fuzz/ipc_fuzz.capnp.proxy.h>
 #include <ipc/test/fuzz/ipc_fuzz.h>
