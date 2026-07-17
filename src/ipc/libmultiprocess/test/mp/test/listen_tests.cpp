@@ -3,9 +3,9 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "common.h"
-#include "unixlistener.h"
 #include <mp/test/foo.capnp.h>
 #include <mp/test/foo.capnp.proxy.h>
+#include <mp/test/socketlistener.h>
 
 #include <chrono>
 #include <compare>
@@ -67,7 +67,7 @@ public:
 };
 
 //! Runs a server EventLoop on its own thread, starts ListenConnections() on a
-//! UnixListener socket, and records connection/disconnection counts through
+//! SocketListener socket, and records connection/disconnection counts through
 //! EventLoop test hooks
 class ListenSetup
 {
@@ -134,6 +134,7 @@ public:
         KJ_REQUIRE(matched);
     }
 
+<<<<<<< HEAD
     void StopListening()
     {
         (**m_loop_ref).sync([&] {
@@ -151,6 +152,11 @@ public:
     }
 
     UnixListener listener;
+||||||| parent of 7caec7876e4 (util, test: Replace UnixListener with SocketListener)
+    UnixListener listener;
+=======
+    SocketListener listener;
+>>>>>>> 7caec7876e4 (util, test: Replace UnixListener with SocketListener)
     std::promise<void> ready_promise;
     std::optional<EventLoopRef> m_loop_ref;
     std::shared_ptr<Listener> m_listener;
