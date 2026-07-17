@@ -14,7 +14,12 @@
 #include <condition_variable>
 #include <csignal>
 #include <cstdlib>
+<<<<<<< HEAD
 #include <fcntl.h>
+||||||| parent of 28761fa6e85 (util: Improve SpawnProcess API and documentation)
+=======
+#include <functional>
+>>>>>>> 28761fa6e85 (util: Improve SpawnProcess API and documentation)
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -97,7 +102,7 @@ KJ_TEST("SpawnProcess does not run callback in child")
         control_cv.notify_one();
     });
 
-    const auto [pid, socket]{SpawnProcess([&](SpawnConnectInfo connect_info) -> std::vector<std::string> {
+    const auto [pid, socket]{SpawnProcess([&](std::string connect_info) -> std::vector<std::string> {
         // If this callback runs in the post-fork child, target_mutex appears
         // locked forever (the owning thread does not exist), so this deadlocks.
         std::scoped_lock g{target_mutex};
@@ -124,7 +129,7 @@ KJ_TEST("SpawnProcess does not run callback in child")
 KJ_TEST("SpawnProcess throws on execvp failure")
 {
     try {
-        SpawnProcess([&](SpawnConnectInfo) -> std::vector<std::string> {
+        SpawnProcess([&](std::string) -> std::vector<std::string> {
             return {"/nonexistent/binary"};
         });
         KJ_EXPECT(false, "expected SpawnProcess to throw");
