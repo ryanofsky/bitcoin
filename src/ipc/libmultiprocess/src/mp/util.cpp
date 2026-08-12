@@ -381,6 +381,11 @@ std::array<SocketId, 2> SocketPair()
 #endif
 }
 
+void CloseSocket(SocketId fd)
+{
+    KJ_SYSCALL(close(fd));
+}
+
 ProcessId StartProcess(const std::vector<std::string>& args)
 {
     const std::vector<char*> argv{MakeArgv(args)};
