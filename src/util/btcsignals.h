@@ -96,6 +96,7 @@ class connection
     {
         friend class connection;
 
+<<<<<<< HEAD
         //! Callback object, type-erased so connection does not depend on the
         //! signal type, and set to null by disconnect(). Signal invocation
         //! holds a reference to it while calling it, so a callback
@@ -109,6 +110,23 @@ class connection
 
         std::shared_ptr<const void> load() const { return m_callback.load(); }
 
+||||||| parent of de0617691ad (btcsignals: destroy callbacks eagerly on disconnect)
+        void disconnect() { m_connected.store(false); }
+=======
+        //! Callback object, type-erased so connection does not depend on the
+        //! signal type, and set to null by disconnect(). Signal invocation
+        //! holds a reference to it while calling it, so a callback
+        //! disconnected during a call is destroyed when the call returns.
+        std::atomic<std::shared_ptr<const void>> m_callback;
+
+        void disconnect() { m_callback.store(nullptr); }
+
+    protected:
+        explicit liveness(std::shared_ptr<const void> callback) : m_callback{std::move(callback)} {}
+
+        std::shared_ptr<const void> load() const { return m_callback.load(); }
+
+>>>>>>> de0617691ad (btcsignals: destroy callbacks eagerly on disconnect)
     public:
         bool connected() const { return load() != nullptr; }
     };
@@ -201,8 +219,15 @@ class signal
      */
     struct connection_holder : connection::liveness {
         template <typename Callable>
+<<<<<<< HEAD
         explicit connection_holder(Callable&& callback)
             : liveness{std::make_shared<const function_type>(std::forward<Callable>(callback))}
+||||||| parent of de0617691ad (btcsignals: destroy callbacks eagerly on disconnect)
+        connection_holder(Callable&& callback) : m_callback{std::forward<Callable>(callback)}
+=======
+        connection_holder(Callable&& callback)
+            : liveness{std::make_shared<const function_type>(std::forward<Callable>(callback))}
+>>>>>>> de0617691ad (btcsignals: destroy callbacks eagerly on disconnect)
         {
         }
 
