@@ -430,11 +430,40 @@ ThreadContext::~ThreadContext()
     // connection is broken there is not a race between this thread trying to
     // remove the callback and the disconnect handler attempting to call it.
     m_context.loop->sync([&]() {
-        if (m_disconnect_cb) {
+        // Skip if the connection was destroyed while this thread waited
+        // for the event loop: ~Connection has already run and freed the
+        // cleanup list m_disconnect_cb points into, and the ProxyClientBase
+        // disconnect callback has nulled m_context.connection. (The
+        // SetThread callback resets m_disconnect_cb only when it finds
+        // this object in the thread map, so if ~ThreadContext took the
+        // entry first, m_disconnect_cb is still set here.)
+        if (m_disconnect_cb && m_context.connection) {
             m_context.connection->removeSyncCleanup(*m_disconnect_cb);
         }
     });
 >>>>>>> f48ba25e303 (proxy: Remove redundant m_disconnect_cb check in ~ProxyClient<Thread>)
+}
+
+ThreadContext::~ThreadContext()
+{
+    // Server threads created by ProxyServer<ThreadMap>::makeThread have no
+    // waiter here: ~ProxyServer<Thread> moves the waiter away and clears
+    // request_threads and callback_threads before the thread exits.
+    if (!waiter) return;
+
+    // Take the thread client maps under Waiter::m_mutex, because the SetThread
+    // disconnect callback removes entries from them concurrently on the event
+    // loop thread when connections are broken, and whichever side removes an
+    // entry destroys it. Destroy the maps with the mutex released, because
+    // ~ProxyClient<Thread> blocks in EventLoop::sync() and the event loop
+    // thread locks Waiter::m_mutex itself (see the blocking rule in the
+    // Waiter::m_mutex documentation).
+    ConnThreads request, callback;
+    {
+        const Lock lock(waiter->m_mutex);
+        request.swap(request_threads);
+        callback.swap(callback_threads);
+    }
 }
 
 ProxyServer<Thread>::ProxyServer(Connection& connection, ThreadContext& thread_context, std::thread&& thread)
