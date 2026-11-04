@@ -15,8 +15,16 @@
 
 #include <cassert>
 #include <charconv>
+#include <chrono>
 #include <filesystem>
 #include <iostream>
+<<<<<<< HEAD
+||||||| parent of a9f467e8dfe (kernel: Dispatch log callbacks with btcsignals so they run without the logger mutex)
+#include <optional>
+=======
+#include <optional>
+#include <sstream>
+>>>>>>> a9f467e8dfe (kernel: Dispatch log callbacks with btcsignals so they run without the logger mutex)
 #include <string>
 #include <string_view>
 #include <vector>
@@ -45,10 +53,14 @@ class KernelLog
 public:
     void LogMessage(const LogEntry& entry)
     {
-        std::cout << "kernel: " << entry.Timestamp().time_since_epoch().count()
-                  << " [" << Name(entry.Category()) << ":"
-                  << Name(entry.Level()) << "] "
-                  << entry.Message() << "\n";
+        // Write each line in one call, since LogMessage() can run on several threads at once.
+        std::ostringstream line;
+        // Print nanoseconds, the unit btck_log_entry_get_timestamp_ns() reports.
+        line << "kernel: " << std::chrono::nanoseconds{entry.Timestamp().time_since_epoch()}.count()
+             << " [" << Name(entry.Category()) << ":"
+             << Name(entry.Level()) << "] "
+             << entry.Message() << "\n";
+        std::cout << line.str();
     }
 };
 
