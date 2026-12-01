@@ -34,7 +34,11 @@ namespace {
 
 mp::Log GetRequestedIPCLogLevel()
 {
-    if (util::log::ShouldTraceLog(BCLog::IPC)) return mp::Log::Trace;
+    // Don't request mp::Log::Trace, so the contents of IPC calls do not end up
+    // in debug.log when trace logging is enabled. Rpc.executeRpc calls in
+    // particular can contain wallet passphrases and private keys. The types of
+    // calls are still logged at debug level. In the future, annotations could
+    // allow logging contents again with sensitive fields redacted.
     if (util::log::ShouldDebugLog(BCLog::IPC)) return mp::Log::Debug;
 
     // Info, Warning, and Error are logged unconditionally
