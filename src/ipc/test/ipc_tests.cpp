@@ -20,6 +20,7 @@
 #include <util/log.h>
 #include <validation.h>
 
+#include <chrono>
 #include <future>
 #include <optional>
 #include <thread>
@@ -245,6 +246,62 @@ void IpcSocketMaxConnectionsTest(const fs::path& datadir)
     BOOST_CHECK_EQUAL(echo2, "echo test 2");
 }
 
+//! Test that in a process running Protocol::serve() and also accepting
+//! connections with listen(), disconnectIncoming() still drops the accepted
+//! connections after the parent process disconnects, so serve() can return.
+//! Shutdown() relies on this so -ipcbind clients don't keep a spawned process
+//! running after its parent is gone.
+void IpcServeListenDisconnectTest(const fs::path& datadir)
+{
+    std::unique_ptr<interfaces::Init> init{std::make_unique<TestInit>()};
+    std::unique_ptr<ipc::Protocol> parent_protocol{ipc::capnp::MakeCapnpProtocol("IpcServeListenDisconnectTest-parent")};
+    std::unique_ptr<ipc::Protocol> child_protocol{ipc::capnp::MakeCapnpProtocol("IpcServeListenDisconnectTest-child")};
+    std::unique_ptr<ipc::Process> process{ipc::MakeProcess()};
+
+    // Start serve() in the child, and connect to it from the parent.
+    mp::SocketId parent_fd{mp::SocketError};
+    std::promise<void> serving;
+    auto serve_result{std::async(std::launch::async, [&] {
+        child_protocol->serve(*init, [&] {
+            auto pair{mp::SocketPair()};
+            parent_fd = pair[0];
+            serving.set_value();
+            return child_protocol->makeStream(pair[1]);
+        });
+    })};
+    serving.get_future().wait();
+    std::unique_ptr<interfaces::Init> parent_init{parent_protocol->connect(parent_protocol->makeStream(parent_fd))};
+    std::unique_ptr<interfaces::Echo> parent_echo{parent_init->makeEcho()};
+    BOOST_CHECK_EQUAL(parent_echo->echo("parent"), "parent");
+
+    // Listen in the child, and connect a client to it.
+    std::string address{strprintf("unix:%s", TempPath("bitcoin_sock_serve_XXXXXX"))};
+    mp::SocketId listen_fd{process->bind(datadir, "test_bitcoin", address)};
+    BOOST_REQUIRE_NE(listen_fd, mp::SocketError);
+    child_protocol->listen(listen_fd, *init);
+    std::string connect_address{address};
+    mp::SocketId client_fd{process->connect(datadir, "test_bitcoin", connect_address)};
+    std::unique_ptr<interfaces::Init> client_init{parent_protocol->connect(parent_protocol->makeStream(client_fd))};
+    std::unique_ptr<interfaces::Echo> client_echo{client_init->makeEcho()};
+    BOOST_CHECK_EQUAL(client_echo->echo("client"), "client");
+
+    // Disconnect the parent. The client connection keeps the child's loop
+    // running, so serve() does not return yet.
+    parent_echo.reset();
+    parent_init.reset();
+    BOOST_CHECK(serve_result.wait_for(std::chrono::milliseconds{100}) == std::future_status::timeout);
+
+    // disconnectIncoming() drops the client connection, and serve() returns.
+    child_protocol->disconnectIncoming();
+    const bool serve_returned{serve_result.wait_for(std::chrono::seconds{10}) == std::future_status::ready};
+    BOOST_CHECK(serve_returned);
+
+    // Release the client in any case, so a failure above doesn't hang the test.
+    client_echo.reset();
+    client_init.reset();
+    serve_result.get();
+}
+
 BOOST_FIXTURE_TEST_SUITE(ipc_tests, BasicTestingSetup)
 BOOST_AUTO_TEST_CASE(ipc_tests)
 {
@@ -252,6 +309,7 @@ BOOST_AUTO_TEST_CASE(ipc_tests)
     IpcSocketPairTest();
     IpcSocketTest(m_args.GetDataDirNet());
     IpcSocketMaxConnectionsTest(m_args.GetDataDirNet());
+    IpcServeListenDisconnectTest(m_args.GetDataDirNet());
 }
 
 // Test address parsing.

@@ -76,7 +76,7 @@ public:
     CapnpProtocol(const char* exe_name) : m_exe_name{exe_name} {}
     ~CapnpProtocol() noexcept(true)
     {
-        WITH_LOCK(m_loop_mutex, m_loop_ref.reset());
+        WITH_LOCK(m_loop_mutex, m_start_loop_ref.reset());
         if (m_loop_thread.joinable()) m_loop_thread.join();
         assert(WITH_LOCK(m_loop_mutex, return !m_loop));
     };
@@ -103,29 +103,32 @@ public:
             .log_level = GetRequestedIPCLogLevel()
         };
         mp::EventLoop* loop;
+        std::optional<mp::EventLoopRef> setup_ref;
         {
             LOCK(m_loop_mutex);
             assert(!m_loop);
             loop = &m_loop.emplace(m_exe_name, std::move(opts), &m_context);
-            m_loop_ref.emplace(*loop);
+            setup_ref.emplace(*loop);
         }
-        // Release m_loop_ref when the parent disconnects, so loopRef() stops
-        // handing out new references and the loop exits once existing ones
-        // are released.
+        // Unlike startLoop(), serve() does not keep a long-lived reference to
+        // the loop. The parent connection and any other connections hold
+        // their own references, and the loop exits after the last one is
+        // gone. setup_ref is only held until the parent connection exists, so
+        // the make_stream() callback can call makeStream() and so the
+        // reference count does not drop to 0 before loop() starts.
         auto [server, it] = mp::ServeStream<messages::Init>(*loop, make_stream(), init);
-        it->onDisconnect([this]() EXCLUSIVE_LOCKS_REQUIRED(!m_loop_mutex) {
-            LOCK(m_loop_mutex);
-            m_loop_ref.reset();
-        });
         m_parent_connection = &*it;
+        setup_ref.reset();
         loop->loop();
         LOCK(m_loop_mutex);
         m_loop.reset();
     }
     void disconnectIncoming() override EXCLUSIVE_LOCKS_REQUIRED(!m_loop_mutex)
     {
-        // Do nothing if the loop is not running, since this is called during
-        // shutdown.
+        // Return early instead of throwing if the event loop is not running.
+        // Shutdown() calls this in every process with IPC support, including
+        // processes that never started listening and processes whose parent
+        // process has disconnected and whose loop has already exited.
         auto ref{loopRef()};
         if (!ref) return;
         // Delete incoming connections, except the connection to a parent
@@ -146,6 +149,15 @@ public:
         mp::ProxyTypeRegister::types().at(type)(iface).cleanup_fns.emplace_back(std::move(cleanup));
     }
     Context& context() override { return m_context; }
+    //! Start an event loop on a background thread if no loop is running. If a
+    //! loop is already running, because serve() or an earlier startLoop() call
+    //! started it, do nothing and let the caller use that loop.
+    //!
+    //! A loop started here keeps running until this CapnpProtocol object is
+    //! destroyed and all connections are closed, not just until all
+    //! connections are closed, because m_start_loop_ref holds a reference to
+    //! it until the destructor releases it. This lets connect() and listen()
+    //! be called at any time without the loop exiting in between.
     void startLoop() EXCLUSIVE_LOCKS_REQUIRED(!m_loop_mutex)
     {
         if (WITH_LOCK(m_loop_mutex, return m_loop.has_value())) return;
@@ -160,7 +172,7 @@ public:
             {
                 LOCK(m_loop_mutex);
                 loop = &m_loop.emplace(m_exe_name, std::move(opts), &m_context);
-                m_loop_ref.emplace(*loop);
+                m_start_loop_ref.emplace(*loop);
             }
             promise.set_value();
             loop->loop();
@@ -170,14 +182,29 @@ public:
         promise.get_future().wait();
     }
     //! Return a reference that keeps the event loop running, or nullopt if the
-    //! loop is not running or, in serve() mode, the parent process has
-    //! disconnected. Threads that are not handling an IPC request need this,
-    //! because in serve() mode nothing else keeps the loop running for them.
+    //! loop is not running or is about to exit. Code that uses the loop
+    //! outside of an IPC request should hold a reference while it does, since
+    //! in serve() mode nothing else may be keeping the loop running.
     [[nodiscard]] std::optional<mp::EventLoopRef> loopRef() EXCLUSIVE_LOCKS_REQUIRED(!m_loop_mutex)
     {
+        // Holding m_loop_mutex prevents serve() and startLoop() from destroying
+        // the EventLoop object while it is accessed below.
         LOCK(m_loop_mutex);
-        if (!m_loop_ref) return std::nullopt;
-        return mp::EventLoopRef{**m_loop_ref};
+        if (!m_loop) return std::nullopt;
+        // Only add a reference if another reference already exists. loop()
+        // returns after the reference count drops to 0, and nothing can
+        // increment the count from 0 after that, so a nonzero count means
+        // loop() has not returned and won't return while the new reference is
+        // held. Check m_num_refs instead of calling EventLoop::done(), because
+        // done() also reads m_async_fns, which is only set while loop() is
+        // running, so calling it before loop() starts or after it returns is
+        // undefined behavior.
+        mp::Lock lock(m_loop->m_mutex);
+        if (m_loop->m_num_refs == 0) return std::nullopt;
+        std::optional<mp::EventLoopRef> ref;
+        ref.emplace(*m_loop, &lock);
+        ref->m_lock = nullptr; // Lock m_mutex again when the reference is released.
+        return ref;
     }
     [[nodiscard]] mp::EventLoopRef requireLoopRef() EXCLUSIVE_LOCKS_REQUIRED(!m_loop_mutex)
     {
@@ -187,17 +214,15 @@ public:
     }
     const char* m_exe_name;
     Context m_context;
-    //! Guards m_loop and m_loop_ref.
+    //! Guards m_loop and m_start_loop_ref.
     Mutex m_loop_mutex;
     //! EventLoop object which manages I/O events for all connections.
     std::optional<mp::EventLoop> m_loop GUARDED_BY(m_loop_mutex);
-    //! Reference to the same EventLoop, set whenever the loop is running and
-    //! accepting new work. While it is set the loop can't exit, so loopRef()
-    //! can add references without checking EventLoop::done(). Released in the
-    //! destructor in startLoop() mode, and when the parent disconnects in
-    //! serve() mode. The loop exits when the refcount reaches 0. Other IPC
-    //! objects also hold their own EventLoopRef.
-    std::optional<mp::EventLoopRef> m_loop_ref GUARDED_BY(m_loop_mutex);
+    //! Reference to the event loop started by startLoop(), released by the
+    //! destructor. Not set when serve() started the loop, including when
+    //! connect() or listen() are called afterward and reuse that loop, so
+    //! serve()'s loop exits after its last connection is closed.
+    std::optional<mp::EventLoopRef> m_start_loop_ref GUARDED_BY(m_loop_mutex);
     //! Connection to parent, if this is a child process spawned by a parent process.
     mp::Connection* m_parent_connection{nullptr};
     std::thread m_loop_thread;
