@@ -494,7 +494,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     // GUI args. These will be overwritten by SetupUIArgs for the GUI
     settings::ChooseDataDirHidden::Register(argsman);
     settings::LangHidden::Register(argsman);
-    argsman.AddHiddenArgs({"-min"});
+    settings::MinHidden::Register(argsman);
     argsman.AddHiddenArgs({"-resetguisettings"});
     argsman.AddHiddenArgs({"-splash"});
     argsman.AddHiddenArgs({"-uiplatform"});
