@@ -320,6 +320,12 @@ using PeerBlockFilters = common::Setting<
     ::Default<DEFAULT_PEERBLOCKFILTERS>
     ::Category<OptionsCategory::CONNECTION>;
 
+using Port = common::Setting<
+    "-port=<port>", int64_t, common::SettingOptions{.legacy = true, .network_only = true},
+    "Listen for connections on <port> (default: %u, testnet3: %u, testnet4: %u, signet: %u, regtest: %u). Not relevant for I2P (see doc/i2p.md). If set to a value x, the default onion listening port will be set to x+1.">
+    ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& testnetChainParams, const auto& testnet4ChainParams, const auto& signetChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->GetDefaultPort(), testnetChainParams->GetDefaultPort(), testnet4ChainParams->GetDefaultPort(), signetChainParams->GetDefaultPort(), regtestChainParams->GetDefaultPort()); }>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
