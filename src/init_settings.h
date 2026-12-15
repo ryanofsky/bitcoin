@@ -92,6 +92,10 @@ using RpcMaxConnections = common::Setting<
     ::Default<DEFAULT_MAX_HTTP_CONNECTIONS>
     ::Category<OptionsCategory::RPC>;
 
+using BlocksDir = common::Setting<
+    "-blocksdir=<dir>", std::string, common::SettingOptions{.legacy = true},
+    "Specify directory to hold blocks subdirectory for *.dat files (default: <datadir>)">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
