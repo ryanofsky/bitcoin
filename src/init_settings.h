@@ -146,6 +146,12 @@ using RpcServerTimeout = common::Setting<
     ::Default<DEFAULT_HTTP_SERVER_TIMEOUT>
     ::Category<OptionsCategory::RPC>;
 
+using RpcMaxConnections = common::Setting<
+    "-rpcmaxconnections=<n>", int, common::SettingOptions{.legacy = true},
+    "The maximum number of connected HTTP clients (default: %d)">
+    ::Default<DEFAULT_MAX_HTTP_CONNECTIONS>
+    ::Category<OptionsCategory::RPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
