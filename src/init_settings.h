@@ -97,6 +97,11 @@ using Settings = common::Setting<
     ::DefaultFn<[] { return BITCOIN_SETTINGS_FILENAME; }>
     ::HelpFn<[](const auto& help) { return help.Format(BITCOIN_CONF_FILENAME, BITCOIN_SETTINGS_FILENAME); }>;
 
+using HelpDebug = common::Setting<
+    "-help-debug", bool, common::SettingOptions{.legacy = true},
+    "Print help message with debugging options and exit">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
