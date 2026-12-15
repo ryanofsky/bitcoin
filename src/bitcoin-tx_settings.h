@@ -28,6 +28,11 @@ using TxId = common::Setting<
     "-txid", bool, common::SettingOptions{.legacy = true},
     "Output only the hex-encoded transaction id of the resultant transaction.">;
 
+using DelIn = common::Setting<
+    "delin=N", common::Unused, common::SettingOptions{.legacy = true},
+    "Delete input N from TX">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
