@@ -1,0 +1,25 @@
+// Copyright (c) The Bitcoin Core developers
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or https://opensource.org/license/mit.
+
+#ifndef BITCOIN_HTTPSERVER_SETTINGS_H
+#define BITCOIN_HTTPSERVER_SETTINGS_H
+
+#include <chainparamsbase.h>
+#include <common/setting.h>
+
+#include <string>
+#include <vector>
+
+namespace settings {
+
+using RpcPort = common::Setting<
+    "-rpcport=<port>", int64_t, common::SettingOptions{.legacy = true, .network_only = true},
+    "Listen for JSON-RPC connections on <port> (default: %u, testnet3: %u, testnet4: %u, signet: %u, regtest: %u)">
+    ::DefaultFn<[] { return BaseParams().RPCPort(); }>
+    ::HelpFn<[](const auto& help, const auto& defaultBaseParams, const auto& testnetBaseParams, const auto& testnet4BaseParams, const auto& signetBaseParams, const auto& regtestBaseParams) { return help.Format(defaultBaseParams->RPCPort(), testnetBaseParams->RPCPort(), testnet4BaseParams->RPCPort(), signetBaseParams->RPCPort(), regtestBaseParams->RPCPort()); }>
+    ::Category<OptionsCategory::RPC>;
+
+} // namespace settings
+
+#endif // BITCOIN_HTTPSERVER_SETTINGS_H

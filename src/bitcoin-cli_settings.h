@@ -98,6 +98,11 @@ using RpcConnect = common::Setting<
     "Send commands to node running on <ip> (default: %s)">
     ::Default<DEFAULT_RPCCONNECT>;
 
+using RpcPort = common::Setting<
+    "-rpcport=<port>", std::optional<std::string>, common::SettingOptions{.legacy = true, .network_only = true},
+    "Connect to JSON-RPC on <port> (default: %u, testnet: %u, testnet4: %u, signet: %u, regtest: %u)">
+    ::HelpFn<[](const auto& help, const auto& defaultBaseParams, const auto& testnetBaseParams, const auto& testnet4BaseParams, const auto& signetBaseParams, const auto& regtestBaseParams) { return help.Format(defaultBaseParams->RPCPort(), testnetBaseParams->RPCPort(), testnet4BaseParams->RPCPort(), signetBaseParams->RPCPort(), regtestBaseParams->RPCPort()); }>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
