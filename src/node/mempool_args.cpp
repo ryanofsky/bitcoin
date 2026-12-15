@@ -6,6 +6,7 @@
 
 #include <kernel/mempool_limits.h>
 #include <kernel/mempool_options.h>
+#include <node/mempool_settings.h>
 
 #include <common/args.h>
 #include <common/messages.h>
@@ -46,7 +47,7 @@ util::Result<void> ApplyArgsManOptions(const ArgsManager& argsman, const CChainP
 {
     mempool_opts.check_ratio = argsman.GetIntArg("-checkmempool", mempool_opts.check_ratio);
 
-    if (auto mb = argsman.GetIntArg("-maxmempool")) {
+    if (auto mb = settings::MaxMemPool::Get(argsman)) {
         constexpr bool is_32bit{sizeof(void*) == 4};
         if (is_32bit && *mb > MAX_32BIT_MEMPOOL_MB) {
             return util::Error{Untranslated(strprintf("-maxmempool is set to %i but can't be over %i MB on 32-bit systems", *mb, MAX_32BIT_MEMPOOL_MB))};
