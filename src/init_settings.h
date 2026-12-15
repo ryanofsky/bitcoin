@@ -488,6 +488,11 @@ using Rest = common::Setting<
     ::Default<DEFAULT_REST_ENABLE>
     ::Category<OptionsCategory::RPC>;
 
+using Server = common::Setting<
+    "-server", bool, common::SettingOptions{.legacy = true},
+    "Accept command line and JSON-RPC commands">
+    ::Category<OptionsCategory::RPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
