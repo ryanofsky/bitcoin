@@ -48,8 +48,8 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::WalletNotifyHidden::Register(argsman);
     settings::WalletRbfHidden::Register(argsman);
     settings::WalletRejectLongChainsHidden::Register(argsman);
+    settings::WalletCrossChainHidden::Register(argsman);
     argsman.AddHiddenArgs({
-        "-walletcrosschain",
         "-unsafesqlitesync",
     });
 }
