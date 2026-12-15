@@ -625,6 +625,11 @@ using CheckMempool = common::Setting<
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CheckPoints = common::Setting<
+    "-checkpoints", bool, common::SettingOptions{.legacy = true},
+    "">
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
