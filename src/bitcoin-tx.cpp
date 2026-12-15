@@ -66,9 +66,7 @@ static void SetupBitcoinTxArgs(ArgsManager &argsman)
     settings::OutMultiSig::Register(argsman);
     settings::OutPubKey::Register(argsman);
     settings::OutScript::Register(argsman);
-    argsman.AddArg("replaceable(=N)", "Sets Replace-By-Fee (RBF) opt-in sequence number for input N. "
-        "If N is not provided, the command attempts to opt-in all available inputs for RBF. "
-        "If the transaction has no inputs, this option is ignored.", ArgsManager::ALLOW_ANY, OptionsCategory::COMMANDS);
+    settings::Replaceable::Register(argsman);
     argsman.AddArg("sign=SIGHASH-FLAGS", "Add zero or more signatures to transaction. "
         "This command requires JSON registers:"
         "prevtxs=JSON object, "
