@@ -152,7 +152,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::Color::Register(argsman);
     settings::Named::Register(argsman);
     settings::RpcId::Register(argsman);
-    argsman.AddArg("-rpcclienttimeout=<n>", strprintf("Timeout in seconds during HTTP requests, or 0 for the longest supported timeout (about 24 days). Not implemented for IPC connections (see -ipcconnect). (default: %d)", DEFAULT_HTTP_CLIENT_TIMEOUT), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::RpcClientTimeout::Register(argsman);
     argsman.AddArg("-rpcconnect=<ip>", strprintf("Send commands to node running on <ip> (default: %s)", DEFAULT_RPCCONNECT), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     settings::RpcCookieFile::Register(argsman);
     settings::RpcPassword::Register(argsman);
@@ -1178,7 +1178,7 @@ static UniValue CallRPC(BaseRequestHandler* rh, const std::string& strMethod, co
     }
 
     // Set connection timeout
-    const int timeout = gArgs.GetIntArg("-rpcclienttimeout", DEFAULT_HTTP_CLIENT_TIMEOUT);
+    const int timeout = settings::RpcClientTimeout::Get(gArgs);
     std::chrono::seconds timeout_duration;
     if (timeout > 0) {
         timeout_duration = std::chrono::seconds(timeout);
