@@ -495,7 +495,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ChooseDataDirHidden::Register(argsman);
     settings::LangHidden::Register(argsman);
     settings::MinHidden::Register(argsman);
-    argsman.AddHiddenArgs({"-resetguisettings"});
+    settings::ResetGuiSettingsHidden::Register(argsman);
     argsman.AddHiddenArgs({"-splash"});
     argsman.AddHiddenArgs({"-uiplatform"});
 
