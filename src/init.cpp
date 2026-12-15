@@ -666,7 +666,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::BlockMaxWeight::Register(argsman);
     settings::BlockReservedWeight::Register(argsman);
     settings::BlockMinTxFee::Register(argsman);
-    argsman.AddArg("-blockversion=<n>", "Override block version to test forking scenarios", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::BLOCK_CREATION);
+    settings::BlockVersion::Register(argsman);
 
     argsman.AddArg("-rest", strprintf("Accept public REST requests (default: %u)", DEFAULT_REST_ENABLE), ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
     settings::RpcAllowIp::Register(argsman);
