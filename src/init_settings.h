@@ -29,6 +29,7 @@
 #include <node/mempool_persist_args.h>
 #include <node/settings.h>
 #include <rpc/util.h>
+#include <script/sigcache.h>
 #include <torcontrol.h>
 #include <txgraph.h>
 #include <util/string.h>
@@ -693,6 +694,12 @@ using MockTime = common::Setting<
     "-mocktime=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Replace actual time with %s (default: 0)">
     ::HelpFn<[](const auto& help) { return help.Format(UNIX_EPOCH_TIME); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using MaxSigCacheSize = common::Setting<
+    "-maxsigcachesize=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Limit sum of signature cache and script execution cache sizes to <n> MiB (default: %u)">
+    ::HelpArgs<(DEFAULT_VALIDATION_CACHE_BYTES >> 20)>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
