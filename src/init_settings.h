@@ -8,6 +8,7 @@
 #include <addrman.h>
 #include <common/args.h>
 #include <common/setting.h>
+#include <httpserver.h>
 #include <init.h>
 #include <ipc/types.h>
 #include <mapport.h>
@@ -83,6 +84,12 @@ using Test = common::Setting<
 using RpcBind = common::Setting<
     "-rpcbind=<addr>[:port]", std::vector<std::string>, common::SettingOptions{.legacy = true, .network_only = true},
     "Bind to given address to listen for JSON-RPC connections. Do not expose the RPC server to untrusted networks such as the public internet! This option is ignored unless -rpcallowip is also passed. Port is optional and overrides -rpcport. Use [host]:port notation for IPv6. This option can be specified multiple times (default: 127.0.0.1 and ::1 i.e., localhost)">
+    ::Category<OptionsCategory::RPC>;
+
+using RpcMaxConnections = common::Setting<
+    "-rpcmaxconnections=<n>", int, common::SettingOptions{.legacy = true},
+    "The maximum number of connected HTTP clients (default: %d)">
+    ::Default<DEFAULT_MAX_HTTP_CONNECTIONS>
     ::Category<OptionsCategory::RPC>;
 
 } // namespace settings

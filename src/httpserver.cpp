@@ -1361,7 +1361,7 @@ bool InitHTTPServer()
     }
 
     g_http_server->SetServerTimeout(std::chrono::seconds(settings::RpcServerTimeout::Get(gArgs)));
-    g_http_server->SetMaxConnections(std::max(gArgs.GetArg<int>("-rpcmaxconnections", DEFAULT_MAX_HTTP_CONNECTIONS), 1));
+    g_http_server->SetMaxConnections(std::max(settings::RpcMaxConnections::Get(gArgs), 1));
 
     // Bind HTTP server to specified addresses
     std::vector<std::pair<std::string, uint16_t>> endpoints{GetBindAddresses()};

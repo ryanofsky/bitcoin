@@ -721,7 +721,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     argsman.AddArg("-rpcdoccheck", strprintf("Throw a non-fatal error at runtime if the documentation for an RPC is incorrect (default: %u)", DEFAULT_RPC_DOC_CHECK), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::RPC);
     settings::RpcCookieFile::Register(argsman);
     settings::RpcCookiePerms::Register(argsman);
-    argsman.AddArg("-rpcmaxconnections=<n>", strprintf("The maximum number of connected HTTP clients (default: %d)", DEFAULT_MAX_HTTP_CONNECTIONS), ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
+    settings::RpcMaxConnections::Register(argsman);
     settings::RpcPassword::Register(argsman);
     settings::RpcPort::Register(argsman, defaultBaseParams, testnetBaseParams, testnet4BaseParams, signetBaseParams, regtestBaseParams);
     settings::RpcServerTimeout::Register(argsman);
@@ -1086,7 +1086,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     // HTTP server listen sockets: by default two (IPv4 and IPv6 loopback), or one per -rpcbind entry
     int num_rpc_bind = std::max(settings::RpcBind::Get(args).size(), size_t(2));
     // HTTP server connected client sockets
-    int user_rpc_max_connections = args.GetArg<int>("-rpcmaxconnections", DEFAULT_MAX_HTTP_CONNECTIONS);
+    int user_rpc_max_connections = settings::RpcMaxConnections::Get(args);
     if (user_rpc_max_connections < 1) {
         return InitError(Untranslated("-rpcmaxconnections must be greater than zero. Use -server=0 to disable HTTP."));
     }
