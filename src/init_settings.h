@@ -25,6 +25,7 @@
 #include <net.h>
 #include <net_processing.h>
 #include <node/caches.h>
+#include <node/kernel_notifications.h>
 #include <node/mempool_persist_args.h>
 #include <node/settings.h>
 #include <torcontrol.h>
@@ -639,6 +640,12 @@ using StopAfterBlockImport = common::Setting<
     "-stopafterblockimport", bool, common::SettingOptions{.legacy = true, .debug_only = true},
     "Stop running after importing blocks from disk (default: %u)">
     ::Default<DEFAULT_STOPAFTERBLOCKIMPORT>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using StopAtHeight = common::Setting<
+    "-stopatheight", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Stop running after reaching the given height in the main chain (default: %u). Blocks after target height may be processed during shutdown.">
+    ::HelpArgs<node::DEFAULT_STOPATHEIGHT>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
