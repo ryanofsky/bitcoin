@@ -83,7 +83,7 @@ util::Result<void> ApplyArgsManOptions(const ArgsManager& argsman, const CChainP
 
     // Feerate used to define dust.  Shouldn't be changed lightly as old
     // implementations may inadvertently create non-standard transactions
-    if (const auto arg{argsman.GetArg("-dustrelayfee")}) {
+    if (const auto arg{settings::DustRelayFee::Get(argsman)}) {
         if (std::optional<CAmount> parsed = ParseMoney(*arg)) {
             mempool_opts.dust_relay_feerate = CFeeRate{parsed.value()};
         } else {
