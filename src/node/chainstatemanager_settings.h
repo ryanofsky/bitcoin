@@ -6,6 +6,7 @@
 #define BITCOIN_NODE_CHAINSTATEMANAGER_SETTINGS_H
 
 #include <common/setting.h>
+#include <node/settings.h>
 
 #include <string>
 #include <vector>
@@ -21,6 +22,12 @@ using MinimumChainWork = common::Setting<
     "-minimumchainwork=<hex>", std::optional<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Minimum work assumed to exist on a valid chain in hex (default: %s, testnet3: %s, testnet4: %s, signet: %s)">
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& testnetChainParams, const auto& testnet4ChainParams, const auto& signetChainParams) { return help.Format(defaultChainParams->GetConsensus().nMinimumChainWork.GetHex(), testnetChainParams->GetConsensus().nMinimumChainWork.GetHex(), testnet4ChainParams->GetConsensus().nMinimumChainWork.GetHex(), signetChainParams->GetConsensus().nMinimumChainWork.GetHex()); }>;
+
+using Par = common::Setting<
+    "-par=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Set the number of script verification threads (0 = auto, up to %d, <0 = leave that many cores free, default: %d)">
+    ::Default<DEFAULT_SCRIPTCHECK_THREADS>
+    ::HelpArgs<MAX_SCRIPTCHECK_THREADS, DEFAULT_SCRIPTCHECK_THREADS>;
 
 } // namespace settings
 
