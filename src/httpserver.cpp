@@ -4,6 +4,7 @@
 
 #include <bitcoin-build-config.h>
 #include <httpserver_settings.h>
+#include <init_settings.h>
 
 #include <httpserver.h>
 
@@ -216,17 +217,17 @@ static std::vector<std::pair<std::string, uint16_t>> GetBindAddresses()
     // interface, require -rpcallowip and -rpcbind to both be specified
     // together. If either is missing, ignore both values, bind to localhost
     // instead, and log warnings.
-    if (settings::RpcAllowIp::Get(gArgs).empty() || gArgs.GetArgs("-rpcbind").empty()) { // Default to loopback if not allowing external IPs
+    if (settings::RpcAllowIp::Get(gArgs).empty() || settings::RpcBind::Get(gArgs).empty()) { // Default to loopback if not allowing external IPs
         endpoints.emplace_back("::1", http_port);
         endpoints.emplace_back("127.0.0.1", http_port);
         if (!settings::RpcAllowIp::Get(gArgs).empty()) {
             LogWarning("Option -rpcallowip was specified without -rpcbind; this doesn't usually make sense");
         }
-        if (!gArgs.GetArgs("-rpcbind").empty()) {
+        if (!settings::RpcBind::Get(gArgs).empty()) {
             LogWarning("Option -rpcbind was ignored because -rpcallowip was not specified, refusing to allow everyone to connect");
         }
     } else { // Specific bind addresses
-        for (const std::string& strRPCBind : gArgs.GetArgs("-rpcbind")) {
+        for (const std::string& strRPCBind : settings::RpcBind::Get(gArgs)) {
             uint16_t port{http_port};
             std::string host;
             if (!SplitHostPort(strRPCBind, port, host)) {
