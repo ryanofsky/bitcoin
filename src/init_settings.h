@@ -819,6 +819,12 @@ using BlockReservedWeight = common::Setting<
     ::HelpArgs<DEFAULT_BLOCK_RESERVED_WEIGHT>
     ::Category<OptionsCategory::BLOCK_CREATION>;
 
+using BlockMinTxFee = common::Setting<
+    "-blockmintxfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Set lowest fee rate (in %s/kvB) for transactions to be included in block creation. (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_BLOCK_MIN_TX_FEE)); }>
+    ::Category<OptionsCategory::BLOCK_CREATION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
