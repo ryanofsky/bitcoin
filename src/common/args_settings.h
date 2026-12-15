@@ -16,6 +16,10 @@ using Help = common::Setting<
     "-help", bool, common::SettingOptions{.legacy = true},
     "Print this help message and exit (also -h or -?)">;
 
+using H = common::Setting<
+    "-h", bool, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_COMMON_ARGS_SETTINGS_H

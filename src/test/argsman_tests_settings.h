@@ -20,6 +20,9 @@ using TestNet4 = common::Setting<
     "-testnet4", common::Unused, common::SettingOptions{.legacy = true},
     "testnet4">;
 
+using H = common::Setting<
+    "-h", std::vector<std::string>, common::SettingOptions{.legacy = true}>;
+
 } // namespace settings
 
 #endif // BITCOIN_TEST_ARGSMAN_TESTS_SETTINGS_H
