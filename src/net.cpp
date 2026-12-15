@@ -2328,7 +2328,7 @@ void CConnman::ThreadDNSAddressSeed()
 {
     int outbound_connection_count = 0;
 
-    if (!gArgs.GetArgs("-seednode").empty()) {
+    if (!settings::SeedNode::Get(gArgs).empty()) {
         auto start = NodeClock::now();
         constexpr std::chrono::seconds SEEDNODE_TIMEOUT = 30s;
         LogInfo("-seednode enabled. Trying the provided seeds for %d seconds before defaulting to the dnsseeds.\n", SEEDNODE_TIMEOUT.count());
@@ -2673,7 +2673,7 @@ void CConnman::ThreadOpenConnections(const std::vector<std::string> connect, std
     auto next_extra_network_peer{start + rng.rand_exp_duration(EXTRA_NETWORK_PEER_INTERVAL)};
     const bool dnsseed = settings::DnsSeed::Get(gArgs, DEFAULT_DNSSEED);
     bool add_fixed_seeds = settings::FixedSeeds::Get(gArgs);
-    const bool use_seednodes{!gArgs.GetArgs("-seednode").empty()};
+    const bool use_seednodes{!settings::SeedNode::Get(gArgs).empty()};
 
     auto seed_node_timer = NodeClock::now();
     bool add_addr_fetch{addrman.get().Size() == 0 && !seed_nodes.empty()};
