@@ -715,6 +715,11 @@ using PrintPriority = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, node::DEFAULT_PRINT_MODIFIED_FEE); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using UaComment = common::Setting<
+    "-uacomment=<cmt>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Append comment to the user agent string">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
