@@ -405,6 +405,11 @@ using CheckLevel = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(util::Join(CHECKLEVEL_DOC, ", "), DEFAULT_CHECKLEVEL); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CheckPoints = common::Setting<
+    "-checkpoints", bool, common::SettingOptions{.legacy = true},
+    "">
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
