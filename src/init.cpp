@@ -668,7 +668,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::BlockMinTxFee::Register(argsman);
     settings::BlockVersion::Register(argsman);
 
-    argsman.AddArg("-rest", strprintf("Accept public REST requests (default: %u)", DEFAULT_REST_ENABLE), ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
+    settings::Rest::Register(argsman);
     settings::RpcAllowIp::Register(argsman);
     settings::RpcAuth::Register(argsman);
     settings::RpcBind::Register(argsman);
@@ -719,7 +719,7 @@ static bool AppInitServers(NodeContext& node)
     node.rpc_interruption_point = RpcInterruptionPoint;
     if (!StartHTTPRPC(&node))
         return false;
-    if (args.GetBoolArg("-rest", DEFAULT_REST_ENABLE)) StartREST(&node);
+    if (settings::Rest::Get(args)) StartREST(&node);
     StartHTTPServer();
     return true;
 }
