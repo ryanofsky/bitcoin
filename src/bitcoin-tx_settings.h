@@ -33,6 +33,11 @@ using DelIn = common::Setting<
     "Delete input N from TX">
     ::Category<OptionsCategory::COMMANDS>;
 
+using DelOut = common::Setting<
+    "delout=N", common::Unused, common::SettingOptions{.legacy = true},
+    "Delete output N from TX">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
