@@ -813,6 +813,12 @@ using BlockMaxWeight = common::Setting<
     ::HelpArgs<DEFAULT_BLOCK_MAX_WEIGHT>
     ::Category<OptionsCategory::BLOCK_CREATION>;
 
+using BlockReservedWeight = common::Setting<
+    "-blockreservedweight=<n>", std::optional<uint64_t>, common::SettingOptions{.legacy = true},
+    "Reserve space for the fixed-size block header plus the largest coinbase transaction the mining software may add to the block. Only affects mining RPC clients, not IPC clients. (default: %d).">
+    ::HelpArgs<DEFAULT_BLOCK_RESERVED_WEIGHT>
+    ::Category<OptionsCategory::BLOCK_CREATION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
