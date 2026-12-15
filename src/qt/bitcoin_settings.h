@@ -29,6 +29,11 @@ using Min = common::Setting<
     "Start minimized">
     ::Category<OptionsCategory::GUI>;
 
+using ResetGuiSettings = common::Setting<
+    "-resetguisettings", bool, common::SettingOptions{.legacy = true},
+    "Reset all settings changed in the GUI">
+    ::Category<OptionsCategory::GUI>;
+
 } // namespace settings
 
 #endif // BITCOIN_QT_BITCOIN_SETTINGS_H
