@@ -492,7 +492,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::DbCrashRatio::Register(argsman);
     settings::ForceCompactDb::Register(argsman);
     // GUI args. These will be overwritten by SetupUIArgs for the GUI
-    argsman.AddHiddenArgs({"-choosedatadir"});
+    settings::ChooseDataDirHidden::Register(argsman);
     argsman.AddHiddenArgs({"-lang=<lang>"});
     argsman.AddHiddenArgs({"-min"});
     argsman.AddHiddenArgs({"-resetguisettings"});
