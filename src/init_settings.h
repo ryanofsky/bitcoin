@@ -173,6 +173,12 @@ using AddNode = common::Setting<
     ::HelpArgs<MAX_ADDNODE_CONNECTIONS>
     ::Category<OptionsCategory::CONNECTION>;
 
+using AsMap = common::Setting<
+    "-asmap=<file>", fs::path, common::SettingOptions{.legacy = true},
+    "Specify asn mapping used for bucketing of the peers. Relative paths will be prefixed by the net-specific datadir location.%s">
+    ::HelpFn<[](const auto& help, const auto& embedded_asmap_doc) { return help.Format(embedded_asmap_doc); }>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
