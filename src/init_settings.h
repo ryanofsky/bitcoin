@@ -12,6 +12,7 @@
 #include <init.h>
 #include <ipc/types.h>
 #include <mapport.h>
+#include <util/string.h>
 
 #include <string>
 #include <vector>
@@ -100,6 +101,12 @@ using Settings = common::Setting<
 using HelpDebug = common::Setting<
     "-help-debug", bool, common::SettingOptions{.legacy = true},
     "Print help message with debugging options and exit">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using Test = common::Setting<
+    "-test=<option>", std::vector<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Pass a test-only option. Options include : %s.">
+    ::HelpFn<[](const auto& help) { return help.Format(util::Join(TEST_OPTIONS_DOC, ", ")); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings

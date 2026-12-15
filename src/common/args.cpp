@@ -842,7 +842,7 @@ const std::vector<std::string> TEST_OPTIONS_DOC{
 
 bool HasTestOption(const ArgsManager& args, const std::string& test_option)
 {
-    const auto options = args.GetArgs("-test");
+    const auto options = settings::Test::Get(args);
     return std::any_of(options.begin(), options.end(), [test_option](const auto& option) {
         return option == test_option;
     });
