@@ -8,6 +8,7 @@
 #include <common/setting.h>
 #include <kernel/chainstatemanager_opts.h>
 #include <node/settings.h>
+#include <script/sigcache.h>
 
 #include <string>
 #include <vector>
@@ -39,6 +40,12 @@ using CheckBlockIndex = common::Setting<
     "-checkblockindex", std::optional<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Do a consistency check for the block tree, chainstate, and other validation data structures every <n> operations. Use 0 to disable. (default: %u, regtest: %u)">
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using MaxSigCacheSize = common::Setting<
+    "-maxsigcachesize=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Limit sum of signature cache and script execution cache sizes to <n> MiB (default: %u)">
+    ::HelpArgs<(DEFAULT_VALIDATION_CACHE_BYTES >> 20)>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
