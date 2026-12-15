@@ -1031,7 +1031,7 @@ BOOST_FIXTURE_TEST_CASE(util_ChainMerge, ChainMergeTestingSetup)
     ForEachMergeSetup([&](const ActionList& arg_actions, const ActionList& conf_actions) {
         TestArgsManager parser;
         settings::RegTest::Register(parser);
-        parser.AddArg("-testnet4", "testnet4", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+        settings::TestNet4::Register(parser);
 
         auto arg = [](Action action) { return action == ENABLE_TEST  ? "-testnet4=1"   :
                                               action == DISABLE_TEST ? "-testnet4=0"   :
