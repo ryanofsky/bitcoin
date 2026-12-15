@@ -461,7 +461,16 @@ bool ArgsManager::CheckCommandOptions(const std::string& command, std::vector<st
 
 bool ArgsManager::IsArgSet(const std::string& strArg) const
 {
-    return !GetSetting(strArg).isNull();
+    LOCK(cs_args);
+    // Calling IsArgSet on a list setting is a bug, because a negated list
+    // setting is set but has no values, so the result is true when callers
+    // expect false. Check whether the list is empty instead. This can only be
+    // detected for settings ArgsManager knows are lists.
+    const Arg* arg{FindArg_(strArg)};
+    if (arg && arg->m_info.list.value_or(false)) {
+        throw std::logic_error(strprintf("Bug: Can't call IsArgSet on list setting %s. Check if the list is empty instead.", strArg));
+    }
+    return !GetSetting_(strArg).isNull();
 }
 
 bool ArgsManager::GetSettingsPath(fs::path* filepath, bool temp, bool backup) const

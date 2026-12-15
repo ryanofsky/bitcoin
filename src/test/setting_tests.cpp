@@ -696,6 +696,21 @@ BOOST_AUTO_TEST_CASE(CheckedVariant)
     BOOST_CHECK_EQUAL(ParseAndGet<OptionalVariant>({"-s"}), "Enabled");
 }
 
+// Check that IsArgSet can't be called on list settings.
+BOOST_AUTO_TEST_CASE(ListIsArgSet)
+{
+    ArgsManager args;
+    Setting<"-list", std::vector<std::string>, SettingOptions{.legacy = true}>::Register(args);
+    Setting<"-checkedlist", std::vector<std::string>>::Register(args);
+    Setting<"-single", std::string, SettingOptions{.legacy = true}>::Register(args);
+    // Setting declared as unused, which is not known to be a list.
+    Setting<"-untyped", common::Unused, SettingOptions{.legacy = true}>::Register(args);
+    BOOST_CHECK_EXCEPTION(args.IsArgSet("-list"), std::logic_error, HasReason("Bug: Can't call IsArgSet on list setting -list."));
+    BOOST_CHECK_EXCEPTION(args.IsArgSet("-checkedlist"), std::logic_error, HasReason("Bug: Can't call IsArgSet on list setting -checkedlist."));
+    BOOST_CHECK(!args.IsArgSet("-single"));
+    BOOST_CHECK(!args.IsArgSet("-untyped"));
+}
+
 // Check that a legacy setting is not affected by checks, and accepts the same
 // values as a setting registered with ArgsManager::AddArg.
 BOOST_AUTO_TEST_CASE(LegacyNotChecked)
