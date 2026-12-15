@@ -6,9 +6,11 @@
 #define BITCOIN_INIT_SETTINGS_H
 
 #include <addrman.h>
+#include <blockfilter.h>
 #include <common/args.h>
 #include <common/setting.h>
 #include <httpserver.h>
+#include <index/blockfilterindex.h>
 #include <index/coinstatsindex.h>
 #include <index/txindex.h>
 #include <index/txospenderindex.h>
@@ -159,6 +161,11 @@ using TxoSpenderIndex = common::Setting<
     "-txospenderindex", bool, common::SettingOptions{.legacy = true},
     "Maintain a transaction output spender index, used by the gettxspendingprevout rpc call (default: %u)">
     ::Default<DEFAULT_TXOSPENDERINDEX>;
+
+using BlockFilterIndex = common::Setting<
+    "-blockfilterindex=<type>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Maintain an index of compact filters by block (default: %s, values: %s). If <type> is not supplied or if <type> = 1, indexes for all known types are enabled.">
+    ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_BLOCKFILTERINDEX, ListBlockFilterTypes()); }>;
 
 } // namespace settings
 
