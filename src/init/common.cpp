@@ -40,7 +40,7 @@ void AddLoggingArgs(ArgsManager& argsman)
     settings::LogThreadNames::Register(argsman);
     settings::LogSourceLocations::Register(argsman);
     settings::LogTimeMicros::Register(argsman);
-    argsman.AddArg("-loglevelalways", strprintf("Always prepend a category and level (default: %u)", DEFAULT_LOGLEVELALWAYS), ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
+    settings::LogLevelAlways::Register(argsman);
     settings::LogRateLimit::Register(argsman);
     settings::PrintToConsole::Register(argsman);
     argsman.AddArg("-shrinkdebugfile", "Shrink debug log file on client startup (default: 1 when no -debug)", ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
@@ -55,7 +55,7 @@ void SetLoggingOptions(const ArgsManager& args)
     LogInstance().m_log_time_micros = settings::LogTimeMicros::Get(args);
     LogInstance().m_log_threadnames = settings::LogThreadNames::Get(args);
     LogInstance().m_log_sourcelocations = settings::LogSourceLocations::Get(args);
-    LogInstance().m_always_print_category_level = args.GetBoolArg("-loglevelalways", DEFAULT_LOGLEVELALWAYS);
+    LogInstance().m_always_print_category_level = settings::LogLevelAlways::Get(args);
 
     fLogIPs = settings::LogIps::Get(args);
 }
