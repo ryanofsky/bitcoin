@@ -605,7 +605,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ZmqPubHashTxHwm::Register(argsman);
     settings::ZmqPubRawBlockHwm::Register(argsman);
     settings::ZmqPubRawTxHwm::Register(argsman);
-    argsman.AddArg("-zmqpubsequencehwm=<n>", strprintf("Set publish hash sequence message high water mark (default: %d)", CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM), ArgsManager::ALLOW_ANY, OptionsCategory::ZMQ);
+    settings::ZmqPubSequenceHwm::Register(argsman);
 #else
     settings::ZmqPubHashBlock::Hidden::Register(argsman);
     settings::ZmqPubHashTx::Hidden::Register(argsman);
@@ -616,7 +616,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ZmqPubHashTxHwm::Hidden::Register(argsman);
     settings::ZmqPubRawBlockHwm::Hidden::Register(argsman);
     settings::ZmqPubRawTxHwm::Hidden::Register(argsman);
-    argsman.AddHiddenArgs({"-zmqpubsequencehwm=<n>"});
+    settings::ZmqPubSequenceHwm::Hidden::Register(argsman);
 #endif
 
     argsman.AddArg("-checkblocks=<n>", strprintf("How many blocks to check at startup (default: %u, 0 = all)", DEFAULT_CHECKBLOCKS), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
