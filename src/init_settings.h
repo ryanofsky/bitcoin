@@ -119,6 +119,11 @@ using LoadBlock = common::Setting<
     "-loadblock=<file>", std::vector<std::string>, common::SettingOptions{.legacy = true},
     "Imports blocks from an external file on startup. Obfuscated blocks are not supported.">;
 
+using Pid = common::Setting<
+    "-pid=<file>", fs::path, common::SettingOptions{.legacy = true},
+    "Specify pid file. Relative paths will be prefixed by a net-specific datadir location. (default: %s)">
+    ::DefaultFn<[] { return BITCOIN_PID_FILENAME; }>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
