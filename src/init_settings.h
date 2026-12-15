@@ -111,6 +111,10 @@ using CoinStatsIndex = common::Setting<
     "Maintain coinstats index used by the gettxoutsetinfo RPC (default: %u)">
     ::Default<DEFAULT_COINSTATSINDEX>;
 
+using IncludeConf = common::Setting<
+    "-includeconf=<file>", common::Unused, common::SettingOptions{.legacy = true},
+    "Specify additional configuration file, relative to the -datadir path (only useable from configuration file, not command line)">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
