@@ -677,6 +677,12 @@ using LimitClusterCount = common::Setting<
     ::HelpArgs<DEFAULT_CLUSTER_LIMIT, MAX_CLUSTER_COUNT_LIMIT>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LimitClusterSize = common::Setting<
+    "-limitclustersize=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Do not accept transactions whose virtual size with all in-mempool connected transactions exceeds <n> kilobytes (default: %u)">
+    ::HelpArgs<DEFAULT_CLUSTER_SIZE_LIMIT_KVB>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
