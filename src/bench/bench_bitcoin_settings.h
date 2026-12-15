@@ -34,6 +34,10 @@ using MinTime = common::Setting<
     "Minimum runtime per benchmark, in milliseconds (default: %d)">
     ::Default<DEFAULT_MIN_TIME_MS>;
 
+using OutputCsv = common::Setting<
+    "-output-csv=<output.csv>", fs::path, common::SettingOptions{.legacy = true},
+    "Generate CSV file with the most important benchmark results">;
+
 } // namespace settings
 
 #endif // BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
