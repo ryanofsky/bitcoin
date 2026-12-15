@@ -552,7 +552,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::TxoSpenderIndex::Register(argsman);
     settings::BlockFilterIndex::Register(argsman);
 
-    argsman.AddArg("-addnode=<ip>", strprintf("Add a node to connect to and attempt to keep the connection open (see the addnode RPC help for more info). This option can be specified multiple times to add multiple nodes; connections are limited to %u at a time and are counted separately from the -maxconnections limit.", MAX_ADDNODE_CONNECTIONS), ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::CONNECTION);
+    settings::AddNode::Register(argsman);
     const std::string embedded_asmap_doc =
 #ifdef ENABLE_EMBEDDED_ASMAP
         " If a bool arg is given (-asmap or -asmap=1), the embedded mapping data in the binary will be used."
@@ -2207,7 +2207,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     connOptions.m_msgproc = node.peerman.get();
     connOptions.nSendBufferMaxSize = 1000 * args.GetIntArg("-maxsendbuffer", DEFAULT_MAXSENDBUFFER);
     connOptions.nReceiveFloodSize = 1000 * args.GetIntArg("-maxreceivebuffer", DEFAULT_MAXRECEIVEBUFFER);
-    for (const std::string& added_node : args.GetArgs("-addnode")) {
+    for (const std::string& added_node : settings::AddNode::Get(args)) {
         // Such a value is not a valid connection target, but would otherwise be
         // treated as one and retried indefinitely.
         if (TrimStringView(added_node).empty()) {
