@@ -529,7 +529,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::Pid::Register(argsman);
     settings::Prune::Register(argsman);
     settings::ReIndex::Register(argsman);
-    argsman.AddArg("-reindex-chainstate", "If enabled, wipe chain state, and rebuild it from blk*.dat files on disk. If an assumeutxo snapshot was loaded, its chainstate will be wiped as well. The snapshot can then be reloaded via RPC.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::ReIndexChainstate::Register(argsman);
     settings::Settings::Register(argsman);
 #if HAVE_SYSTEM
     argsman.AddArg("-startupnotify=<cmd>", "Execute command on startup.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
@@ -999,7 +999,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
             return InitError(_("Prune mode is incompatible with -txindex."));
         if (args.GetBoolArg("-txospenderindex", DEFAULT_TXOSPENDERINDEX))
             return InitError(_("Prune mode is incompatible with -txospenderindex."));
-        if (args.GetBoolArg("-reindex-chainstate", false)) {
+        if (settings::ReIndexChainstate::Get(args)) {
             return InitError(_("Prune mode is incompatible with -reindex-chainstate. Use full -reindex instead."));
         }
     }
@@ -1908,7 +1908,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     assert(!node.block_template_manager);
 
     bool do_reindex{settings::ReIndex::Get(args)};
-    const bool do_reindex_chainstate{args.GetBoolArg("-reindex-chainstate", false)};
+    const bool do_reindex_chainstate{settings::ReIndexChainstate::Get(args)};
 
     // Chainstate initialization and loading may be retried once with reindexing by GUI users
     auto [status, error] = InitAndLoadChainstate(
