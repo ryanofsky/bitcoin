@@ -656,7 +656,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::LimitClusterCount::Register(argsman);
     settings::LimitClusterSize::Register(argsman);
     settings::CaptureMessages::Register(argsman);
-    argsman.AddArg("-mocktime=<n>", strprintf("Replace actual time with %s (default: 0)", UNIX_EPOCH_TIME), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
+    settings::MockTime::Register(argsman);
     argsman.AddArg("-maxsigcachesize=<n>", strprintf("Limit sum of signature cache and script execution cache sizes to <n> MiB (default: %u)", (DEFAULT_VALIDATION_CACHE_BYTES >> 20)), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
     argsman.AddArg("-maxtipage=<n>",
                    strprintf("Maximum tip age in seconds to consider node in initial block download (default: %u)",
@@ -1160,7 +1160,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     if (!g_wallet_init_interface.ParameterInteraction()) return false;
 
     // Option to startup with mocktime set (used for regression testing):
-    if (const auto mocktime{args.GetIntArg("-mocktime")}) {
+    if (const auto mocktime{settings::MockTime::Get(args)}) {
         SetMockTime(std::chrono::seconds{*mocktime});
     }
 

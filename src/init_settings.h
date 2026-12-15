@@ -21,6 +21,7 @@
 #include <net.h>
 #include <net_processing.h>
 #include <node/settings.h>
+#include <rpc/util.h>
 #include <torcontrol.h>
 #include <util/string.h>
 
@@ -429,6 +430,12 @@ using LimitDescendantSize = common::Setting<
 using CaptureMessages = common::Setting<
     "-capturemessages", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Capture all P2P messages to disk">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using MockTime = common::Setting<
+    "-mocktime=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Replace actual time with %s (default: 0)">
+    ::HelpFn<[](const auto& help) { return help.Format(UNIX_EPOCH_TIME); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
