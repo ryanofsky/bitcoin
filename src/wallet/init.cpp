@@ -70,7 +70,7 @@ void WalletInit::AddWalletOptions(ArgsManager& argsman) const
 #endif
     settings::WalletRbf::Register(argsman);
 
-    argsman.AddArg("-unsafesqlitesync", "Set SQLite synchronous=OFF to disable waiting for the database to sync to disk. This is unsafe and can cause data loss and corruption. This option is only used by tests to improve their performance (default: false)", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::WALLET_DEBUG_TEST);
+    settings::UnsafeSqliteSync::Register(argsman);
 
     settings::WalletRejectLongChains::Register(argsman);
     settings::WalletCrossChain::Register(argsman);
