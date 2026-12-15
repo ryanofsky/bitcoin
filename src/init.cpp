@@ -645,7 +645,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::DeprecatedRpc::Register(argsman);
     settings::StopAfterBlockImport::Register(argsman);
     settings::StopAtHeight::Register(argsman);
-    argsman.AddArg("-limitancestorcount=<n>", strprintf("Deprecated setting to not accept transactions if number of in-mempool ancestors is <n> or more (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection", DEFAULT_ANCESTOR_LIMIT), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
+    settings::LimitAncestorCount::Register(argsman);
     // Ancestor and descendant size limits were removed. We keep
     // -limitancestorsize/-limitdescendantsize as hidden args to display a more
     // user friendly error when set.
