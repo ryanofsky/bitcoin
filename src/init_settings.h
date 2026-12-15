@@ -12,6 +12,7 @@
 #include <httpserver.h>
 #include <init.h>
 #include <ipc/types.h>
+#include <kernel/blockmanager_opts.h>
 #include <mapport.h>
 #include <util/string.h>
 
@@ -176,6 +177,14 @@ using AssumeValid = common::Setting<
 using BlocksDir = common::Setting<
     "-blocksdir=<dir>", std::string, common::SettingOptions{.legacy = true},
     "Specify directory to hold blocks subdirectory for *.dat files (default: <datadir>)">;
+
+using BlocksXor = common::Setting<
+    "-blocksxor", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "Whether an XOR-key applies to blocksdir *.dat files. "
+                             "The created XOR-key will be zeros for an existing blocksdir or when `-blocksxor=0` is "
+                             "set, and random for a freshly initialized blocksdir. "
+                             "(default: %u)">
+    ::HelpArgs<kernel::DEFAULT_XOR_BLOCKSDIR>;
 
 } // namespace settings
 
