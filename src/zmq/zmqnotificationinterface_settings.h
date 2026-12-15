@@ -17,6 +17,11 @@ using ZmqPubHashBlock = common::Setting<
     "Enable publish hash block in <address>">
     ::Category<OptionsCategory::ZMQ>;
 
+using ZmqPubHashTx = common::Setting<
+    "-zmqpubhashtx=<address>", common::Unused, common::SettingOptions{.legacy = true},
+    "Enable publish hash transaction in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
