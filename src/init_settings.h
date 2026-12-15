@@ -19,6 +19,7 @@
 #include <mapport.h>
 #include <net_processing.h>
 #include <node/caches.h>
+#include <node/mempool_persist_args.h>
 #include <node/settings.h>
 #include <util/string.h>
 
@@ -254,6 +255,11 @@ using PrevoutFetchThreads = common::Setting<
     "-prevoutfetchthreads=<n>", std::optional<int32_t>, common::SettingOptions{.legacy = true},
     "Set the number of threads used to prefetch block input prevouts from the chainstate database (0 disables, up to %d, default: %d). Negative values are rejected.">
     ::HelpArgs<MAX_PREVOUTFETCH_THREADS, DEFAULT_PREVOUTFETCH_THREADS>;
+
+using PersistMempool = common::Setting<
+    "-persistmempool", bool, common::SettingOptions{.legacy = true},
+    "Whether to save the mempool on shutdown and load on restart (default: %u)">
+    ::Default<node::DEFAULT_PERSIST_MEMPOOL>;
 
 } // namespace settings
 
