@@ -7,6 +7,8 @@
 
 #include <common/setting.h>
 #include <outputtype.h>
+#include <policy/feerate.h>
+#include <util/moneystr.h>
 #include <wallet/coincontrol.h>
 #include <wallet/wallet.h>
 
@@ -46,6 +48,12 @@ using ChangeType = common::Setting<
     "What type of change to use (%s). Default is \"legacy\" when "
                    "-addresstype=legacy, else it is an implementation detail.">
     ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes()); }>
+    ::Category<OptionsCategory::WALLET>;
+
+using ConsolidateFeeRate = common::Setting<
+    "-consolidatefeerate=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "The maximum feerate (in %s/kvB) at which transaction building may use more inputs than strictly necessary so that the wallet's UTXO pool can be reduced (default: %s).">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_CONSOLIDATE_FEERATE)); }>
     ::Category<OptionsCategory::WALLET>;
 
 } // namespace settings

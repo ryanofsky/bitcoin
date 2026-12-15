@@ -47,7 +47,7 @@ void WalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::AddressType::Register(argsman);
     settings::AvoidPartialSpends::Register(argsman);
     settings::ChangeType::Register(argsman);
-    argsman.AddArg("-consolidatefeerate=<amt>", strprintf("The maximum feerate (in %s/kvB) at which transaction building may use more inputs than strictly necessary so that the wallet's UTXO pool can be reduced (default: %s).", CURRENCY_UNIT, FormatMoney(DEFAULT_CONSOLIDATE_FEERATE)), ArgsManager::ALLOW_ANY, OptionsCategory::WALLET);
+    settings::ConsolidateFeeRate::Register(argsman);
     settings::DisableWallet::Register(argsman);
     argsman.AddArg("-discardfee=<amt>", strprintf("The fee rate (in %s/kvB) that indicates your tolerance for discarding change by adding it to the fee (default: %s). "
                                                                 "Note: An output is discarded if it is dust at this rate, but we will always discard up to the dust relay fee and a discard fee above that is limited by the fee estimate for the longest target",
