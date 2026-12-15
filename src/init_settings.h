@@ -47,6 +47,10 @@ using RpcCookiePerms = common::Setting<
     "Set permissions on the RPC auth cookie file so that it is readable by [owner|group|all] (default: owner [via umask 0077])">
     ::Category<OptionsCategory::RPC>;
 
+using Version = common::Setting<
+    "-version", bool, common::SettingOptions{.legacy = true},
+    "Print version and exit">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
