@@ -613,6 +613,12 @@ using CheckLevel = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(util::Join(CHECKLEVEL_DOC, ", "), DEFAULT_CHECKLEVEL); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CheckBlockIndex = common::Setting<
+    "-checkblockindex", std::optional<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Do a consistency check for the block tree, chainstate, and other validation data structures every <n> operations. Use 0 to disable. (default: %u, regtest: %u)">
+    ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
