@@ -1,0 +1,22 @@
+// Copyright (c) The Bitcoin Core developers
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or https://opensource.org/license/mit.
+
+#ifndef BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
+#define BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
+
+#include <common/setting.h>
+
+#include <string>
+#include <vector>
+
+namespace settings {
+
+using ZmqPubHashBlock = common::Setting<
+    "-zmqpubhashblock=<address>", common::Unused, common::SettingOptions{.legacy = true},
+    "Enable publish hash block in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
+} // namespace settings
+
+#endif // BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
