@@ -25,7 +25,7 @@ void ApplyArgsManOptions(const ArgsManager& argsman, PeerManager::Options& optio
 
     if (auto value{settings::BlocksOnly::Get(argsman)}) options.ignore_incoming_txs = *value;
 
-    if (auto value{argsman.GetIntArg("-txsendrate")}) {
+    if (auto value{settings::TxSendRate::Get(argsman)}) {
         options.tx_send_rate = uint32_t(std::clamp<int64_t>(*value, 1, 1000));
     }
 
