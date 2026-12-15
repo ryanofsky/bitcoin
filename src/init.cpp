@@ -580,7 +580,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
         "Could end in =network to set the proxy only for that network. "
         "The network can be any of " + util::Join(std::vector{NET_IPV4, NET_IPV6, NET_ONION, NET_CJDNS}, ", ", GetNetworkName) + ". "
         "(default: disabled)";
-    argsman.AddArg(PROXY_SUMMARY, strprintf("%s", proxy_doc), ArgsManager::ALLOW_ANY | ArgsManager::DISALLOW_ELISION, OptionsCategory::CONNECTION);
+    settings::Proxy::Register(argsman, proxy_doc);
     argsman.AddArg("-proxyrandomize", strprintf("Randomize credentials for every proxy connection. This enables Tor stream isolation (default: %u)", DEFAULT_PROXYRANDOMIZE), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
     argsman.AddArg("-seednode=<ip>", "Connect to a node to retrieve peer addresses, and disconnect. This option can be specified multiple times to connect to multiple nodes. During startup, seednodes will be tried before dnsseeds.", ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
     argsman.AddArg("-networkactive", "Enable all P2P network activity (default: 1). Can be changed by the setnetworkactive RPC command", ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
@@ -773,7 +773,7 @@ void InitParameterInteraction(ArgsManager& args)
             LogInfo("parameter interaction: -connect or -maxconnections=0 set -> setting -listen=0\n");
     }
 
-    std::string proxy_arg = args.GetArg("-proxy", "");
+    std::string proxy_arg = settings::Proxy::As<std::string>::Get(args, "");
     if (proxy_arg != "" && proxy_arg != "0") {
         // to protect privacy, do not listen by default if a default proxy server is specified
         if (args.SoftSetBoolArg("-listen", false))
@@ -1754,7 +1754,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     Proxy onion_proxy;
     Proxy name_proxy;
     Proxy cjdns_proxy;
-    for (const std::string& param_value : args.GetArgs("-proxy")) {
+    for (const std::string& param_value : settings::Proxy::Get(args)) {
         const auto eq_pos{param_value.rfind('=')};
         const std::string proxy_str{param_value.substr(0, eq_pos)}; // e.g. 127.0.0.1:9050=ipv4 -> 127.0.0.1:9050
         std::string net_str;
@@ -2339,7 +2339,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
             LogInfo("-seednode is ignored when -connect is used");
         }
 
-        if (!settings::DnsSeed::Value(args).isNull() && settings::DnsSeed::Get(args, DEFAULT_DNSSEED) && args.IsArgSet("-proxy")) {
+        if (!settings::DnsSeed::Value(args).isNull() && settings::DnsSeed::Get(args, DEFAULT_DNSSEED) && !settings::Proxy::Value(args).isNull()) {
             LogInfo("-dnsseed is ignored when -connect is used and -proxy is specified");
         }
     }
