@@ -48,6 +48,11 @@ using LockTime = common::Setting<
     "Set TX lock time to N">
     ::Category<OptionsCategory::COMMANDS>;
 
+using NVersion = common::Setting<
+    "nversion=N", common::Unused, common::SettingOptions{.legacy = true},
+    "Set TX version to N">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
