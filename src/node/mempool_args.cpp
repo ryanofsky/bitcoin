@@ -35,7 +35,7 @@ void ApplyArgsManOptions(const ArgsManager& argsman, MemPoolLimits& mempool_limi
 {
     mempool_limits.cluster_count = settings::LimitClusterCount::Get(argsman, mempool_limits.cluster_count);
 
-    if (auto vkb = argsman.GetIntArg("-limitclustersize")) mempool_limits.cluster_size_vbytes = *vkb * 1'000;
+    if (auto vkb = settings::LimitClusterSize::Get(argsman)) mempool_limits.cluster_size_vbytes = *vkb * 1'000;
 
     mempool_limits.ancestor_count = settings::LimitAncestorCount::Get(argsman, mempool_limits.ancestor_count);
 
