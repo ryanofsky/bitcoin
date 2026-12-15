@@ -571,7 +571,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::PeerBloomFilters::Register(argsman);
     settings::PeerBlockFilters::Register(argsman);
     settings::TxReconciliation::Register(argsman);
-    argsman.AddArg("-port=<port>", strprintf("Listen for connections on <port> (default: %u, testnet3: %u, testnet4: %u, signet: %u, regtest: %u). Not relevant for I2P (see doc/i2p.md). If set to a value x, the default onion listening port will be set to x+1.", defaultChainParams->GetDefaultPort(), testnetChainParams->GetDefaultPort(), testnet4ChainParams->GetDefaultPort(), signetChainParams->GetDefaultPort(), regtestChainParams->GetDefaultPort()), ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::CONNECTION);
+    settings::Port::Register(argsman, defaultChainParams, testnetChainParams, testnet4ChainParams, signetChainParams, regtestChainParams);
     const std::string proxy_doc =
         "Connect through SOCKS5 proxy, set -noproxy to disable. "
 #ifdef HAVE_SOCKADDR_UN
@@ -2207,7 +2207,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 
     // Port to bind to if `-bind=addr` is provided without a `:port` suffix.
     const uint16_t default_bind_port =
-        static_cast<uint16_t>(args.GetIntArg("-port", Params().GetDefaultPort()));
+        static_cast<uint16_t>(settings::Port::Get(args, Params().GetDefaultPort()));
 
     const uint16_t default_bind_port_onion = default_bind_port + 1;
 
@@ -2258,8 +2258,8 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 
     // Emit a warning if a bad port is given to -port= but only if -bind and -whitebind are not
     // given, because if they are, then -port= is ignored.
-    if (connOptions.bind_on_any && args.IsArgSet("-port")) {
-        const uint16_t port_arg = args.GetIntArg("-port", 0);
+    if (connOptions.bind_on_any && !settings::Port::Value(args).isNull()) {
+        const uint16_t port_arg = settings::Port::Get(args, 0);
         if (IsBadPort(port_arg)) {
             InitWarning(BadPortWarning("-port", port_arg));
         }
