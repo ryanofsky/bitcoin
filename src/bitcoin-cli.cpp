@@ -153,7 +153,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::Named::Register(argsman);
     settings::RpcId::Register(argsman);
     settings::RpcClientTimeout::Register(argsman);
-    argsman.AddArg("-rpcconnect=<ip>", strprintf("Send commands to node running on <ip> (default: %s)", DEFAULT_RPCCONNECT), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::RpcConnect::Register(argsman);
     settings::RpcCookieFile::Register(argsman);
     settings::RpcPassword::Register(argsman);
     argsman.AddArg("-rpcport=<port>", strprintf("Connect to JSON-RPC on <port> (default: %u, testnet: %u, testnet4: %u, signet: %u, regtest: %u)", defaultBaseParams->RPCPort(), testnetBaseParams->RPCPort(), testnet4BaseParams->RPCPort(), signetBaseParams->RPCPort(), regtestBaseParams->RPCPort()), ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::OPTIONS);
@@ -789,7 +789,7 @@ static std::optional<UniValue> CallIPC(BaseRequestHandler* rh, const std::string
 {
     auto ipcconnect{gArgs.GetArg("-ipcconnect", "auto")};
     if (ipcconnect == "0") return {}; // Do not attempt IPC if -ipcconnect is disabled.
-    if (gArgs.IsArgSet("-rpcconnect") && !gArgs.IsArgNegated("-rpcconnect")) {
+    if (!settings::RpcConnect::Value(gArgs).isNull() && !settings::RpcConnect::Value(gArgs).isFalse()) {
         if (ipcconnect == "auto") return {}; // Use HTTP if -ipcconnect=auto is set and -rpcconnect is enabled.
         throw std::runtime_error("-rpcconnect and -ipcconnect options cannot both be enabled");
     }
@@ -1143,7 +1143,7 @@ static UniValue CallRPC(BaseRequestHandler* rh, const std::string& strMethod, co
     uint16_t port{BaseParams().RPCPort()};
     {
         uint16_t rpcconnect_port{0};
-        const std::string rpcconnect_str = gArgs.GetArg("-rpcconnect", DEFAULT_RPCCONNECT);
+        const std::string rpcconnect_str = settings::RpcConnect::Get(gArgs);
         if (!SplitHostPort(rpcconnect_str, rpcconnect_port, host)) {
             // Uses argument provided as-is
             // (rather than value parsed)
