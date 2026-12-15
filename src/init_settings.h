@@ -630,6 +630,11 @@ using CheckPoints = common::Setting<
     "">
     ::Category<OptionsCategory::HIDDEN>;
 
+using DeprecatedRpc = common::Setting<
+    "-deprecatedrpc=<method>", std::vector<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Allows deprecated RPC method(s) to be used">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
