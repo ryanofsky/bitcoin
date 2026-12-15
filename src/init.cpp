@@ -684,7 +684,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::RpcWhitelist::Register(argsman);
     settings::RpcWhitelistDefault::Register(argsman);
     settings::RpcWorkQueue::Register(argsman);
-    argsman.AddArg("-server", "Accept command line and JSON-RPC commands", ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
+    settings::Server::Register(argsman);
     if (can_listen_ipc) {
         settings::IpcBind::Register(argsman);
     }
@@ -1044,7 +1044,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     if (user_rpc_max_connections < 1) {
         return InitError(Untranslated("-rpcmaxconnections must be greater than zero. Use -server=0 to disable HTTP."));
     }
-    if (!args.GetBoolArg("-server", false)) {
+    if (!settings::Server::Get(args)) {
         num_rpc_bind = 0;
         user_rpc_max_connections = 0;
     }
@@ -1596,7 +1596,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
      * that the server is there and will be ready later).  Warmup mode will
      * be disabled when initialisation is finished.
      */
-    if (args.GetBoolArg("-server", false)) {
+    if (settings::Server::Get(args)) {
         uiInterface.InitMessage.connect(SetRPCWarmupStatus);
         if (!AppInitServers(node))
             return InitError(_("Unable to start HTTP server. See debug log for details."));

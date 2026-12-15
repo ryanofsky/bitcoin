@@ -842,6 +842,11 @@ using RpcDocCheck = common::Setting<
     ::Default<DEFAULT_RPC_DOC_CHECK>
     ::Category<OptionsCategory::RPC>;
 
+using Server = common::Setting<
+    "-server", bool, common::SettingOptions{.legacy = true},
+    "Accept command line and JSON-RPC commands">
+    ::Category<OptionsCategory::RPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
