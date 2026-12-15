@@ -53,7 +53,7 @@ static void SetupBitcoinTxArgs(ArgsManager &argsman)
     settings::Version::Register(argsman);
     settings::Create::Register(argsman);
     settings::Json::Register(argsman);
-    argsman.AddArg("-txid", "Output only the hex-encoded transaction id of the resultant transaction.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::TxId::Register(argsman);
     SetupChainParamsBaseOptions(argsman);
 
     argsman.AddArg("delin=N", "Delete input N from TX", ArgsManager::ALLOW_ANY, OptionsCategory::COMMANDS);
@@ -772,7 +772,7 @@ static void OutputTx(const CTransaction& tx)
 {
     if (settings::Json::Get(gArgs))
         OutputTxJSON(tx);
-    else if (gArgs.GetBoolArg("-txid", false))
+    else if (settings::TxId::Get(gArgs))
         OutputTxHash(tx);
     else
         OutputTxHex(tx);
