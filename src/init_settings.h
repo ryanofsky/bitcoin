@@ -21,6 +21,7 @@
 #include <net.h>
 #include <net_processing.h>
 #include <node/settings.h>
+#include <policy/fees/block_policy_estimator.h>
 #include <rpc/util.h>
 #include <torcontrol.h>
 #include <util/string.h>
@@ -441,6 +442,13 @@ using MockTime = common::Setting<
 using UaComment = common::Setting<
     "-uacomment=<cmt>", std::vector<std::string>, common::SettingOptions{.legacy = true},
     "Append comment to the user agent string">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using AcceptStaleFeeEstimates = common::Setting<
+    "-acceptstalefeeestimates", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Read fee estimates even if they are stale (%sdefault: %u) fee estimates are considered stale if they are %s hours old">
+    ::Default<DEFAULT_ACCEPT_STALE_FEE_ESTIMATES>
+    ::HelpFn<[](const auto& help) { return help.Format("regtest only; ", DEFAULT_ACCEPT_STALE_FEE_ESTIMATES, Ticks<std::chrono::hours>(MAX_FILE_AGE)); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
