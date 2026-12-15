@@ -653,7 +653,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::DustRelayFee::Register(argsman);
     settings::AcceptStaleFeeEstimates::Register(argsman);
     settings::BytesPerSigOp::Register(argsman);
-    argsman.AddArg("-datacarrier", strprintf("Relay and mine data carrier transactions (default: %u)", DEFAULT_ACCEPT_DATACARRIER), ArgsManager::ALLOW_ANY, OptionsCategory::NODE_RELAY);
+    settings::DataCarrier::Register(argsman);
     argsman.AddArg("-datacarriersize",
                    strprintf("Relay and mine transactions whose data-carrying raw scriptPubKeys in aggregate are of this size or less, allowing multiple outputs (default: %u)",
                              MAX_OP_RETURN_RELAY),
