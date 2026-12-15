@@ -392,6 +392,12 @@ using WhiteList = common::Setting<
         "Can be specified multiple times.">
     ::Category<OptionsCategory::CONNECTION>;
 
+using CheckBlocks = common::Setting<
+    "-checkblocks=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "How many blocks to check at startup (default: %u, 0 = all)">
+    ::Default<DEFAULT_CHECKBLOCKS>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
