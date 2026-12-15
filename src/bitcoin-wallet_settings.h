@@ -29,6 +29,11 @@ using DumpFile = common::Setting<
     "When used with 'dump', writes out the records to this file. When used with 'createfromdump', loads the records into a new wallet.">
     ::Category<OptionsCategory::COMMAND_OPTIONS>;
 
+using Debug = common::Setting<
+    "-debug=<category>", bool, common::SettingOptions{.legacy = true},
+    "Output debugging information (default: 0).">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_WALLET_SETTINGS_H
