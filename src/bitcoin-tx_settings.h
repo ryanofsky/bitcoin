@@ -105,6 +105,11 @@ using Load = common::Setting<
     "Load JSON file FILENAME into register NAME">
     ::Category<OptionsCategory::REGISTER_COMMANDS>;
 
+using Set = common::Setting<
+    "set=NAME:JSON-STRING", common::Unused, common::SettingOptions{.legacy = true},
+    "Set register NAME to given JSON-STRING">
+    ::Category<OptionsCategory::REGISTER_COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
