@@ -425,6 +425,12 @@ using MaxUploadTarget = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_MAX_UPLOAD_TARGET); }>
     ::Category<OptionsCategory::CONNECTION>;
 
+using Onion = common::Setting<
+    ONION_SUMMARY, std::string, common::SettingOptions{.legacy = true},
+    "Use separate SOCKS5 proxy to reach peers via Tor onion services, set -noonion to disable (default: -proxy)%s">
+    ::HelpArgs<ONION_UNIX_HELP>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
