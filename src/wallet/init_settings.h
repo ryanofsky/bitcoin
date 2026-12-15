@@ -122,6 +122,11 @@ using WalletBroadcast = common::Setting<
     ::Default<DEFAULT_WALLETBROADCAST>
     ::Category<OptionsCategory::WALLET>;
 
+using WalletDir = common::Setting<
+    "-walletdir=<dir>", fs::path, common::SettingOptions{.legacy = true, .network_only = true},
+    "Specify directory to hold wallets (default: <datadir>/wallets if it exists, otherwise <datadir>)">
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
