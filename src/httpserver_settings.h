@@ -7,6 +7,7 @@
 
 #include <chainparamsbase.h>
 #include <common/setting.h>
+#include <httpserver.h>
 
 #include <string>
 #include <vector>
@@ -23,6 +24,12 @@ using RpcPort = common::Setting<
 using RpcAllowIp = common::Setting<
     "-rpcallowip=<ip>", std::vector<std::string>, common::SettingOptions{.legacy = true},
     "Allow JSON-RPC connections from specified source. Valid values for <ip> are a single IP (e.g. 1.2.3.4), a network/netmask (e.g. 1.2.3.4/255.255.255.0), a network/CIDR (e.g. 1.2.3.4/24), all ipv4 (0.0.0.0/0), or all ipv6 (::/0). RFC4193 is allowed only if -cjdnsreachable=0. This option can be specified multiple times">
+    ::Category<OptionsCategory::RPC>;
+
+using RpcServerTimeout = common::Setting<
+    "-rpcservertimeout=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Timeout during HTTP requests (default: %d)">
+    ::Default<DEFAULT_HTTP_SERVER_TIMEOUT>
     ::Category<OptionsCategory::RPC>;
 
 } // namespace settings
