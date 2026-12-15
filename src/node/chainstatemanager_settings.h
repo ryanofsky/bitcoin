@@ -6,6 +6,7 @@
 #define BITCOIN_NODE_CHAINSTATEMANAGER_SETTINGS_H
 
 #include <common/setting.h>
+#include <kernel/chainstatemanager_opts.h>
 #include <node/settings.h>
 
 #include <string>
@@ -28,6 +29,11 @@ using Par = common::Setting<
     "Set the number of script verification threads (0 = auto, up to %d, <0 = leave that many cores free, default: %d)">
     ::Default<DEFAULT_SCRIPTCHECK_THREADS>
     ::HelpArgs<MAX_SCRIPTCHECK_THREADS, DEFAULT_SCRIPTCHECK_THREADS>;
+
+using PrevoutFetchThreads = common::Setting<
+    "-prevoutfetchthreads=<n>", std::optional<int32_t>, common::SettingOptions{.legacy = true},
+    "Set the number of threads used to prefetch block input prevouts from the chainstate database (0 disables, up to %d, default: %d). Negative values are rejected.">
+    ::HelpArgs<MAX_PREVOUTFETCH_THREADS, DEFAULT_PREVOUTFETCH_THREADS>;
 
 } // namespace settings
 
