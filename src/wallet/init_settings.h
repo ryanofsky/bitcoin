@@ -99,6 +99,11 @@ using MinTxFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_TRANSACTION_MINFEE)); }>
     ::Category<OptionsCategory::WALLET>;
 
+using Signer = common::Setting<
+    "-signer=<cmd>", std::string, common::SettingOptions{.legacy = true},
+    "External signing tool, see doc/external-signer.md">
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
