@@ -295,6 +295,12 @@ using I2pAcceptIncoming = common::Setting<
     ::Default<DEFAULT_I2P_ACCEPT_INCOMING>
     ::Category<OptionsCategory::CONNECTION>;
 
+using OnlyNet = common::Setting<
+    "-onlynet=<net>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Make automatic outbound connections only to network <net> (%s). Inbound and manual connections are not affected by this option. It can be specified multiple times to allow multiple networks.">
+    ::HelpFn<[](const auto& help) { return help.Format(util::Join(GetNetworkNames(), ", ")); }>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H

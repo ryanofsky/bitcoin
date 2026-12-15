@@ -478,7 +478,7 @@ void TorController::get_socks_cb(TorControlConnection& _conn, const TorControlRe
     Proxy addrOnion = Proxy(resolved, /*tor_stream_isolation=*/ true);
     SetProxy(NET_ONION, addrOnion);
 
-    const auto onlynets = gArgs.GetArgs("-onlynet");
+    const auto onlynets = settings::OnlyNet::Get(gArgs);
 
     const bool onion_allowed_by_onlynet{
         onlynets.empty() ||
