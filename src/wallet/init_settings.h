@@ -144,6 +144,12 @@ using WalletRejectLongChains = common::Setting<
     ::Default<DEFAULT_WALLET_REJECT_LONG_CHAINS>
     ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
 
+using WalletCrossChain = common::Setting<
+    "-walletcrosschain", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Allow reusing wallet files across chains (default: %u)">
+    ::Default<DEFAULT_WALLETCROSSCHAIN>
+    ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
+
 } // namespace settings
 } // namespace wallet
 
