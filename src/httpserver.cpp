@@ -1399,7 +1399,7 @@ bool InitHTTPServer()
 
 void StartHTTPServer()
 {
-    auto rpcThreads{std::max(gArgs.GetArg<int>("-rpcthreads", DEFAULT_HTTP_THREADS), 1)};
+    auto rpcThreads{std::max(settings::RpcThreads::Get(gArgs), 1)};
     LogInfo("Starting HTTP server with %d worker threads", rpcThreads);
     g_threadpool_http.Start(rpcThreads);
     g_http_server->StartSocketsThreads();

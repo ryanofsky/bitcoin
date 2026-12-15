@@ -38,6 +38,12 @@ using RpcWorkQueue = common::Setting<
     ::Default<DEFAULT_HTTP_WORKQUEUE>
     ::Category<OptionsCategory::RPC>;
 
+using RpcThreads = common::Setting<
+    "-rpcthreads=<n>", int, common::SettingOptions{.legacy = true},
+    "Set the number of threads to service RPC calls (default: %d)">
+    ::Default<DEFAULT_HTTP_THREADS>
+    ::Category<OptionsCategory::RPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_HTTPSERVER_SETTINGS_H
