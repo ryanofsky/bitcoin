@@ -2763,10 +2763,10 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         wallet->m_default_address_type = parsed.value();
     }
 
-    if (!args.GetArg("-changetype", "").empty()) {
-        std::optional<OutputType> parsed = ParseOutputType(args.GetArg("-changetype", ""));
+    if (!settings::ChangeType::Get(args).empty()) {
+        std::optional<OutputType> parsed = ParseOutputType(settings::ChangeType::Get(args));
         if (!parsed) {
-            error = strprintf(_("Unknown change type '%s'"), args.GetArg("-changetype", ""));
+            error = strprintf(_("Unknown change type '%s'"), settings::ChangeType::Get(args));
             return false;
         }
         wallet->m_default_change_type = parsed.value();

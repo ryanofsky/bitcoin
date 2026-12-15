@@ -31,8 +31,8 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::WalletHidden::Register(argsman);
     settings::AddressTypeHidden::Register(argsman);
     settings::AvoidPartialSpendsHidden::Register(argsman);
+    settings::ChangeTypeHidden::Register(argsman);
     argsman.AddHiddenArgs({
-        "-changetype",
         "-consolidatefeerate=<amt>",
         "-discardfee=<amt>",
         "-fallbackfee=<amt>",
