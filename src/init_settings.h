@@ -779,6 +779,12 @@ using MinRelayTxFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MIN_RELAY_TX_FEE)); }>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using TxSendRate = common::Setting<
+    "-txsendrate=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set the maximum ongoing rate for sending transactions to (inbound) peers (default: %u tx/s)">
+    ::HelpArgs<DEFAULT_TX_SEND_RATE>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
