@@ -501,6 +501,10 @@ using LangHidden = common::Setting<
     "-lang=<lang>", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using MinHidden = common::Setting<
+    "-min", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H

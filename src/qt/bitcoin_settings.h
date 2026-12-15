@@ -24,6 +24,11 @@ using Lang = common::Setting<
     "Set language, for example \"de_DE\" (default: system locale)">
     ::Category<OptionsCategory::GUI>;
 
+using Min = common::Setting<
+    "-min", bool, common::SettingOptions{.legacy = true},
+    "Start minimized">
+    ::Category<OptionsCategory::GUI>;
+
 } // namespace settings
 
 #endif // BITCOIN_QT_BITCOIN_SETTINGS_H
