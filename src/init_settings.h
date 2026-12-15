@@ -254,6 +254,12 @@ using MaxConnections = common::Setting<
     ::HelpArgs<DEFAULT_MAX_PEER_CONNECTIONS, MAX_PEER_CONNECTIONS, MAX_OUTBOUND_FULL_RELAY_CONNECTIONS + MAX_BLOCK_RELAY_ONLY_CONNECTIONS + MAX_FEELER_CONNECTIONS, MAX_ADDNODE_CONNECTIONS, MAX_PRIVATE_BROADCAST_CONNECTIONS>
     ::Category<OptionsCategory::CONNECTION>;
 
+using InboundRelayPercent = common::Setting<
+    "-inboundrelaypercent=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Permit a maximum percent of inbound connections to relay transactions, to limit memory utilization (0 to 100, default: %u).">
+    ::Default<DEFAULT_FULL_RELAY_INBOUND_PCT>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
