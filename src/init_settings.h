@@ -14,6 +14,7 @@
 #include <ipc/types.h>
 #include <kernel/blockmanager_opts.h>
 #include <mapport.h>
+#include <net_processing.h>
 #include <util/string.h>
 
 #include <string>
@@ -189,6 +190,11 @@ using BlocksXor = common::Setting<
 using BlockNotify = common::Setting<
     "-blocknotify=<cmd>", std::string, common::SettingOptions{.legacy = true},
     "Execute command when the best block changes (%s in cmd is replaced by block hash). Not run for blocks connected during initial block download or reindexing.">;
+
+using BlockReconstructionExtraTxn = common::Setting<
+    "-blockreconstructionextratxn=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "Extra transactions to keep in memory for compact block reconstructions (default: %u)">
+    ::HelpArgs<DEFAULT_BLOCK_RECONSTRUCTION_EXTRA_TXN>;
 
 } // namespace settings
 
