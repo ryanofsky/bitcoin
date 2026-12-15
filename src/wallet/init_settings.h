@@ -69,6 +69,12 @@ using FallbackFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_FALLBACK_FEE)); }>
     ::Category<OptionsCategory::WALLET>;
 
+using KeyPool = common::Setting<
+    "-keypool=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Set key pool size to <n> (default: %u). Warning: Smaller sizes may increase the risk of losing funds when restoring from an old backup, if none of the addresses in the original keypool have been used.">
+    ::Default<DEFAULT_KEYPOOL_SIZE>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
