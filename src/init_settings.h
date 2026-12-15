@@ -96,6 +96,10 @@ using BlocksDir = common::Setting<
     "-blocksdir=<dir>", std::string, common::SettingOptions{.legacy = true},
     "Specify directory to hold blocks subdirectory for *.dat files (default: <datadir>)">;
 
+using BlockNotify = common::Setting<
+    "-blocknotify=<cmd>", std::string, common::SettingOptions{.legacy = true},
+    "Execute command when the best block changes (%s in cmd is replaced by block hash). Not run for blocks connected during initial block download or reindexing.">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
