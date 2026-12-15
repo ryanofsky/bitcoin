@@ -755,6 +755,12 @@ using BytesPerSigOp = common::Setting<
     ::HelpArgs<DEFAULT_BYTES_PER_SIGOP>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using DataCarrier = common::Setting<
+    "-datacarrier", bool, common::SettingOptions{.legacy = true},
+    "Relay and mine data carrier transactions (default: %u)">
+    ::Default<DEFAULT_ACCEPT_DATACARRIER>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
