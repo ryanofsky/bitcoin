@@ -847,6 +847,10 @@ using Server = common::Setting<
     "Accept command line and JSON-RPC commands">
     ::Category<OptionsCategory::RPC>;
 
+using DbCrashRatio = common::Setting<
+    "-dbcrashratio", std::optional<int64_t>, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
