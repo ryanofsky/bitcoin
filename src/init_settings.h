@@ -86,6 +86,11 @@ using DaemonWait = common::Setting<
     "Wait for initialization to be finished before exiting. This implies -daemon (default: %d)">
     ::Default<DEFAULT_DAEMONWAIT>;
 
+using FastPrune = common::Setting<
+    "-fastprune", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Use smaller block files and lower minimum prune height for testing purposes">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
