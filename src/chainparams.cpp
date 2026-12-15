@@ -26,7 +26,7 @@ using util::SplitString;
 
 static void HandleDeploymentArgs(const ArgsManager& args, CChainParams::DeploymentOptions& options)
 {
-    for (const std::string& arg : args.GetArgs("-testactivationheight")) {
+    for (const std::string& arg : settings::TestActivationHeight::Get(args)) {
         const auto found{arg.find('@')};
         if (found == std::string::npos) {
             throw std::runtime_error(strprintf("Invalid format (%s) for -testactivationheight=name@height.", arg));
