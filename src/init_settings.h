@@ -544,6 +544,11 @@ using WhiteList = common::Setting<
         "Can be specified multiple times.">
     ::Category<OptionsCategory::CONNECTION>;
 
+using ZmqPubHashBlock = common::Setting<
+    "-zmqpubhashblock=<address>", common::Unused, common::SettingOptions{.legacy = true},
+    "Enable publish hash block in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
