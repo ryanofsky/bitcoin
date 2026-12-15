@@ -664,6 +664,12 @@ using LimitDescendantSize = common::Setting<
     "">
     ::Category<OptionsCategory::HIDDEN>;
 
+using LimitDescendantCount = common::Setting<
+    "-limitdescendantcount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Deprecated setting to not accept transactions if any ancestor would have <n> or more in-mempool descendants (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection">
+    ::HelpArgs<DEFAULT_DESCENDANT_LIMIT>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
