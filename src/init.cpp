@@ -587,7 +587,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::Timeout::Register(argsman);
     settings::PeerTimeout::Register(argsman);
     settings::TorControl::Register(argsman);
-    argsman.AddArg("-torpassword=<pass>", "Tor control port password (default: empty)", ArgsManager::ALLOW_ANY | ArgsManager::SENSITIVE, OptionsCategory::CONNECTION);
+    settings::TorPassword::Register(argsman);
     settings::NatPmp::Register(argsman);
     argsman.AddArg("-whitebind=<[permissions@]addr>", strprintf("Bind to the given address and add permission flags to the peers connecting to it. "
         "Use [host]:port notation for IPv6. Allowed permissions: %s. "
@@ -2281,7 +2281,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
                                     "for the automatically created Tor onion service."),
                                   onion_service_target.ToStringAddrPort()));
         }
-        const bool tor_control_configured{!settings::ListenOnion::Value(args).isNull() || !settings::TorControl::Value(args).isNull() || args.IsArgSet("-torpassword")};
+        const bool tor_control_configured{!settings::ListenOnion::Value(args).isNull() || !settings::TorControl::Value(args).isNull() || !settings::TorPassword::Value(args).isNull()};
         node.tor_controller = std::make_unique<TorController>(settings::TorControl::Get(args), onion_service_target,
                                                               tor_control_configured);
     }
