@@ -497,7 +497,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::MinHidden::Register(argsman);
     settings::ResetGuiSettingsHidden::Register(argsman);
     settings::SplashHidden::Register(argsman);
-    argsman.AddHiddenArgs({"-uiplatform"});
+    settings::UiPlatformHidden::Register(argsman);
 
     settings::Version::Register(argsman);
 #if HAVE_SYSTEM
