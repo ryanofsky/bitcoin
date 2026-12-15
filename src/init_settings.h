@@ -222,6 +222,10 @@ using IncludeConf = common::Setting<
     "-includeconf=<file>", common::Unused, common::SettingOptions{.legacy = true},
     "Specify additional configuration file, relative to the -datadir path (only useable from configuration file, not command line)">;
 
+using LoadBlock = common::Setting<
+    "-loadblock=<file>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Imports blocks from an external file on startup. Obfuscated blocks are not supported.">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
