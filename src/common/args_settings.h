@@ -20,6 +20,10 @@ using H = common::Setting<
     "-h", bool, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using Q = common::Setting<
+    "-?", bool, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_COMMON_ARGS_SETTINGS_H
