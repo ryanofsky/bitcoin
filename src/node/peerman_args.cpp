@@ -15,7 +15,7 @@ namespace node {
 
 void ApplyArgsManOptions(const ArgsManager& argsman, PeerManager::Options& options)
 {
-    if (auto value{argsman.GetBoolArg("-txreconciliation")}) options.reconcile_txs = *value;
+    if (auto value{settings::TxReconciliation::Get(argsman)}) options.reconcile_txs = *value;
 
     if (auto value{settings::BlockReconstructionExtraTxn::Get(argsman)}) {
         options.max_extra_txs = uint32_t((std::clamp<int64_t>(*value, 0, std::numeric_limits<uint32_t>::max())));
