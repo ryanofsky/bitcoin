@@ -11,6 +11,7 @@
 #include <init.h>
 #include <ipc/types.h>
 #include <mapport.h>
+#include <util/string.h>
 
 #include <string>
 #include <vector>
@@ -71,6 +72,12 @@ using Daemon = common::Setting<
 using FastPrune = common::Setting<
     "-fastprune", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Use smaller block files and lower minimum prune height for testing purposes">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using Test = common::Setting<
+    "-test=<option>", std::vector<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Pass a test-only option. Options include : %s.">
+    ::HelpFn<[](const auto& help) { return help.Format(util::Join(TEST_OPTIONS_DOC, ", ")); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
