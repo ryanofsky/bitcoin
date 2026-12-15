@@ -46,8 +46,8 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::WalletBroadcastHidden::Register(argsman);
     settings::WalletDirHidden::Register(argsman);
     settings::WalletNotifyHidden::Register(argsman);
+    settings::WalletRbfHidden::Register(argsman);
     argsman.AddHiddenArgs({
-        "-walletrbf",
         "-walletrejectlongchains",
         "-walletcrosschain",
         "-unsafesqlitesync",
