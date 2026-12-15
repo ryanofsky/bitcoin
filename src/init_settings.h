@@ -28,7 +28,9 @@
 #include <torcontrol.h>
 #include <util/string.h>
 
+#include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace settings {
@@ -171,7 +173,7 @@ using TxoSpenderIndex = common::Setting<
     ::Default<DEFAULT_TXOSPENDERINDEX>;
 
 using BlockFilterIndex = common::Setting<
-    "-blockfilterindex=<type>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "-blockfilterindex=<type>", std::optional<std::vector<std::variant<common::Enabled, std::string>>>, common::SettingOptions{},
     "Maintain an index of compact filters by block (default: %s, values: %s). If <type> is not supplied or if <type> = 1, indexes for all known types are enabled.">
     ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_BLOCKFILTERINDEX, ListBlockFilterTypes()); }>;
 

@@ -274,6 +274,20 @@ class CompactFiltersTest(BitcoinTestFramework):
         msg = "Error: Unknown -blockfilterindex value abc."
         self.nodes[0].assert_start_raises_init_error(expected_msg=msg)
 
+        self.log.info("Test -blockfilterindex values are applied in order")
+        msg = "Error: Cannot set -peerblockfilters without -blockfilterindex."
+        for args in (
+            ["-blockfilterindex=basic", "-blockfilterindex=0"],
+            ["-blockfilterindex", "-noblockfilterindex"],
+            # An empty value resets the setting, as if it was not specified.
+            ["-blockfilterindex=basic", "-blockfilterindex="],
+        ):
+            self.nodes[0].extra_args = args + ["-peerblockfilters"]
+            self.nodes[0].assert_start_raises_init_error(expected_msg=msg)
+        self.nodes[0].extra_args = ["-blockfilterindex=0", "-blockfilterindex=abc"]
+        msg = "Error: Unknown -blockfilterindex value abc."
+        self.nodes[0].assert_start_raises_init_error(expected_msg=msg)
+
 def compute_last_header(prev_header, hashes):
     """Compute the last filter header from a starting header and a sequence of filter hashes."""
     header = ser_uint256(prev_header)
