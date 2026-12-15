@@ -232,6 +232,11 @@ using MaxMemPool = common::Setting<
     "Keep the transaction memory pool below <n> megabytes (default: %u)">
     ::HelpArgs<DEFAULT_MAX_MEMPOOL_SIZE_MB>;
 
+using MempoolExpiry = common::Setting<
+    "-mempoolexpiry=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "Do not keep transactions in the mempool longer than <n> hours (default: %u)">
+    ::HelpArgs<DEFAULT_MEMPOOL_EXPIRY_HOURS>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
