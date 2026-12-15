@@ -484,6 +484,12 @@ using Proxy = common::Setting<
     ::HelpFn<[](const auto& help, const auto& proxy_doc) { return help.Format(proxy_doc); }>
     ::Category<OptionsCategory::CONNECTION>;
 
+using ProxyRandomize = common::Setting<
+    "-proxyrandomize", bool, common::SettingOptions{.legacy = true},
+    "Randomize credentials for every proxy connection. This enables Tor stream isolation (default: %u)">
+    ::Default<DEFAULT_PROXYRANDOMIZE>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
