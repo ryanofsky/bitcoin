@@ -63,6 +63,12 @@ using DiscardFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_DISCARD_FEE)); }>
     ::Category<OptionsCategory::WALLET>;
 
+using FallbackFee = common::Setting<
+    "-fallbackfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "A fee rate (in %s/kvB) that will be used when fee estimation has insufficient data. 0 to entirely disable the fallbackfee feature. (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_FALLBACK_FEE)); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
