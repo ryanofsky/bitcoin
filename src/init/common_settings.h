@@ -53,6 +53,12 @@ using LogLevel = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(LogInstance().LogLevelsString(), LogInstance().LogLevelToStr(BCLog::DEFAULT_LOG_LEVEL), LogInstance().LogCategoriesString()); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LogTimestamps = common::Setting<
+    "-logtimestamps", bool, common::SettingOptions{.legacy = true},
+    "Prepend debug output with timestamp (default: %u)">
+    ::Default<DEFAULT_LOGTIMESTAMPS>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
