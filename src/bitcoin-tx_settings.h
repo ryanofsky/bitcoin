@@ -77,6 +77,13 @@ using OutPubKey = common::Setting<
         "Optionally add the \"S\" flag to wrap the output in a pay-to-script-hash.">
     ::Category<OptionsCategory::COMMANDS>;
 
+using OutScript = common::Setting<
+    "outscript=VALUE:SCRIPT[:FLAGS]", common::Unused, common::SettingOptions{.legacy = true},
+    "Add raw script output to TX. "
+        "Optionally add the \"W\" flag to produce a pay-to-witness-script-hash output. "
+        "Optionally add the \"S\" flag to wrap the output in a pay-to-script-hash.">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
