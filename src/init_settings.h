@@ -16,6 +16,7 @@
 #include <kernel/blockmanager_opts.h>
 #include <mapport.h>
 #include <net_processing.h>
+#include <node/caches.h>
 #include <util/string.h>
 
 #include <string>
@@ -206,6 +207,11 @@ using CoinStatsIndex = common::Setting<
     "-coinstatsindex", bool, common::SettingOptions{.legacy = true},
     "Maintain coinstats index used by the gettxoutsetinfo RPC (default: %u)">
     ::Default<DEFAULT_COINSTATSINDEX>;
+
+using DbBatchSize = common::Setting<
+    "-dbbatchsize", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Maximum database write batch size in bytes (default: %u)">
+    ::HelpArgs<DEFAULT_DB_CACHE_BATCH>;
 
 } // namespace settings
 
