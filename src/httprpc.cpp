@@ -413,8 +413,8 @@ static bool InitRPCAuthentication()
         }
     }
 
-    g_rpc_whitelist_default = settings::RpcWhitelistDefault::Get(gArgs, !gArgs.GetArgs("-rpcwhitelist").empty());
-    for (const std::string& strRPCWhitelist : gArgs.GetArgs("-rpcwhitelist")) {
+    g_rpc_whitelist_default = settings::RpcWhitelistDefault::Get(gArgs, !settings::RpcWhitelist::Get(gArgs).empty());
+    for (const std::string& strRPCWhitelist : settings::RpcWhitelist::Get(gArgs)) {
         auto pos = strRPCWhitelist.find(':');
         std::string strUser = strRPCWhitelist.substr(0, pos);
         bool intersect = g_rpc_whitelist.contains(strUser);
