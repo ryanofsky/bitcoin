@@ -22,6 +22,11 @@ using ZmqPubHashTx = common::Setting<
     "Enable publish hash transaction in <address>">
     ::Category<OptionsCategory::ZMQ>;
 
+using ZmqPubRawBlock = common::Setting<
+    "-zmqpubrawblock=<address>", common::Unused, common::SettingOptions{.legacy = true},
+    "Enable publish raw block in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
