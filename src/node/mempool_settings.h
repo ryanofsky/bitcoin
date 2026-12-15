@@ -92,6 +92,12 @@ using PermitBareMultiSig = common::Setting<
     ::Default<DEFAULT_PERMIT_BAREMULTISIG>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using MinRelayTxFee = common::Setting<
+    "-minrelaytxfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Fees (in %s/kvB) smaller than this are considered zero fee for relaying, mining and transaction creation (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MIN_RELAY_TX_FEE)); }>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_MEMPOOL_SETTINGS_H
