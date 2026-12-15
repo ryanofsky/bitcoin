@@ -163,7 +163,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::RpcWallet::Register(argsman);
     settings::Stdin::Register(argsman);
     settings::StdinRpcPass::Register(argsman);
-    argsman.AddArg("-stdinwalletpassphrase", "Read wallet passphrase from standard input as a single line. When combined with -stdin, the first line from standard input is used for the wallet passphrase.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::StdinWalletPassphrase::Register(argsman);
     argsman.AddArg("-ipcconnect=<address>", "Connect to bitcoin-node through IPC socket instead of TCP socket to execute requests. Valid <address> values are 'auto' to try to connect to default socket path at <datadir>/node.sock but fall back to TCP if it is not available, 'unix' to connect to the default socket and fail if it isn't available, or 'unix:<socket path>' to connect to a socket at a nonstandard path. -noipcconnect can be specified to avoid attempting to use IPC at all. Default value: auto", ArgsManager::ALLOW_ANY, OptionsCategory::IPC);
 }
 
@@ -1560,7 +1560,7 @@ static int CommandLineRPC(int argc, char *argv[])
             gArgs.ForceSetArg("-rpcpassword", rpcPass);
         }
         std::vector<std::string> args = std::vector<std::string>(&argv[1], &argv[argc]);
-        if (gArgs.GetBoolArg("-stdinwalletpassphrase", false)) {
+        if (settings::StdinWalletPassphrase::Get(gArgs)) {
             NO_STDIN_ECHO();
             std::string walletPass;
             if (args.size() < 1 || !args[0].starts_with("walletpassphrase")) {

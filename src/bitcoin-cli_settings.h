@@ -128,6 +128,10 @@ using StdinRpcPass = common::Setting<
     "-stdinrpcpass", bool, common::SettingOptions{.legacy = true},
     "Read RPC password from standard input as a single line. When combined with -stdin, the first line from standard input is used for the RPC password. When combined with -stdinwalletpassphrase, -stdinrpcpass consumes the first line, and -stdinwalletpassphrase consumes the second.">;
 
+using StdinWalletPassphrase = common::Setting<
+    "-stdinwalletpassphrase", bool, common::SettingOptions{.legacy = true},
+    "Read wallet passphrase from standard input as a single line. When combined with -stdin, the first line from standard input is used for the wallet passphrase.">;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
