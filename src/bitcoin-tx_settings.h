@@ -16,6 +16,10 @@ using Version = common::Setting<
     "-version", bool, common::SettingOptions{.legacy = true},
     "Print version and exit">;
 
+using Create = common::Setting<
+    "-create", bool, common::SettingOptions{.legacy = true},
+    "Create new, empty TX.">;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
