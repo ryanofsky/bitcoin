@@ -24,6 +24,11 @@ using Wallet = common::Setting<
     "-wallet=<wallet-name>", std::string, common::SettingOptions{.legacy = true, .network_only = true},
     "Specify wallet name">;
 
+using DumpFile = common::Setting<
+    "-dumpfile=<file name>", std::string, common::SettingOptions{.legacy = true, .allow_disabled = false},
+    "When used with 'dump', writes out the records to this file. When used with 'createfromdump', loads the records into a new wallet.">
+    ::Category<OptionsCategory::COMMAND_OPTIONS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_WALLET_SETTINGS_H
