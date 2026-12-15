@@ -45,8 +45,10 @@ Network specific options can be:
 - prefixed with a chain name; e.g., `regtest.maxmempool=100`.
 
 Network specific options take precedence over non-network specific options.
-If multiple values for the same option are found with the same precedence, the
-first one is generally chosen.
+An option can only be assigned once in each section, unless it is an option
+that accepts multiple values, like `debug` or `rpcallowip`. Assigning it more
+than once is an error. A `regtest.` prefix and a `[regtest]` section header
+are the same section.
 
 This means that given the following configuration, `regtest.rpcport` is set to `3000`:
 
@@ -54,9 +56,6 @@ This means that given the following configuration, `regtest.rpcport` is set to `
 regtest=1
 rpcport=2000
 regtest.rpcport=3000
-
-[regtest]
-rpcport=4000
 ```
 
 ### Negated options

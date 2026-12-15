@@ -428,11 +428,19 @@ BOOST_AUTO_TEST_CASE(CheckedConfig)
 
     // A checked setting can only be assigned once in a section of the
     // configuration file. Legacy settings ignore assignments after the first.
-    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\ns=6\n"), "error(Multiple values specified for -s in same section of config file.)");
-    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\ns=5\n"), "error(Multiple values specified for -s in same section of config file.)");
-    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\nnos=1\n"), "error(Multiple values specified for -s in same section of config file.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\ns=6\n"), "error(Multiple values specified for -s in same section of config file (found in file).)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\ns=5\n"), "error(Multiple values specified for -s in same section of config file (found in file).)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\nnos=1\n"), "error(Multiple values specified for -s in same section of config file (found in file).)");
     BOOST_CHECK_EQUAL(ParseAndGet<Checked<int64_t>>({}, "s=5\n[main]\ns=6\n"), "5");
-    BOOST_CHECK_EQUAL(ParseAndGet<Legacy<int64_t>>({}, "s=5\ns=6\n"), "5");
+    // Legacy settings can only be assigned once too, unless they are lists,
+    // or are declared as unused, which does not say whether they are lists.
+    struct UnusedSetting {
+        static void Register(ArgsManager& args) { Legacy<common::Unused>::Register(args); }
+        static std::string Get(const ArgsManager&) { return "parsed"; }
+    };
+    BOOST_CHECK_EQUAL(ParseAndGet<Legacy<int64_t>>({}, "s=5\ns=6\n"), "error(Multiple values specified for -s in same section of config file (found in file).)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Legacy<std::vector<std::string>>>({}, "s=a\ns=b\n"), "[\"a\",\"b\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<UnusedSetting>({}, "s=a\ns=b\n"), "\"parsed\"");
 }
 
 // Check retrieval of checked settings whose stored values did not come from
