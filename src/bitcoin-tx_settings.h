@@ -38,6 +38,11 @@ using DelOut = common::Setting<
     "Delete output N from TX">
     ::Category<OptionsCategory::COMMANDS>;
 
+using In = common::Setting<
+    "in=TXID:VOUT[:SEQUENCE_NUMBER]", common::Unused, common::SettingOptions{.legacy = true},
+    "Add input to TX">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
