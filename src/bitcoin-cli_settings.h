@@ -7,6 +7,7 @@
 
 #include <common/args.h>
 #include <common/setting.h>
+#include <rpc/mining.h>
 
 #include <cstdint>
 #include <string>
@@ -47,6 +48,14 @@ using Version = common::Setting<
 using DataDir = common::Setting<
     "-datadir=<dir>", std::string, common::SettingOptions{.legacy = true, .allow_disabled = false},
     "Specify data directory">;
+
+using Generate = common::Setting<
+    "-generate", bool, common::SettingOptions{.legacy = true},
+    "Generate blocks, equivalent to RPC getnewaddress followed by RPC generatetoaddress. Optional positional integer "
+                             "arguments are number of blocks to generate (default: %s) and maximum iterations to try (default: %s), equivalent to "
+                             "RPC generatetoaddress nblocks and maxtries arguments. Example: bitcoin-cli -generate 4 1000">
+    ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_NBLOCKS, DEFAULT_MAX_TRIES); }>
+    ::Category<OptionsCategory::CLI_COMMANDS>;
 
 } // namespace settings
 
