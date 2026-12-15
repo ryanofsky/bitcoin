@@ -46,7 +46,7 @@ static void HandleDeploymentArgs(const ArgsManager& args, CChainParams::Deployme
         }
     }
 
-    for (const std::string& strDeployment : args.GetArgs("-vbparams")) {
+    for (const std::string& strDeployment : settings::VbParams::Get(args)) {
         std::vector<std::string> vDeploymentParams = SplitString(strDeployment, ':');
         if (vDeploymentParams.size() < 3 || 4 < vDeploymentParams.size()) {
             throw std::runtime_error("Version bits parameters malformed, expecting deployment:start:end[:min_activation_height]");
