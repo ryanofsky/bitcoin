@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <init_settings.h>
 
 #include <httpserver.h>
 
@@ -207,7 +208,7 @@ static void RejectRequest(std::unique_ptr<HTTPRequest> hreq)
 
 static std::vector<std::pair<std::string, uint16_t>> GetBindAddresses()
 {
-    uint16_t http_port{static_cast<uint16_t>(gArgs.GetIntArg("-rpcport", BaseParams().RPCPort()))};
+    uint16_t http_port{static_cast<uint16_t>(settings::RpcPort::Get(gArgs))};
     std::vector<std::pair<std::string, uint16_t>> endpoints;
 
     // Determine what addresses to bind to
