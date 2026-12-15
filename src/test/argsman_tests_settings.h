@@ -16,6 +16,10 @@ using RegTest = common::Setting<
     "-regtest", common::Unused, common::SettingOptions{.legacy = true},
     "regtest">;
 
+using TestNet4 = common::Setting<
+    "-testnet4", common::Unused, common::SettingOptions{.legacy = true},
+    "testnet4">;
+
 } // namespace settings
 
 #endif // BITCOIN_TEST_ARGSMAN_TESTS_SETTINGS_H
