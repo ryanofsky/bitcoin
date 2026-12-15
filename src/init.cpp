@@ -730,10 +730,10 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     }
 
 #if HAVE_DECL_FORK
-    argsman.AddArg("-daemon", strprintf("Run in the background as a daemon and accept commands (default: %d)", DEFAULT_DAEMON), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::Daemon::Register(argsman);
     argsman.AddArg("-daemonwait", strprintf("Wait for initialization to be finished before exiting. This implies -daemon (default: %d)", DEFAULT_DAEMONWAIT), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
 #else
-    argsman.AddHiddenArgs({"-daemon"});
+    settings::Daemon::Hidden::Register(argsman);
     argsman.AddHiddenArgs({"-daemonwait"});
 #endif
 }
