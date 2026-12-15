@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <wallet/init_settings.h>
 
 #include <wallet/wallet.h>
 
@@ -2753,10 +2754,10 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     interfaces::Chain* chain = context.chain;
     const ArgsManager& args = *Assert(context.args);
 
-    if (!args.GetArg("-addresstype", "").empty()) {
-        std::optional<OutputType> parsed = ParseOutputType(args.GetArg("-addresstype", ""));
+    if (!settings::AddressType::Get(args).empty()) {
+        std::optional<OutputType> parsed = ParseOutputType(settings::AddressType::Get(args));
         if (!parsed) {
-            error = strprintf(_("Unknown address type '%s'"), args.GetArg("-addresstype", ""));
+            error = strprintf(_("Unknown address type '%s'"), settings::AddressType::Get(args));
             return false;
         }
         wallet->m_default_address_type = parsed.value();
