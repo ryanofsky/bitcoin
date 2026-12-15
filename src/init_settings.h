@@ -392,6 +392,15 @@ using ListenOnion = common::Setting<
     ::Default<DEFAULT_LISTEN_ONION>
     ::Category<OptionsCategory::CONNECTION>;
 
+using MaxConnections = common::Setting<
+    "-maxconnections=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Maintain at most <n> automatic connections to peers (default: %u, maximum: %u). %u slots of these are reserved for outgoing connections. See -inboundrelaypercent for more information about limits applied to transaction relay inbound peers. "
+                                                    "This limit does not apply to connections manually added via -addnode or the addnode RPC, which have a separate limit of %u. "
+                                                    "It does not apply to short-lived private broadcast connections either, which have a separate limit of %u.">
+    ::Default<DEFAULT_MAX_PEER_CONNECTIONS>
+    ::HelpArgs<DEFAULT_MAX_PEER_CONNECTIONS, MAX_PEER_CONNECTIONS, MAX_OUTBOUND_FULL_RELAY_CONNECTIONS + MAX_BLOCK_RELAY_ONLY_CONNECTIONS + MAX_FEELER_CONNECTIONS, MAX_ADDNODE_CONNECTIONS, MAX_PRIVATE_BROADCAST_CONNECTIONS>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
