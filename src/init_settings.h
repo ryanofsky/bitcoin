@@ -454,6 +454,12 @@ using V2Transport = common::Setting<
     ::Default<DEFAULT_V2_TRANSPORT>
     ::Category<OptionsCategory::CONNECTION>;
 
+using PeerBloomFilters = common::Setting<
+    "-peerbloomfilters", bool, common::SettingOptions{.legacy = true},
+    "Support filtering of blocks and transaction with bloom filters (default: %u)">
+    ::Default<DEFAULT_PEERBLOOMFILTERS>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
