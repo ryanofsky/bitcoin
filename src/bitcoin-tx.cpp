@@ -70,7 +70,7 @@ static void SetupBitcoinTxArgs(ArgsManager &argsman)
     settings::Sign::Register(argsman);
 
     settings::Load::Register(argsman);
-    argsman.AddArg("set=NAME:JSON-STRING", "Set register NAME to given JSON-STRING", ArgsManager::ALLOW_ANY, OptionsCategory::REGISTER_COMMANDS);
+    settings::Set::Register(argsman);
 }
 
 //
