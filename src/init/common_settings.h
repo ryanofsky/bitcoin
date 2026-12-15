@@ -47,6 +47,12 @@ using LogIps = common::Setting<
     ::Default<DEFAULT_LOGIPS>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LogLevel = common::Setting<
+    "-loglevel=<level>|<category>:<level>", std::vector<std::string>, common::SettingOptions{.legacy = true, .debug_only = true, .allow_disabled = false, .allow_enabled = false},
+    "Set the global or per-category severity level for logging categories enabled with the -debug configuration option or the logging RPC. Possible values are %s (default=%s). The following levels are always logged: error, warning, info. If <category>:<level> is supplied, the setting will override the global one and may be specified multiple times to set multiple category-specific levels. <category> can be: %s.">
+    ::HelpFn<[](const auto& help) { return help.Format(LogInstance().LogLevelsString(), LogInstance().LogLevelToStr(BCLog::DEFAULT_LOG_LEVEL), LogInstance().LogCategoriesString()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
