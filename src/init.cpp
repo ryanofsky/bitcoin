@@ -720,7 +720,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::RpcPassword::Register(argsman);
     settings::RpcPort::Register(argsman, defaultBaseParams, testnetBaseParams, testnet4BaseParams, signetBaseParams, regtestBaseParams);
     settings::RpcServerTimeout::Register(argsman);
-    argsman.AddArg("-rpcthreads=<n>", strprintf("Set the number of threads to service RPC calls (default: %d)", DEFAULT_HTTP_THREADS), ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
+    settings::RpcThreads::Register(argsman);
     settings::RpcUser::Register(argsman);
     settings::RpcWhitelist::Register(argsman);
     settings::RpcWhitelistDefault::Register(argsman);
