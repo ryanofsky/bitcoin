@@ -116,6 +116,12 @@ using TxConfirmTarget = common::Setting<
     ::Default<DEFAULT_TX_CONFIRM_TARGET>
     ::Category<OptionsCategory::WALLET>;
 
+using WalletBroadcast = common::Setting<
+    "-walletbroadcast", bool, common::SettingOptions{.legacy = true},
+    "Make the wallet broadcast transactions (default: %u)">
+    ::Default<DEFAULT_WALLETBROADCAST>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
