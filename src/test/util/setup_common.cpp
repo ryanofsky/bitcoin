@@ -327,7 +327,7 @@ ChainTestingSetup::ChainTestingSetup(const ChainType chainType, TestOpts opts)
                 .path = m_args.GetDataDirNet() / "blocks" / "index",
                 .cache_bytes = m_kernel_cache_sizes.block_tree_db,
                 .memory_only = opts.block_tree_db_in_memory,
-                .wipe_data = m_args.GetBoolArg("-reindex", false),
+                .wipe_data = settings::ReIndex::Get(m_args),
             },
         };
         m_node.chainman = std::make_unique<ChainstateManager>(*Assert(m_node.shutdown_signal), chainman_opts, blockman_opts);
@@ -368,7 +368,7 @@ void ChainTestingSetup::LoadVerifyActivateChainstate()
     node::ChainstateLoadOptions options;
     options.mempool = Assert(m_node.mempool.get());
     options.coins_db_in_memory = m_coins_db_in_memory;
-    options.wipe_chainstate_db = m_args.GetBoolArg("-reindex", false) || m_args.GetBoolArg("-reindex-chainstate", false);
+    options.wipe_chainstate_db = settings::ReIndex::Get(m_args) || m_args.GetBoolArg("-reindex-chainstate", false);
     options.prune = chainman.m_blockman.IsPruneMode();
     options.check_blocks = m_args.GetIntArg("-checkblocks", DEFAULT_CHECKBLOCKS);
     options.check_level = m_args.GetIntArg("-checklevel", DEFAULT_CHECKLEVEL);
