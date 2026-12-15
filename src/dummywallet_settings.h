@@ -32,6 +32,10 @@ using ChangeTypeHidden = common::Setting<
     "-changetype", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using ConsolidateFeeRateHidden = common::Setting<
+    "-consolidatefeerate=<amt>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H

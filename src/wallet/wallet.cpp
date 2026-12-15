@@ -2868,7 +2868,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         wallet->m_max_tx_fee_rate = CFeeRate(*max_tx_fee_rate);
     }
 
-    if (const auto arg{args.GetArg("-consolidatefeerate")}) {
+    if (const auto arg{settings::ConsolidateFeeRate::Get(args)}) {
         if (std::optional<CAmount> consolidate_feerate = ParseMoney(*arg)) {
             wallet->m_consolidate_feerate = CFeeRate(*consolidate_feerate);
         } else {
