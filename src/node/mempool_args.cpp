@@ -39,7 +39,7 @@ void ApplyArgsManOptions(const ArgsManager& argsman, MemPoolLimits& mempool_limi
 
     mempool_limits.ancestor_count = settings::LimitAncestorCount::Get(argsman, mempool_limits.ancestor_count);
 
-    mempool_limits.descendant_count = argsman.GetIntArg("-limitdescendantcount", mempool_limits.descendant_count);
+    mempool_limits.descendant_count = settings::LimitDescendantCount::Get(argsman, mempool_limits.descendant_count);
 }
 }
 
