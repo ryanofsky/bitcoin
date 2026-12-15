@@ -27,7 +27,7 @@ static void SetupBenchArgs(ArgsManager& argsman)
     settings::Filter::Register(argsman);
     settings::List::Register(argsman);
     settings::MinTime::Register(argsman);
-    argsman.AddArg("-output-csv=<output.csv>", "Generate CSV file with the most important benchmark results", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::OutputCsv::Register(argsman);
     argsman.AddArg("-output-json=<output.json>", "Generate JSON file with all benchmark results", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-sanity-check", "Run benchmarks for only one iteration with no output", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
 }
@@ -123,7 +123,7 @@ int main(int argc, char** argv)
         args.asymptote = parseAsymptote(settings::Asymptote::Get(argsman));
         args.is_list_only = settings::List::Get(argsman);
         args.min_time = std::chrono::milliseconds(settings::MinTime::Get(argsman));
-        args.output_csv = argsman.GetPathArg("-output-csv");
+        args.output_csv = settings::OutputCsv::Get(argsman);
         args.output_json = argsman.GetPathArg("-output-json");
         args.regex_filter = settings::Filter::Get(argsman);
         args.sanity_check = argsman.GetBoolArg("-sanity-check", false);
