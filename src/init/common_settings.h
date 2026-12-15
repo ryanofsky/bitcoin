@@ -59,6 +59,12 @@ using LogTimestamps = common::Setting<
     ::Default<DEFAULT_LOGTIMESTAMPS>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LogThreadNames = common::Setting<
+    "-logthreadnames", bool, common::SettingOptions{.legacy = true},
+    "Prepend debug output with name of the originating thread (default: %u)">
+    ::Default<DEFAULT_LOGTHREADNAMES>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
