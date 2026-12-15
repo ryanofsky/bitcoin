@@ -14,6 +14,7 @@
 #include <init.h>
 #include <ipc/types.h>
 #include <kernel/blockmanager_opts.h>
+#include <kernel/mempool_options.h>
 #include <mapport.h>
 #include <net_processing.h>
 #include <node/caches.h>
@@ -225,6 +226,11 @@ using IncludeConf = common::Setting<
 using LoadBlock = common::Setting<
     "-loadblock=<file>", std::vector<std::string>, common::SettingOptions{.legacy = true},
     "Imports blocks from an external file on startup. Obfuscated blocks are not supported.">;
+
+using MaxMemPool = common::Setting<
+    "-maxmempool=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "Keep the transaction memory pool below <n> megabytes (default: %u)">
+    ::HelpArgs<DEFAULT_MAX_MEMPOOL_SIZE_MB>;
 
 } // namespace settings
 
