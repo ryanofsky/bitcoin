@@ -10,6 +10,7 @@
 #include <common/init_settings.h>
 #include <httprpc_settings.h>
 #include <httpserver_settings.h>
+#include <init/common_settings.h>
 #include <init_settings.h>
 #include <net_settings.h>
 #include <node/blockmanager_settings.h>
@@ -1531,7 +1532,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         }
     }, std::chrono::minutes{5});
 
-    if (args.GetBoolArg("-logratelimit", BCLog::DEFAULT_LOGRATELIMIT)) {
+    if (settings::LogRateLimit::Get(args)) {
         LogInstance().SetRateLimiting(BCLog::LogRateLimiter::Create(
             [&scheduler](auto func, auto window) { scheduler.scheduleEvery(std::move(func), window); },
             BCLog::RATELIMIT_MAX_BYTES,

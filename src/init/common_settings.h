@@ -25,6 +25,12 @@ using PrintToConsole = common::Setting<
     "Send trace/debug info to console (default: 1 when no -daemon. To disable logging to file, set -nodebuglogfile)">
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LogRateLimit = common::Setting<
+    "-logratelimit", bool, common::SettingOptions{.legacy = true},
+    "Apply rate limiting to unconditional logging to mitigate disk-filling attacks (default: %u)">
+    ::Default<BCLog::DEFAULT_LOGRATELIMIT>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
