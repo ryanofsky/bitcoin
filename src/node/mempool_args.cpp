@@ -91,7 +91,7 @@ util::Result<void> ApplyArgsManOptions(const ArgsManager& argsman, const CChainP
         }
     }
 
-    mempool_opts.permit_bare_multisig = argsman.GetBoolArg("-permitbaremultisig", DEFAULT_PERMIT_BAREMULTISIG);
+    mempool_opts.permit_bare_multisig = settings::PermitBareMultiSig::Get(argsman);
 
     if (settings::DataCarrier::Get(argsman)) {
         mempool_opts.max_datacarrier_bytes = settings::DataCarrierSize::Get(argsman);

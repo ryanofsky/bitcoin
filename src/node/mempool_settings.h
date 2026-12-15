@@ -86,6 +86,12 @@ using DataCarrierSize = common::Setting<
     ::Default<MAX_OP_RETURN_RELAY>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using PermitBareMultiSig = common::Setting<
+    "-permitbaremultisig", bool, common::SettingOptions{.legacy = true},
+    "Relay transactions creating non-P2SH multisig outputs (default: %u)">
+    ::Default<DEFAULT_PERMIT_BAREMULTISIG>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_MEMPOOL_SETTINGS_H
