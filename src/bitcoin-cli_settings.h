@@ -57,6 +57,11 @@ using Generate = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_NBLOCKS, DEFAULT_MAX_TRIES); }>
     ::Category<OptionsCategory::CLI_COMMANDS>;
 
+using AddrInfo = common::Setting<
+    "-addrinfo", bool, common::SettingOptions{.legacy = true},
+    "Get the number of addresses known to the node, per network and total.">
+    ::Category<OptionsCategory::CLI_COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
