@@ -398,6 +398,13 @@ using CheckBlocks = common::Setting<
     ::Default<DEFAULT_CHECKBLOCKS>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CheckLevel = common::Setting<
+    "-checklevel=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "How thorough the block verification of -checkblocks is: %s (0-4, default: %u)">
+    ::Default<DEFAULT_CHECKLEVEL>
+    ::HelpFn<[](const auto& help) { return help.Format(util::Join(CHECKLEVEL_DOC, ", "), DEFAULT_CHECKLEVEL); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
