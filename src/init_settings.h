@@ -29,6 +29,7 @@
 #include <node/mempool_persist_args.h>
 #include <node/settings.h>
 #include <policy/feerate.h>
+#include <policy/fees/block_policy_estimator.h>
 #include <rpc/util.h>
 #include <script/sigcache.h>
 #include <torcontrol.h>
@@ -738,6 +739,13 @@ using DustRelayFee = common::Setting<
     "Fee rate (in %s/kvB) used to define dust, the value of an output such that it will cost more than its value in fees at this fee rate to spend it. (default: %s)">
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DUST_RELAY_TX_FEE)); }>
     ::Category<OptionsCategory::NODE_RELAY>;
+
+using AcceptStaleFeeEstimates = common::Setting<
+    "-acceptstalefeeestimates", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Read fee estimates even if they are stale (%sdefault: %u) fee estimates are considered stale if they are %s hours old">
+    ::Default<DEFAULT_ACCEPT_STALE_FEE_ESTIMATES>
+    ::HelpFn<[](const auto& help) { return help.Format("regtest only; ", DEFAULT_ACCEPT_STALE_FEE_ESTIMATES, Ticks<std::chrono::hours>(MAX_FILE_AGE)); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
 
