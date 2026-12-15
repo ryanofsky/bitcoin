@@ -23,6 +23,7 @@
 #include <node/mining_settings.h>
 #include <node/peerman_settings.h>
 #include <rpc/server_settings.h>
+#include <rpc/util_settings.h>
 #include <zmq/zmqnotificationinterface_settings.h>
 
 #include <init.h>
@@ -690,7 +691,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::RpcAllowIp::Register(argsman);
     settings::RpcAuth::Register(argsman);
     settings::RpcBind::Register(argsman);
-    argsman.AddArg("-rpcdoccheck", strprintf("Throw a non-fatal error at runtime if the documentation for an RPC is incorrect (default: %u)", DEFAULT_RPC_DOC_CHECK), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::RPC);
+    settings::RpcDocCheck::Register(argsman);
     settings::RpcCookieFile::Register(argsman);
     settings::RpcCookiePerms::Register(argsman);
     settings::RpcMaxConnections::Register(argsman);
