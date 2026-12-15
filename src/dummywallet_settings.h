@@ -92,6 +92,10 @@ using WalletRbfHidden = common::Setting<
     "-walletrbf", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using WalletRejectLongChainsHidden = common::Setting<
+    "-walletrejectlongchains", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
