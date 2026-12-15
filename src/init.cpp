@@ -614,7 +614,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ZmqPubHashBlock::Register(argsman);
     settings::ZmqPubHashTx::Register(argsman);
     settings::ZmqPubRawBlock::Register(argsman);
-    argsman.AddArg("-zmqpubrawtx=<address>", "Enable publish raw transaction in <address>", ArgsManager::ALLOW_ANY, OptionsCategory::ZMQ);
+    settings::ZmqPubRawTx::Register(argsman);
     argsman.AddArg("-zmqpubsequence=<address>", "Enable publish hash block and tx sequence in <address>", ArgsManager::ALLOW_ANY, OptionsCategory::ZMQ);
     argsman.AddArg("-zmqpubhashblockhwm=<n>", strprintf("Set publish hash block outbound message high water mark (default: %d)", CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM), ArgsManager::ALLOW_ANY, OptionsCategory::ZMQ);
     argsman.AddArg("-zmqpubhashtxhwm=<n>", strprintf("Set publish hash transaction outbound message high water mark (default: %d)", CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM), ArgsManager::ALLOW_ANY, OptionsCategory::ZMQ);
@@ -625,7 +625,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ZmqPubHashBlock::Hidden::Register(argsman);
     settings::ZmqPubHashTx::Hidden::Register(argsman);
     settings::ZmqPubRawBlock::Hidden::Register(argsman);
-    argsman.AddHiddenArgs({"-zmqpubrawtx=<address>"});
+    settings::ZmqPubRawTx::Hidden::Register(argsman);
     argsman.AddHiddenArgs({"-zmqpubsequence=<n>"});
     argsman.AddHiddenArgs({"-zmqpubhashblockhwm=<n>"});
     argsman.AddHiddenArgs({"-zmqpubhashtxhwm=<n>"});
