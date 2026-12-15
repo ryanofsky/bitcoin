@@ -56,6 +56,10 @@ using MaxTxFeeHidden = common::Setting<
     "-maxtxfee=<amt>", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using MaxFeeRateHidden = common::Setting<
+    "-maxfeerate=<amt>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
