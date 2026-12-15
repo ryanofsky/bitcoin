@@ -5,6 +5,7 @@
 #ifndef BITCOIN_COMMON_ARGS_SETTINGS_H
 #define BITCOIN_COMMON_ARGS_SETTINGS_H
 
+#include <common/args.h>
 #include <common/setting.h>
 
 #include <string>
@@ -23,6 +24,12 @@ using H = common::Setting<
 using Q = common::Setting<
     "-?", bool, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
+
+using Settings = common::Setting<
+    "-settings=<file>", fs::path, common::SettingOptions{.legacy = true},
+    "Specify path to dynamic settings data file. Can be disabled with -nosettings. File is written at runtime and not meant to be edited by users (use %s instead for custom settings). Relative paths will be prefixed by datadir location. (default: %s)">
+    ::DefaultFn<[] { return BITCOIN_SETTINGS_FILENAME; }>
+    ::HelpFn<[](const auto& help) { return help.Format(BITCOIN_CONF_FILENAME, BITCOIN_SETTINGS_FILENAME); }>;
 
 } // namespace settings
 
