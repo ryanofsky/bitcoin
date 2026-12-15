@@ -17,6 +17,11 @@ using SignetSeedNode = common::Setting<
     "Specify a seed node for the signet network, in the hostname[:port] format, e.g. sig.net:1234 (may be used multiple times to specify multiple seed nodes; defaults to the global default signet test network seed node(s))">
     ::Category<OptionsCategory::CHAINPARAMS>;
 
+using TestActivationHeight = common::Setting<
+    "-testactivationheight=name@height.", std::vector<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set the activation height of 'name' (segwit, bip34, dersig, cltv, csv). (test-only)">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_CHAINPARAMSBASE_SETTINGS_H

@@ -5,6 +5,7 @@
 
 #include <bitcoin-build-config.h>
 #include <bitcoind_settings.h>
+#include <chainparamsbase_settings.h>
 #include <httprpc_settings.h>
 #include <httpserver_settings.h>
 #include <init_settings.h>
@@ -1192,7 +1193,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     // Prevent setting deployment parameters on mainnet.
     if (chainparams.GetChainType() == ChainType::MAIN) {
-        if (args.IsArgSet("-testactivationheight")) {
+        if (!settings::TestActivationHeight::Value(args).isNull()) {
             return InitError(_("The -testactivationheight option may not be used on mainnet."));
         }
         if (args.IsArgSet("-vbparams")) {
