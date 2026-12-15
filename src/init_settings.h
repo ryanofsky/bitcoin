@@ -152,6 +152,12 @@ using RpcMaxConnections = common::Setting<
     ::Default<DEFAULT_MAX_HTTP_CONNECTIONS>
     ::Category<OptionsCategory::RPC>;
 
+using RpcWorkQueue = common::Setting<
+    "-rpcworkqueue=<n>", int, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set the maximum depth of the work queue to service RPC calls (default: %d)">
+    ::Default<DEFAULT_HTTP_WORKQUEUE>
+    ::Category<OptionsCategory::RPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
