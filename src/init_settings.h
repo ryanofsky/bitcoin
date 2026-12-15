@@ -221,6 +221,11 @@ using DnsSeed = common::Setting<
     ::HelpArgs<DEFAULT_DNSSEED>
     ::Category<OptionsCategory::CONNECTION>;
 
+using ExternalIp = common::Setting<
+    "-externalip=<ip>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Specify your own public address">
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
