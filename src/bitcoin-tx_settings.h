@@ -43,6 +43,11 @@ using In = common::Setting<
     "Add input to TX">
     ::Category<OptionsCategory::COMMANDS>;
 
+using LockTime = common::Setting<
+    "locktime=N", common::Unused, common::SettingOptions{.legacy = true},
+    "Set TX lock time to N">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
