@@ -261,6 +261,11 @@ using PersistMempool = common::Setting<
     "Whether to save the mempool on shutdown and load on restart (default: %u)">
     ::Default<node::DEFAULT_PERSIST_MEMPOOL>;
 
+using Pid = common::Setting<
+    "-pid=<file>", fs::path, common::SettingOptions{.legacy = true},
+    "Specify pid file. Relative paths will be prefixed by a net-specific datadir location. (default: %s)">
+    ::DefaultFn<[] { return BITCOIN_PID_FILENAME; }>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
