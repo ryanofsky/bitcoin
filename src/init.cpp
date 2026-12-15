@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <chainparamsbase_settings.h>
 #include <init_settings.h>
 
 #include <init.h>
@@ -1189,7 +1190,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     // Prevent setting deployment parameters on mainnet.
     if (chainparams.GetChainType() == ChainType::MAIN) {
-        if (args.IsArgSet("-testactivationheight")) {
+        if (!settings::TestActivationHeight::Value(args).isNull()) {
             return InitError(_("The -testactivationheight option may not be used on mainnet."));
         }
         if (args.IsArgSet("-vbparams")) {
