@@ -71,6 +71,12 @@ using LogSourceLocations = common::Setting<
     ::Default<DEFAULT_LOGSOURCELOCATIONS>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using LogTimeMicros = common::Setting<
+    "-logtimemicros", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Add microsecond precision to debug timestamps (default: %u)">
+    ::Default<DEFAULT_LOGTIMEMICROS>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
