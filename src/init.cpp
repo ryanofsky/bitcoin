@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <bitcoind_settings.h>
 #include <httprpc_settings.h>
 #include <httpserver_settings.h>
 #include <init_settings.h>
@@ -733,10 +734,10 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
 
 #if HAVE_DECL_FORK
     settings::Daemon::Register(argsman);
-    argsman.AddArg("-daemonwait", strprintf("Wait for initialization to be finished before exiting. This implies -daemon (default: %d)", DEFAULT_DAEMONWAIT), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::DaemonWait::Register(argsman);
 #else
     settings::Daemon::Hidden::Register(argsman);
-    argsman.AddHiddenArgs({"-daemonwait"});
+    settings::DaemonWait::Hidden::Register(argsman);
 #endif
 }
 
