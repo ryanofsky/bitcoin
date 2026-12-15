@@ -74,6 +74,12 @@ using DustRelayFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DUST_RELAY_TX_FEE)); }>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using DataCarrier = common::Setting<
+    "-datacarrier", bool, common::SettingOptions{.legacy = true},
+    "Relay and mine data carrier transactions (default: %u)">
+    ::Default<DEFAULT_ACCEPT_DATACARRIER>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_MEMPOOL_SETTINGS_H
