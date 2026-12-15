@@ -5,6 +5,7 @@
 #include <node/peerman_args.h>
 
 #include <common/args.h>
+#include <init_settings.h>
 #include <net_processing.h>
 #include <node/peerman_settings.h>
 
@@ -23,7 +24,7 @@ void ApplyArgsManOptions(const ArgsManager& argsman, PeerManager::Options& optio
 
     if (auto value{argsman.GetBoolArg("-capturemessages")}) options.capture_messages = *value;
 
-    if (auto value{argsman.GetBoolArg("-blocksonly")}) options.ignore_incoming_txs = *value;
+    if (auto value{settings::BlocksOnly::Get(argsman)}) options.ignore_incoming_txs = *value;
 
     if (auto value{argsman.GetIntArg("-txsendrate")}) {
         options.tx_send_rate = uint32_t(std::clamp<int64_t>(*value, 1, 1000));

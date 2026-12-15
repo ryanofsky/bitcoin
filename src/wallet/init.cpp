@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <init_settings.h>
 #include <wallet/init_settings.h>
 
 #include <common/args.h>
@@ -86,7 +87,7 @@ bool WalletInit::ParameterInteraction() const
         return true;
     }
 
-    if (gArgs.GetBoolArg("-blocksonly", DEFAULT_BLOCKSONLY) && gArgs.SoftSetBoolArg("-walletbroadcast", false)) {
+    if (::settings::BlocksOnly::Get(gArgs, DEFAULT_BLOCKSONLY) && gArgs.SoftSetBoolArg("-walletbroadcast", false)) {
         LogInfo("Parameter interaction: -blocksonly=1 -> setting -walletbroadcast=0");
     }
 

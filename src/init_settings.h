@@ -100,6 +100,11 @@ using BlockNotify = common::Setting<
     "-blocknotify=<cmd>", std::string, common::SettingOptions{.legacy = true},
     "Execute command when the best block changes (%s in cmd is replaced by block hash). Not run for blocks connected during initial block download or reindexing.">;
 
+using BlocksOnly = common::Setting<
+    "-blocksonly", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "Whether to reject transactions from network peers. Disables automatic broadcast and rebroadcast of transactions, unless the source peer has the 'forcerelay' permission. RPC transactions are not affected. (default: %u)">
+    ::HelpArgs<DEFAULT_BLOCKSONLY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
