@@ -23,6 +23,12 @@ using MempoolExpiry = common::Setting<
     "Do not keep transactions in the mempool longer than <n> hours (default: %u)">
     ::HelpArgs<DEFAULT_MEMPOOL_EXPIRY_HOURS>;
 
+using CheckMempool = common::Setting<
+    "-checkmempool=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Run mempool consistency checks every <n> transactions. Use 0 to disable. (default: %u, regtest: %u)">
+    ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_MEMPOOL_SETTINGS_H
