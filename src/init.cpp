@@ -124,6 +124,7 @@
 #include <thread>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #ifndef WIN32
@@ -925,18 +926,25 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         return InitError(strprintf(_("Specified blocks directory \"%s\" does not exist."), settings::BlocksDir::Get(args)));
     }
 
-    // parse and validate enabled filter types
-    std::string blockfilterindex_value = settings::BlockFilterIndex::As<std::string>::Get(args, DEFAULT_BLOCKFILTERINDEX);
-    if (blockfilterindex_value == "" || blockfilterindex_value == "1") {
-        g_enabled_filter_types = AllBlockFilterTypes();
-    } else if (blockfilterindex_value != "0") {
-        const std::vector<std::string> names = settings::BlockFilterIndex::Get(args);
-        for (const auto& name : names) {
-            BlockFilterType filter_type;
-            if (!BlockFilterTypeByName(name, filter_type)) {
-                return InitError(strprintf(_("Unknown -blockfilterindex value %s."), name));
+    // Parse and validate enabled filter types. The setting can be specified
+    // without a value, or with a value of 1, to enable all filter types, with
+    // a value of 0 to disable filter types enabled so far, or with the name of
+    // a filter type. An empty value (-blockfilterindex=) resets the setting,
+    // as if it was not specified.
+    if (const auto values{settings::BlockFilterIndex::Get(args)}) {
+        for (const auto& value : *values) {
+            const std::string* name{std::get_if<std::string>(&value)};
+            if (!name || *name == "1") {
+                g_enabled_filter_types = AllBlockFilterTypes();
+            } else if (*name == "0") {
+                g_enabled_filter_types.clear();
+            } else {
+                BlockFilterType filter_type;
+                if (!BlockFilterTypeByName(*name, filter_type)) {
+                    return InitError(strprintf(_("Unknown -blockfilterindex value %s."), *name));
+                }
+                g_enabled_filter_types.insert(filter_type);
             }
-            g_enabled_filter_types.insert(filter_type);
         }
     }
 
