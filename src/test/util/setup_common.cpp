@@ -368,7 +368,7 @@ void ChainTestingSetup::LoadVerifyActivateChainstate()
     node::ChainstateLoadOptions options;
     options.mempool = Assert(m_node.mempool.get());
     options.coins_db_in_memory = m_coins_db_in_memory;
-    options.wipe_chainstate_db = settings::ReIndex::Get(m_args) || m_args.GetBoolArg("-reindex-chainstate", false);
+    options.wipe_chainstate_db = settings::ReIndex::Get(m_args) || settings::ReIndexChainstate::Get(m_args);
     options.prune = chainman.m_blockman.IsPruneMode();
     options.check_blocks = m_args.GetIntArg("-checkblocks", DEFAULT_CHECKBLOCKS);
     options.check_level = m_args.GetIntArg("-checklevel", DEFAULT_CHECKLEVEL);
