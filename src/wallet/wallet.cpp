@@ -2816,7 +2816,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     // Disable fallback fee in case value was set to 0, enable if non-null value
     wallet->m_allow_fallback_fee = wallet->m_fallback_fee.GetFeePerK() != 0;
 
-    if (const auto arg{args.GetArg("-discardfee")}) {
+    if (const auto arg{settings::DiscardFee::Get(args)}) {
         std::optional<CAmount> discard_fee = ParseMoney(*arg);
         if (!discard_fee) {
             error = strprintf(_("Invalid amount for %s=<amount>: '%s'"), "-discardfee", *arg);

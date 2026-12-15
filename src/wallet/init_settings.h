@@ -56,6 +56,13 @@ using ConsolidateFeeRate = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_CONSOLIDATE_FEERATE)); }>
     ::Category<OptionsCategory::WALLET>;
 
+using DiscardFee = common::Setting<
+    "-discardfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "The fee rate (in %s/kvB) that indicates your tolerance for discarding change by adding it to the fee (default: %s). "
+                                                                "Note: An output is discarded if it is dust at this rate, but we will always discard up to the dust relay fee and a discard fee above that is limited by the fee estimate for the longest target">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_DISCARD_FEE)); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
