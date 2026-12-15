@@ -56,8 +56,7 @@ void WalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::MaxApsFee::Register(argsman);
     settings::MaxTxFee::Register(argsman);
     settings::MaxFeeRate::Register(argsman);
-    argsman.AddArg("-mintxfee=<amt>", strprintf("Fee rates (in %s/kvB) smaller than this are considered zero fee for transaction creation (default: %s)",
-                                                            CURRENCY_UNIT, FormatMoney(DEFAULT_TRANSACTION_MINFEE)), ArgsManager::ALLOW_ANY, OptionsCategory::WALLET);
+    settings::MinTxFee::Register(argsman);
 #ifdef ENABLE_EXTERNAL_SIGNER
     argsman.AddArg("-signer=<cmd>", "External signing tool, see doc/external-signer.md", ArgsManager::ALLOW_ANY, OptionsCategory::WALLET);
 #endif
