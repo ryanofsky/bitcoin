@@ -110,6 +110,12 @@ using SpendZeroConfChange = common::Setting<
     ::Default<DEFAULT_SPEND_ZEROCONF_CHANGE>
     ::Category<OptionsCategory::WALLET>;
 
+using TxConfirmTarget = common::Setting<
+    "-txconfirmtarget=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Include enough fee so transactions begin confirmation on average within n blocks (default: %u)">
+    ::Default<DEFAULT_TX_CONFIRM_TARGET>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
