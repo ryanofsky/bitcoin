@@ -33,6 +33,7 @@
 #include <script/sigcache.h>
 #include <torcontrol.h>
 #include <txgraph.h>
+#include <util/moneystr.h>
 #include <util/string.h>
 #include <zmq/zmqabstractnotifier.h>
 
@@ -724,6 +725,12 @@ using AcceptNonstdTxn = common::Setting<
     "-acceptnonstdtxn", bool, common::SettingOptions{.legacy = true, .debug_only = true},
     "Relay and mine \"non-standard\" transactions (test networks only; default: %u)">
     ::Default<DEFAULT_ACCEPT_NON_STD_TXN>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
+using IncrementalRelayFee = common::Setting<
+    "-incrementalrelayfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Fee rate (in %s/kvB) used to define cost of relay, used for mempool limiting and replacement policy. (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_INCREMENTAL_RELAY_FEE)); }>
     ::Category<OptionsCategory::NODE_RELAY>;
 
 } // namespace settings
