@@ -493,7 +493,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ForceCompactDb::Register(argsman);
     // GUI args. These will be overwritten by SetupUIArgs for the GUI
     settings::ChooseDataDirHidden::Register(argsman);
-    argsman.AddHiddenArgs({"-lang=<lang>"});
+    settings::LangHidden::Register(argsman);
     argsman.AddHiddenArgs({"-min"});
     argsman.AddHiddenArgs({"-resetguisettings"});
     argsman.AddHiddenArgs({"-splash"});
