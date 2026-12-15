@@ -58,6 +58,11 @@ using OutAddr = common::Setting<
     "Add address-based output to TX">
     ::Category<OptionsCategory::COMMANDS>;
 
+using OutData = common::Setting<
+    "outdata=[VALUE:]DATA", common::Unused, common::SettingOptions{.legacy = true},
+    "Add data-based output to TX">
+    ::Category<OptionsCategory::COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H
