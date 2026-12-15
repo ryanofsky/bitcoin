@@ -505,6 +505,10 @@ using MinHidden = common::Setting<
     "-min", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using ResetGuiSettingsHidden = common::Setting<
+    "-resetguisettings", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
