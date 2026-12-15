@@ -19,6 +19,7 @@
 #include <ipc/types.h>
 #include <mapport.h>
 #include <net.h>
+#include <net_processing.h>
 #include <node/settings.h>
 #include <util/string.h>
 
@@ -305,6 +306,12 @@ using V2Transport = common::Setting<
     "-v2transport", bool, common::SettingOptions{.legacy = true},
     "Support v2 transport (default: %u)">
     ::Default<DEFAULT_V2_TRANSPORT>
+    ::Category<OptionsCategory::CONNECTION>;
+
+using PeerBloomFilters = common::Setting<
+    "-peerbloomfilters", bool, common::SettingOptions{.legacy = true},
+    "Support filtering of blocks and transaction with bloom filters (default: %u)">
+    ::Default<DEFAULT_PEERBLOOMFILTERS>
     ::Category<OptionsCategory::CONNECTION>;
 
 } // namespace settings
