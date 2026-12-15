@@ -9,6 +9,7 @@
 #include <node/settings.h>
 #include <policy/feerate.h>
 #include <policy/policy.h>
+#include <util/moneystr.h>
 
 #include <string>
 #include <vector>
@@ -31,6 +32,12 @@ using BlockReservedWeight = common::Setting<
     "-blockreservedweight=<n>", std::optional<uint64_t>, common::SettingOptions{.legacy = true},
     "Reserve space for the fixed-size block header plus the largest coinbase transaction the mining software may add to the block. Only affects mining RPC clients, not IPC clients. (default: %d).">
     ::HelpArgs<DEFAULT_BLOCK_RESERVED_WEIGHT>
+    ::Category<OptionsCategory::BLOCK_CREATION>;
+
+using BlockMinTxFee = common::Setting<
+    "-blockmintxfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Set lowest fee rate (in %s/kvB) for transactions to be included in block creation. (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_BLOCK_MIN_TX_FEE)); }>
     ::Category<OptionsCategory::BLOCK_CREATION>;
 
 } // namespace settings

@@ -65,7 +65,7 @@ Result<void> CheckMiningOptions(BlockCreateOptions options, bool use_argnames)
 Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args)
 {
     BlockCreateOptions options;
-    if (const auto arg{args.GetArg("-blockmintxfee")}) {
+    if (const auto arg{settings::BlockMinTxFee::Get(args)}) {
         std::optional<CAmount> block_min_tx_fee{ParseMoney(*arg)};
         if (!block_min_tx_fee) return Error{AmountErrMsg("blockmintxfee", *arg)};
         options.block_min_fee_rate = CFeeRate{*block_min_tx_fee};
