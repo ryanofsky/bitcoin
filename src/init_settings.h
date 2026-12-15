@@ -367,6 +367,12 @@ using ExternalIp = common::Setting<
     "Specify your own public address">
     ::Category<OptionsCategory::CONNECTION>;
 
+using FixedSeeds = common::Setting<
+    "-fixedseeds", bool, common::SettingOptions{.legacy = true},
+    "Allow fixed seeds if DNS seeds don't provide peers (default: %u)">
+    ::Default<DEFAULT_FIXEDSEEDS>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
