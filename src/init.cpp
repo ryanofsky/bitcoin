@@ -536,7 +536,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ShutdownNotify::Register(argsman);
 #endif
     settings::TxIndex::Register(argsman);
-    argsman.AddArg("-txospenderindex", strprintf("Maintain a transaction output spender index, used by the gettxspendingprevout rpc call (default: %u)", DEFAULT_TXOSPENDERINDEX), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::TxoSpenderIndex::Register(argsman);
     argsman.AddArg("-blockfilterindex=<type>",
                  strprintf("Maintain an index of compact filters by block (default: %s, values: %s). If <type> is not supplied or if <type> = 1, indexes for all known types are enabled.", DEFAULT_BLOCKFILTERINDEX, ListBlockFilterTypes()),
                  ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
@@ -997,7 +997,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     if (settings::Prune::Get(args, 0)) {
         if (settings::TxIndex::Get(args))
             return InitError(_("Prune mode is incompatible with -txindex."));
-        if (args.GetBoolArg("-txospenderindex", DEFAULT_TXOSPENDERINDEX))
+        if (settings::TxoSpenderIndex::Get(args))
             return InitError(_("Prune mode is incompatible with -txospenderindex."));
         if (settings::ReIndexChainstate::Get(args)) {
             return InitError(_("Prune mode is incompatible with -reindex-chainstate. Use full -reindex instead."));
@@ -1894,7 +1894,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     if (settings::TxIndex::Get(args)) {
         LogInfo("* Using %.1f MiB for transaction index database", index_cache_sizes.tx_index / double(1_MiB));
     }
-    if (args.GetBoolArg("-txospenderindex", DEFAULT_TXOSPENDERINDEX)) {
+    if (settings::TxoSpenderIndex::Get(args)) {
         LogInfo("* Using %.1f MiB for transaction output spender index database", index_cache_sizes.txospender_index / double(1_MiB));
     }
     for (BlockFilterType filter_type : g_enabled_filter_types) {
@@ -1984,7 +1984,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         node.indexes.emplace_back(node.txindex.get());
     }
 
-    if (args.GetBoolArg("-txospenderindex", DEFAULT_TXOSPENDERINDEX)) {
+    if (settings::TxoSpenderIndex::Get(args)) {
         node.txospenderindex = MakeIndex<TxoSpenderIndex>(interfaces::MakeChain(node), index_cache_sizes.txospender_index, /*f_memory=*/false, do_reindex);
         node.indexes.emplace_back(node.txospenderindex.get());
     }
