@@ -28,6 +28,7 @@
 #include <node/kernel_notifications.h>
 #include <node/mempool_persist_args.h>
 #include <node/settings.h>
+#include <policy/feerate.h>
 #include <rpc/util.h>
 #include <script/sigcache.h>
 #include <torcontrol.h>
@@ -706,6 +707,12 @@ using MaxTipAge = common::Setting<
     "-maxtipage=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
     "Maximum tip age in seconds to consider node in initial block download (default: %u)">
     ::HelpArgs<Ticks<std::chrono::seconds>(DEFAULT_MAX_TIP_AGE)>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using PrintPriority = common::Setting<
+    "-printpriority", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Log transaction fee rate in %s/kvB when mining blocks (default: %u)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, node::DEFAULT_PRINT_MODIFIED_FEE); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
