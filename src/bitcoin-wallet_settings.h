@@ -34,6 +34,11 @@ using Debug = common::Setting<
     "Output debugging information (default: 0).">
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using PrintToConsole = common::Setting<
+    "-printtoconsole", bool, common::SettingOptions{.legacy = true},
+    "Send trace/debug info to console (default: 1 when no -debug is true, 0 otherwise).">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_WALLET_SETTINGS_H
