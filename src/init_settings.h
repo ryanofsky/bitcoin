@@ -196,6 +196,11 @@ using BlockReconstructionExtraTxn = common::Setting<
     "Extra transactions to keep in memory for compact block reconstructions (default: %u)">
     ::HelpArgs<DEFAULT_BLOCK_RECONSTRUCTION_EXTRA_TXN>;
 
+using BlocksOnly = common::Setting<
+    "-blocksonly", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "Whether to reject transactions from network peers. Disables automatic broadcast and rebroadcast of transactions, unless the source peer has the 'forcerelay' permission. RPC transactions are not affected. (default: %u)">
+    ::HelpArgs<DEFAULT_BLOCKSONLY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
