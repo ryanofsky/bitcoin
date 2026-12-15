@@ -603,9 +603,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::TorControl::Register(argsman);
     settings::TorPassword::Register(argsman);
     settings::NatPmp::Register(argsman);
-    argsman.AddArg("-whitebind=<[permissions@]addr>", strprintf("Bind to the given address and add permission flags to the peers connecting to it. "
-        "Use [host]:port notation for IPv6. Allowed permissions: %s. "
-        "Specify multiple permissions separated by commas (default: download,noban,mempool,relay). Can be specified multiple times.", util::Join(NET_PERMISSIONS_DOC, ", ")), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
+    settings::WhiteBind::Register(argsman);
 
     argsman.AddArg("-whitelist=<[permissions@]IP address or network>", "Add permission flags to the peers using the given IP address (e.g. 1.2.3.4) or "
         "CIDR-notated network (e.g. 1.2.3.0/24). Uses the same permissions as "
@@ -773,7 +771,7 @@ void InitParameterInteraction(ArgsManager& args)
         if (args.SoftSetBoolArg("-listen", true))
             LogInfo("parameter interaction: -bind set -> setting -listen=1\n");
     }
-    if (!args.GetArgs("-whitebind").empty()) {
+    if (!settings::WhiteBind::Get(args).empty()) {
         if (args.SoftSetBoolArg("-listen", true))
             LogInfo("parameter interaction: -whitebind set -> setting -listen=1\n");
     }
@@ -1018,7 +1016,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     }
 
     // -bind and -whitebind can't be set when not listening
-    size_t num_user_p2p_bind = settings::Bind::Get(args).size() + args.GetArgs("-whitebind").size();
+    size_t num_user_p2p_bind = settings::Bind::Get(args).size() + settings::WhiteBind::Get(args).size();
     if (num_user_p2p_bind != 0 && !settings::Listen::Get(args)) {
         return InitError(Untranslated("Cannot set -bind or -whitebind together with -listen=0"));
     }
@@ -2259,7 +2257,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         return InitError(ResolveErrMsg("bind", bind_arg));
     }
 
-    for (const std::string& strBind : args.GetArgs("-whitebind")) {
+    for (const std::string& strBind : settings::WhiteBind::Get(args)) {
         NetWhitebindPermissions whitebind;
         bilingual_str error;
         if (!NetWhitebindPermissions::TryParse(strBind, whitebind, error)) return InitError(error);
@@ -2268,7 +2266,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 
     // If the user did not specify -bind= or -whitebind= then we bind
     // on any address - 0.0.0.0 (IPv4) and :: (IPv6).
-    connOptions.bind_on_any = settings::Bind::Get(args).empty() && args.GetArgs("-whitebind").empty();
+    connOptions.bind_on_any = settings::Bind::Get(args).empty() && settings::WhiteBind::Get(args).empty();
 
     // Emit a warning if a bad port is given to -port= but only if -bind and -whitebind are not
     // given, because if they are, then -port= is ignored.
