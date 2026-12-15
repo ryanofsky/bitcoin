@@ -5,10 +5,21 @@
 #ifndef BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
 #define BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
 
+#include <common/setting.h>
+
 #include <cstdint>
 #include <string>
+#include <vector>
 
 static const char* DEFAULT_BENCH_FILTER = ".*";
 static constexpr int64_t DEFAULT_MIN_TIME_MS{10};
+
+namespace settings {
+
+using Asymptote = common::Setting<
+    "-asymptote=<n1,n2,n3,...>", std::string, common::SettingOptions{.legacy = true},
+    "Test asymptotic growth of the runtime of an algorithm, if supported by the benchmark">;
+
+} // namespace settings
 
 #endif // BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
