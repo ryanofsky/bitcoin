@@ -301,6 +301,12 @@ using OnlyNet = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(util::Join(GetNetworkNames(), ", ")); }>
     ::Category<OptionsCategory::CONNECTION>;
 
+using V2Transport = common::Setting<
+    "-v2transport", bool, common::SettingOptions{.legacy = true},
+    "Support v2 transport (default: %u)">
+    ::Default<DEFAULT_V2_TRANSPORT>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
