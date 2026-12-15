@@ -15,6 +15,9 @@ namespace settings {
 using Listen = common::Setting<
     "-listen", bool, common::SettingOptions{.legacy = true}>;
 
+using ListenOnion = common::Setting<
+    "-listenonion", bool, common::SettingOptions{.legacy = true}>;
+
 } // namespace settings
 
 #endif // BITCOIN_QT_TEST_OPTIONTESTS_SETTINGS_H

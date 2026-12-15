@@ -115,7 +115,7 @@ void OptionTests::parametersInteraction()
         s.forced_settings.erase("listenonion");
     });
     QVERIFY(settings::Listen::Value(gArgs).isNull());
-    QVERIFY(!gArgs.IsArgSet("-listenonion"));
+    QVERIFY(settings::ListenOnion::Value(gArgs).isNull());
 
     QSettings settings;
     settings.setValue("fListen", false);
@@ -128,8 +128,8 @@ void OptionTests::parametersInteraction()
     QVERIFY(!settings::Listen::Value(gArgs).isNull());
     QCOMPARE(settings::Listen::Get(gArgs, !expected), expected);
 
-    QVERIFY(gArgs.IsArgSet("-listenonion"));
-    QCOMPARE(gArgs.GetBoolArg("-listenonion", !expected), expected);
+    QVERIFY(!settings::ListenOnion::Value(gArgs).isNull());
+    QCOMPARE(settings::ListenOnion::Get(gArgs, !expected), expected);
 
     QVERIFY(AppInitParameterInteraction(gArgs));
 

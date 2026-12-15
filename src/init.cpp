@@ -571,7 +571,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::FixedSeeds::Register(argsman);
     settings::ForceDnsSeed::Register(argsman);
     settings::Listen::Register(argsman);
-    argsman.AddArg("-listenonion", strprintf("Automatically create Tor onion service (default: %d)", DEFAULT_LISTEN_ONION), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
+    settings::ListenOnion::Register(argsman);
     argsman.AddArg("-maxconnections=<n>", strprintf("Maintain at most <n> automatic connections to peers (default: %u, maximum: %u). %u slots of these are reserved for outgoing connections. See -inboundrelaypercent for more information about limits applied to transaction relay inbound peers. "
                                                     "This limit does not apply to connections manually added via -addnode or the addnode RPC, which have a separate limit of %u. "
                                                     "It does not apply to short-lived private broadcast connections either, which have a separate limit of %u.",
@@ -1028,7 +1028,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     }
 
     // if listen=0, then disallow listenonion=1
-    if (!settings::Listen::Get(args) && args.GetBoolArg("-listenonion", DEFAULT_LISTEN_ONION)) {
+    if (!settings::Listen::Get(args) && settings::ListenOnion::Get(args)) {
         return InitError(Untranslated("Cannot set -listen=0 together with -listenonion=1"));
     }
 
@@ -1856,7 +1856,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         }
     }
 
-    const bool listenonion{args.GetBoolArg("-listenonion", DEFAULT_LISTEN_ONION)};
+    const bool listenonion{settings::ListenOnion::Get(args)};
     if (onion_proxy.IsValid()) {
         SetProxy(NET_ONION, onion_proxy);
     } else {
@@ -2299,7 +2299,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
                                     "for the automatically created Tor onion service."),
                                   onion_service_target.ToStringAddrPort()));
         }
-        const bool tor_control_configured{args.IsArgSet("-listenonion") || args.IsArgSet("-torcontrol") || args.IsArgSet("-torpassword")};
+        const bool tor_control_configured{!settings::ListenOnion::Value(args).isNull() || args.IsArgSet("-torcontrol") || args.IsArgSet("-torpassword")};
         node.tor_controller = std::make_unique<TorController>(args.GetArg("-torcontrol", DEFAULT_TOR_CONTROL), onion_service_target,
                                                               tor_control_configured);
     }
