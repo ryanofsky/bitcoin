@@ -16,6 +16,10 @@ using DisableWalletHidden = common::Setting<
     "-disablewallet", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using WalletHidden = common::Setting<
+    "-wallet=<path>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
