@@ -517,7 +517,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::DataDir::Register(argsman);
     settings::DbBatchSize::Register(argsman);
     settings::DbCache::Register(argsman);
-    argsman.AddArg("-includeconf=<file>", "Specify additional configuration file, relative to the -datadir path (only useable from configuration file, not command line)", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::IncludeConf::Register(argsman);
     settings::AllowIgnoredConf::Register(argsman);
     argsman.AddArg("-loadblock=<file>", "Imports blocks from an external file on startup. Obfuscated blocks are not supported.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-maxmempool=<n>", strprintf("Keep the transaction memory pool below <n> megabytes (default: %u)", DEFAULT_MAX_MEMPOOL_SIZE_MB), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
