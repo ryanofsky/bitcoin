@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <init_settings.h>
 
 #include <chainparams.h>
 #include <qt/intro.h>
@@ -129,7 +130,7 @@ bool Intro::showIfNeeded(bool& did_show_intro, int64_t& prune_MiB)
     QSettings settings;
     /* If data directory provided on command line, no need to look at settings
        or show a picking dialog */
-    if(!gArgs.GetArg("-datadir", "").empty())
+    if(!settings::DataDir::Get(gArgs).empty())
         return true;
     /* 1) Default data directory for operating system */
     QString dataDir = GUIUtil::getDefaultDataDirectory();

@@ -7,6 +7,7 @@
 
 #include <chainparamsbase.h>
 #include <common/settings.h>
+#include <init_settings.h>
 #include <sync.h>
 #include <tinyformat.h>
 #include <univalue.h>
@@ -878,7 +879,7 @@ fs::path GetDefaultDataDir()
 
 bool CheckDataDirOption(const ArgsManager& args)
 {
-    const fs::path datadir{args.GetPathArg("-datadir")};
+    const fs::path datadir{settings::DataDir::As<fs::path>::Get(args, {})};
     return datadir.empty() || fs::is_directory(fs::absolute(datadir));
 }
 
