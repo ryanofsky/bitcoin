@@ -6,6 +6,7 @@
 #define BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
 
 #include <common/setting.h>
+#include <zmq/zmqabstractnotifier.h>
 
 #include <string>
 #include <vector>
@@ -35,6 +36,12 @@ using ZmqPubRawTx = common::Setting<
 using ZmqPubSequence = common::Setting<
     "-zmqpubsequence=<address>", common::Unused, common::SettingOptions{.legacy = true},
     "Enable publish hash block and tx sequence in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
+using ZmqPubHashBlockHwm = common::Setting<
+    "-zmqpubhashblockhwm=<n>", common::Unused, common::SettingOptions{.legacy = true},
+    "Set publish hash block outbound message high water mark (default: %d)">
+    ::HelpArgs<CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM>
     ::Category<OptionsCategory::ZMQ>;
 
 } // namespace settings
