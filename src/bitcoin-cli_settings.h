@@ -44,6 +44,10 @@ using Version = common::Setting<
     "-version", bool, common::SettingOptions{.legacy = true},
     "Print version and exit">;
 
+using DataDir = common::Setting<
+    "-datadir=<dir>", std::string, common::SettingOptions{.legacy = true, .allow_disabled = false},
+    "Specify data directory">;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
