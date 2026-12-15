@@ -326,6 +326,12 @@ using Port = common::Setting<
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& testnetChainParams, const auto& testnet4ChainParams, const auto& signetChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->GetDefaultPort(), testnetChainParams->GetDefaultPort(), testnet4ChainParams->GetDefaultPort(), signetChainParams->GetDefaultPort(), regtestChainParams->GetDefaultPort()); }>
     ::Category<OptionsCategory::CONNECTION>;
 
+using Proxy = common::Setting<
+    PROXY_SUMMARY, std::vector<std::string>, common::SettingOptions{.legacy = true, .allow_enabled = false},
+    "%s">
+    ::HelpFn<[](const auto& help, const auto& proxy_doc) { return help.Format(proxy_doc); }>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
