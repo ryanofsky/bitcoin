@@ -41,6 +41,13 @@ using AvoidPartialSpends = common::Setting<
     ::DefaultFn<[] { return DEFAULT_AVOIDPARTIALSPENDS; }>
     ::Category<OptionsCategory::WALLET>;
 
+using ChangeType = common::Setting<
+    "-changetype", std::string, common::SettingOptions{.legacy = true},
+    "What type of change to use (%s). Default is \"legacy\" when "
+                   "-addresstype=legacy, else it is an implementation detail.">
+    ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes()); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
