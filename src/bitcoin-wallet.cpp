@@ -41,7 +41,7 @@ static void SetupWalletToolArgs(ArgsManager& argsman)
     settings::Wallet::Register(argsman);
     settings::DumpFile::Register(argsman);
     settings::Debug::Register(argsman);
-    argsman.AddArg("-printtoconsole", "Send trace/debug info to console (default: 1 when no -debug is true, 0 otherwise).", ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
+    settings::PrintToConsole::Register(argsman);
 
     argsman.AddCommand("info", "Get wallet info");
     argsman.AddCommand("create", "Create a new descriptor wallet file");
@@ -82,7 +82,7 @@ static std::optional<int> WalletAppInit(ArgsManager& args, int argc, char* argv[
     }
 
     // check for printtoconsole, allow -debug
-    LogInstance().m_print_to_console = args.GetBoolArg("-printtoconsole", settings::Debug::Get(args));
+    LogInstance().m_print_to_console = settings::PrintToConsole::Get(args, settings::Debug::Get(args));
 
     if (!CheckDataDirOption(args)) {
         tfm::format(std::cerr, "Error: Specified data directory \"%s\" does not exist.\n", settings::DataDir::Get(args));
