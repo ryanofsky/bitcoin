@@ -93,6 +93,12 @@ using MaxFeeRate = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MAX_TRANSACTION_FEERATE.GetFeePerK())); }>
     ::Category<OptionsCategory::WALLET>;
 
+using MinTxFee = common::Setting<
+    "-mintxfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Fee rates (in %s/kvB) smaller than this are considered zero fee for transaction creation (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_TRANSACTION_MINFEE)); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 

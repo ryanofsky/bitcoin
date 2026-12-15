@@ -2772,7 +2772,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         wallet->m_default_change_type = parsed.value();
     }
 
-    if (const auto arg{args.GetArg("-mintxfee")}) {
+    if (const auto arg{settings::MinTxFee::Get(args)}) {
         std::optional<CAmount> min_tx_fee = ParseMoney(*arg);
         if (!min_tx_fee) {
             error = AmountErrMsg("mintxfee", *arg);
