@@ -100,6 +100,11 @@ using Sign = common::Setting<
         "See signrawtransactionwithkey docs for format of sighash flags, JSON objects.">
     ::Category<OptionsCategory::COMMANDS>;
 
+using Load = common::Setting<
+    "load=NAME:FILENAME", common::Unused, common::SettingOptions{.legacy = true},
+    "Load JSON file FILENAME into register NAME">
+    ::Category<OptionsCategory::REGISTER_COMMANDS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_TX_SETTINGS_H

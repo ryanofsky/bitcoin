@@ -69,7 +69,7 @@ static void SetupBitcoinTxArgs(ArgsManager &argsman)
     settings::Replaceable::Register(argsman);
     settings::Sign::Register(argsman);
 
-    argsman.AddArg("load=NAME:FILENAME", "Load JSON file FILENAME into register NAME", ArgsManager::ALLOW_ANY, OptionsCategory::REGISTER_COMMANDS);
+    settings::Load::Register(argsman);
     argsman.AddArg("set=NAME:JSON-STRING", "Set register NAME to given JSON-STRING", ArgsManager::ALLOW_ANY, OptionsCategory::REGISTER_COMMANDS);
 }
 
