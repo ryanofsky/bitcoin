@@ -100,6 +100,10 @@ using WalletCrossChainHidden = common::Setting<
     "-walletcrosschain", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using UnsafeSqliteSyncHidden = common::Setting<
+    "-unsafesqlitesync", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
