@@ -1359,7 +1359,7 @@ bool InitHTTPServer()
         return false;
     }
 
-    g_http_server->SetServerTimeout(std::chrono::seconds(gArgs.GetIntArg("-rpcservertimeout", DEFAULT_HTTP_SERVER_TIMEOUT)));
+    g_http_server->SetServerTimeout(std::chrono::seconds(settings::RpcServerTimeout::Get(gArgs)));
     g_http_server->SetMaxConnections(std::max(gArgs.GetArg<int>("-rpcmaxconnections", DEFAULT_MAX_HTTP_CONNECTIONS), 1));
 
     // Bind HTTP server to specified addresses
