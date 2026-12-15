@@ -35,6 +35,12 @@ using PrevoutFetchThreads = common::Setting<
     "Set the number of threads used to prefetch block input prevouts from the chainstate database (0 disables, up to %d, default: %d). Negative values are rejected.">
     ::HelpArgs<MAX_PREVOUTFETCH_THREADS, DEFAULT_PREVOUTFETCH_THREADS>;
 
+using CheckBlockIndex = common::Setting<
+    "-checkblockindex", std::optional<std::string>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Do a consistency check for the block tree, chainstate, and other validation data structures every <n> operations. Use 0 to disable. (default: %u, regtest: %u)">
+    ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_CHAINSTATEMANAGER_SETTINGS_H

@@ -26,9 +26,9 @@
 namespace node {
 util::Result<void> ApplyArgsManOptions(const ArgsManager& args, ChainstateManager::Options& opts)
 {
-    if (auto value{args.GetIntArg("-checkblockindex")}) {
+    if (auto value{settings::CheckBlockIndex::As<std::optional<int64_t>>::Get(args)}) {
         // Interpret bare -checkblockindex argument as 1 instead of 0.
-        opts.check_block_index = args.GetArg("-checkblockindex")->empty() ? 1 : *value;
+        opts.check_block_index = settings::CheckBlockIndex::Get(args)->empty() ? 1 : *value;
     }
 
     if (auto value{settings::MinimumChainWork::Get(args)}) {
