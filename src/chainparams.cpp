@@ -102,8 +102,8 @@ void ReadSigNetArgs(const ArgsManager& args, CChainParams::SigNetOptions& option
     if (!settings::SignetSeedNode::Get(args).empty()) {
         options.seeds.emplace(settings::SignetSeedNode::Get(args));
     }
-    if (!args.GetArgs("-signetchallenge").empty()) {
-        const auto signet_challenge = args.GetArgs("-signetchallenge");
+    if (!settings::SignetChallenge::Get(args).empty()) {
+        const auto signet_challenge = settings::SignetChallenge::Get(args);
         if (signet_challenge.size() != 1) {
             throw std::runtime_error("-signetchallenge cannot be multiple values.");
         }
