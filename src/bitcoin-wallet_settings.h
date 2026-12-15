@@ -20,6 +20,10 @@ using DataDir = common::Setting<
     "-datadir=<dir>", std::string, common::SettingOptions{.legacy = true, .allow_disabled = false},
     "Specify data directory">;
 
+using Wallet = common::Setting<
+    "-wallet=<wallet-name>", std::string, common::SettingOptions{.legacy = true, .network_only = true},
+    "Specify wallet name">;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_WALLET_SETTINGS_H

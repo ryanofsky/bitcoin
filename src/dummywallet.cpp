@@ -28,6 +28,7 @@ public:
 void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
 {
     settings::DisableWalletHidden::Register(argsman);
+    settings::WalletHidden::Register(argsman);
     argsman.AddHiddenArgs({
         "-addresstype",
         "-avoidpartialspends",
@@ -43,7 +44,6 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
         "-signer=<cmd>",
         "-spendzeroconfchange",
         "-txconfirmtarget=<n>",
-        "-wallet=<path>",
         "-walletbroadcast",
         "-walletdir=<dir>",
         "-walletnotify=<cmd>",
