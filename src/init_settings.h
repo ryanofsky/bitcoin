@@ -807,6 +807,12 @@ using WhiteListRelay = common::Setting<
     ::Default<DEFAULT_WHITELISTRELAY>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using BlockMaxWeight = common::Setting<
+    "-blockmaxweight=<n>", std::optional<uint64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set maximum BIP141 block weight (default: %d)">
+    ::HelpArgs<DEFAULT_BLOCK_MAX_WEIGHT>
+    ::Category<OptionsCategory::BLOCK_CREATION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
