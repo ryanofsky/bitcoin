@@ -83,6 +83,11 @@ using Named = common::Setting<
     "Pass named instead of positional arguments (default: %s)">
     ::Default<DEFAULT_NAMED>;
 
+using RpcId = common::Setting<
+    "-rpcid=<id>", std::string, common::SettingOptions{.legacy = true, .allow_disabled = false, .allow_enabled = false},
+    "Set a custom JSON-RPC request ID string (default: %s)">
+    ::DefaultFn<[] { return DEFAULT_RPC_REQ_ID; }>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
