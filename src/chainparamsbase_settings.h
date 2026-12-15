@@ -49,6 +49,11 @@ using TestNet = common::Setting<
     "Use the testnet3 chain. Equivalent to -chain=test. Support for testnet3 is deprecated and will be removed in an upcoming release. Consider moving to testnet4 now by using -testnet4.">
     ::Category<OptionsCategory::CHAINPARAMS>;
 
+using TestNet4 = common::Setting<
+    "-testnet4", common::Unused, common::SettingOptions{.legacy = true},
+    "Use the testnet4 chain. Equivalent to -chain=testnet4.">
+    ::Category<OptionsCategory::CHAINPARAMS>;
+
 } // namespace settings
 
 #endif // BITCOIN_CHAINPARAMSBASE_SETTINGS_H
