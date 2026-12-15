@@ -87,6 +87,12 @@ using MaxTxFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_TRANSACTION_MAXFEE)); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using MaxFeeRate = common::Setting<
+    "-maxfeerate=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Maximum fee rate (in %s/kvB) for wallet transactions (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MAX_TRANSACTION_FEERATE.GetFeePerK())); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
