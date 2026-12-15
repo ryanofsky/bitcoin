@@ -470,6 +470,12 @@ using PrivateBroadcast = common::Setting<
     ::HelpArgs<DEFAULT_PRIVATE_BROADCAST>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using WhiteListForceRelay = common::Setting<
+    "-whitelistforcerelay", bool, common::SettingOptions{.legacy = true},
+    "Add 'forcerelay' permission to whitelisted peers with default permissions. This will relay transactions even if the transactions were already in the mempool. (default: %d)">
+    ::Default<DEFAULT_WHITELISTFORCERELAY>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
