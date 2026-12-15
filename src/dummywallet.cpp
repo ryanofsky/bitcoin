@@ -40,8 +40,8 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::MaxTxFeeHidden::Register(argsman);
     settings::MaxFeeRateHidden::Register(argsman);
     settings::MinTxFeeHidden::Register(argsman);
+    settings::SignerHidden::Register(argsman);
     argsman.AddHiddenArgs({
-        "-signer=<cmd>",
         "-spendzeroconfchange",
         "-txconfirmtarget=<n>",
         "-walletbroadcast",
