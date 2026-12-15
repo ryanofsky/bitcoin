@@ -619,6 +619,12 @@ using CheckBlockIndex = common::Setting<
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CheckMempool = common::Setting<
+    "-checkmempool=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Run mempool consistency checks every <n> transactions. Use 0 to disable. (default: %u, regtest: %u)">
+    ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& regtestChainParams) { return help.Format(defaultChainParams->DefaultConsistencyChecks(), regtestChainParams->DefaultConsistencyChecks()); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
