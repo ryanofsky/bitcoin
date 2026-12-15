@@ -875,6 +875,10 @@ using SplashHidden = common::Setting<
     "-splash", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using UiPlatformHidden = common::Setting<
+    "-uiplatform", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
