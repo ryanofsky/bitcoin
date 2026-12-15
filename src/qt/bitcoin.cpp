@@ -215,7 +215,7 @@ void BitcoinApplication::setupPlatformStyle()
     // This must be done inside the BitcoinApplication constructor, or after it, because
     // PlatformStyle::instantiate requires a QApplication
     std::string platformName;
-    platformName = gArgs.GetArg("-uiplatform", BitcoinGUI::DEFAULT_UIPLATFORM);
+    platformName = settings::UiPlatform::Get(gArgs);
     platformStyle = PlatformStyle::instantiate(QString::fromStdString(platformName));
     if (!platformStyle) // Fall back to "other" if specified name not found
         platformStyle = PlatformStyle::instantiate("other");
@@ -478,7 +478,7 @@ static void SetupUIArgs(ArgsManager& argsman)
     settings::Min::Register(argsman);
     settings::ResetGuiSettings::Register(argsman);
     settings::Splash::Register(argsman);
-    argsman.AddArg("-uiplatform", strprintf("Select platform to customize UI for (one of windows, macosx, other; default: %s)", BitcoinGUI::DEFAULT_UIPLATFORM), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::GUI);
+    settings::UiPlatform::Register(argsman);
 }
 
 int GuiMain(int argc, char* argv[])

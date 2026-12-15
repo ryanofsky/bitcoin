@@ -6,6 +6,7 @@
 #define BITCOIN_QT_BITCOIN_SETTINGS_H
 
 #include <common/setting.h>
+#include <qt/bitcoingui.h>
 #include <qt/guiconstants.h>
 #include <qt/intro.h>
 
@@ -39,6 +40,12 @@ using Splash = common::Setting<
     "-splash", bool, common::SettingOptions{.legacy = true},
     "Show splash screen on startup (default: %u)">
     ::Default<DEFAULT_SPLASHSCREEN>
+    ::Category<OptionsCategory::GUI>;
+
+using UiPlatform = common::Setting<
+    "-uiplatform", std::string, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Select platform to customize UI for (one of windows, macosx, other; default: %s)">
+    ::DefaultFn<[] { return BitcoinGUI::DEFAULT_UIPLATFORM; }>
     ::Category<OptionsCategory::GUI>;
 
 } // namespace settings
