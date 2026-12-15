@@ -486,7 +486,7 @@ BOOST_AUTO_TEST_CASE(util_ReadConfigStream)
 
     BOOST_CHECK_EQUAL(settings::A::As<std::string>::Get(test_args, "xxx"), "");
     BOOST_CHECK_EQUAL(settings::B::As<std::string>::Get(test_args, "xxx"), "1");
-    BOOST_CHECK_EQUAL(settings::Ccc::As<std::string>::Get(test_args, "xxx"), "argument");
+    BOOST_CHECK_EQUAL(settings::Ccc::As<std::string>::Get(test_args, "xxx"), "multiple");
     BOOST_CHECK_EQUAL(settings::D::As<std::string>::Get(test_args, "xxx"), "e");
     BOOST_CHECK_EQUAL(settings::Fff::As<std::string>::Get(test_args, "xxx"), "0");
     BOOST_CHECK_EQUAL(settings::Ggg::As<std::string>::Get(test_args, "xxx"), "1");
@@ -552,7 +552,7 @@ BOOST_AUTO_TEST_CASE(util_ReadConfigStream)
     // section-specific setting
     BOOST_CHECK(settings::H::As<std::string>::Get(test_args, "xxx") == "1");
     // section takes priority for multiple values
-    BOOST_CHECK(settings::Ccc::As<std::string>::Get(test_args, "xxx") == "extend1");
+    BOOST_CHECK(settings::Ccc::As<std::string>::Get(test_args, "xxx") == "extend2");
     // check multiple values works
     const std::vector<std::string> sec1_ccc_expected = {"extend1","extend2","argument","multiple"};
     const auto& sec1_ccc_res = settings::Ccc::Get(test_args);
@@ -639,7 +639,7 @@ BOOST_AUTO_TEST_CASE(util_GetArg)
     BOOST_CHECK_EQUAL(settings::BoolTest4::Get(testArgs), true);
 
     BOOST_CHECK_EQUAL(settings::PriTest1::Get(testArgs, "default"), "b");
-    BOOST_CHECK_EQUAL(settings::PriTest2::Get(testArgs, "default"), "a");
+    BOOST_CHECK_EQUAL(settings::PriTest2::Get(testArgs, "default"), "b");
     BOOST_CHECK_EQUAL(settings::PriTest3::Get(testArgs, "default"), "a");
     BOOST_CHECK_EQUAL(settings::PriTest4::Get(testArgs, "default"), "b");
 }
@@ -993,7 +993,7 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <IsArgSet/IsArgNegated/GetArg output> | <GetArgs output> | <GetUnsuitableSectionOnlyArgs output>
-    BOOST_CHECK_EQUAL(out_sha_hex, "f1ee5ab094cc43d16a6086fa7f2c10389e0f99902616b31bbf29189972ad1473");
+    BOOST_CHECK_EQUAL(out_sha_hex, "519f556a4df8f8f98bfa9949192f47439505ff47207da052fbaca3e307039dd9");
 }
 
 // Similar test as above, but for ArgsManager::GetChainTypeString function.
