@@ -407,6 +407,12 @@ using InboundRelayPercent = common::Setting<
     ::Default<DEFAULT_FULL_RELAY_INBOUND_PCT>
     ::Category<OptionsCategory::CONNECTION>;
 
+using MaxReceiveBuffer = common::Setting<
+    "-maxreceivebuffer=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Maximum per-connection receive buffer, <n>*1000 bytes (default: %u)">
+    ::Default<DEFAULT_MAXRECEIVEBUFFER>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
