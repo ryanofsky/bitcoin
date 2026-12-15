@@ -2801,7 +2801,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         }
     }
 
-    if (const auto arg{args.GetArg("-fallbackfee")}) {
+    if (const auto arg{settings::FallbackFee::Get(args)}) {
         std::optional<CAmount> fallback_fee = ParseMoney(*arg);
         if (!fallback_fee) {
             error = strprintf(_("Invalid amount for %s=<amount>: '%s'"), "-fallbackfee", *arg);
