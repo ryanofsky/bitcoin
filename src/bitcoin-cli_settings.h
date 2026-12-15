@@ -88,6 +88,11 @@ using RpcId = common::Setting<
     "Set a custom JSON-RPC request ID string (default: %s)">
     ::DefaultFn<[] { return DEFAULT_RPC_REQ_ID; }>;
 
+using RpcClientTimeout = common::Setting<
+    "-rpcclienttimeout=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Timeout in seconds during HTTP requests, or 0 for the longest supported timeout (about 24 days). Not implemented for IPC connections (see -ipcconnect). (default: %d)">
+    ::Default<DEFAULT_HTTP_CLIENT_TIMEOUT>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H
