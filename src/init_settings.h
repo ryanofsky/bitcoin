@@ -14,6 +14,7 @@
 #include <init.h>
 #include <ipc/types.h>
 #include <kernel/blockmanager_opts.h>
+#include <kernel/chainstatemanager_opts.h>
 #include <kernel/mempool_options.h>
 #include <mapport.h>
 #include <net_processing.h>
@@ -248,6 +249,11 @@ using Par = common::Setting<
     "Set the number of script verification threads (0 = auto, up to %d, <0 = leave that many cores free, default: %d)">
     ::Default<DEFAULT_SCRIPTCHECK_THREADS>
     ::HelpArgs<MAX_SCRIPTCHECK_THREADS, DEFAULT_SCRIPTCHECK_THREADS>;
+
+using PrevoutFetchThreads = common::Setting<
+    "-prevoutfetchthreads=<n>", std::optional<int32_t>, common::SettingOptions{.legacy = true},
+    "Set the number of threads used to prefetch block input prevouts from the chainstate database (0 disables, up to %d, default: %d). Negative values are rejected.">
+    ::HelpArgs<MAX_PREVOUTFETCH_THREADS, DEFAULT_PREVOUTFETCH_THREADS>;
 
 } // namespace settings
 
