@@ -371,8 +371,8 @@ void ChainTestingSetup::LoadVerifyActivateChainstate()
     options.wipe_chainstate_db = settings::ReIndex::Get(m_args) || settings::ReIndexChainstate::Get(m_args);
     options.prune = chainman.m_blockman.IsPruneMode();
     options.check_blocks = settings::CheckBlocks::Get(m_args);
-    options.check_level = m_args.GetIntArg("-checklevel", DEFAULT_CHECKLEVEL);
-    options.require_full_verification = !settings::CheckBlocks::Value(m_args).isNull() || m_args.IsArgSet("-checklevel");
+    options.check_level = settings::CheckLevel::Get(m_args);
+    options.require_full_verification = !settings::CheckBlocks::Value(m_args).isNull() || !settings::CheckLevel::Value(m_args).isNull();
     auto [status, error] = LoadChainstate(chainman, m_kernel_cache_sizes, options);
     assert(status == node::ChainstateLoadStatus::SUCCESS);
 
