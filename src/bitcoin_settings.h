@@ -15,6 +15,9 @@ namespace settings {
 using IpcConnect = common::Setting<
     "-ipcconnect", common::Unused, common::SettingOptions{.legacy = true}>;
 
+using IpcChild = common::Setting<
+    "-ipcchild", common::Unused, common::SettingOptions{.legacy = true}>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_SETTINGS_H

@@ -171,7 +171,7 @@ bool UseMultiprocess(const CommandLine& cmd)
 
     // If any -ipc* options are set these need to be processed by a
     // multiprocess-capable binary.
-    return !settings::IpcBind::Value(args).isNull() || !settings::IpcConnect::Value(args).isNull() || args.IsArgSet("-ipcchild");
+    return !settings::IpcBind::Value(args).isNull() || !settings::IpcConnect::Value(args).isNull() || !settings::IpcChild::Value(args).isNull();
 }
 
 //! Execute the specified bitcoind, bitcoin-qt or other command line in `args`
