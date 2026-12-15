@@ -710,7 +710,7 @@ void ArgsManager::CheckMultipleCLIArgs() const
 
 std::string ArgsManager::GetHelpMessage() const
 {
-    const bool show_debug = GetBoolArg("-help-debug", false);
+    const bool show_debug = settings::HelpDebug::Get(*this);
 
     std::string usage;
     LOCK(cs_args);
@@ -802,7 +802,7 @@ std::string ArgsManager::GetHelpMessage() const
 
 bool HelpRequested(const ArgsManager& args)
 {
-    return !settings::Q::Value(args).isNull() || !settings::H::Value(args).isNull() || !settings::Help::Value(args).isNull() || args.IsArgSet("-help-debug");
+    return !settings::Q::Value(args).isNull() || !settings::H::Value(args).isNull() || !settings::Help::Value(args).isNull() || !settings::HelpDebug::Value(args).isNull();
 }
 
 void SetupHelpOptions(ArgsManager& args)
