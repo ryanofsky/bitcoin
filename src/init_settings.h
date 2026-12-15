@@ -659,6 +659,11 @@ using LimitAncestorSize = common::Setting<
     "">
     ::Category<OptionsCategory::HIDDEN>;
 
+using LimitDescendantSize = common::Setting<
+    "-limitdescendantsize", int64_t, common::SettingOptions{.legacy = true},
+    "">
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
