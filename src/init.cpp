@@ -669,7 +669,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::IncrementalRelayFee::Register(argsman);
     settings::DustRelayFee::Register(argsman);
     settings::AcceptStaleFeeEstimates::Register(argsman);
-    argsman.AddArg("-bytespersigop", strprintf("Equivalent bytes per sigop in transactions for relay and mining (default: %u)", DEFAULT_BYTES_PER_SIGOP), ArgsManager::ALLOW_ANY, OptionsCategory::NODE_RELAY);
+    settings::BytesPerSigOp::Register(argsman);
     argsman.AddArg("-datacarrier", strprintf("Relay and mine data carrier transactions (default: %u)", DEFAULT_ACCEPT_DATACARRIER), ArgsManager::ALLOW_ANY, OptionsCategory::NODE_RELAY);
     argsman.AddArg("-datacarriersize",
                    strprintf("Relay and mine transactions whose data-carrying raw scriptPubKeys in aggregate are of this size or less, allowing multiple outputs (default: %u)",
@@ -1153,7 +1153,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         return InitError(util::ErrorString(mining_result));
     }
 
-    nBytesPerSigOp = args.GetIntArg("-bytespersigop", nBytesPerSigOp);
+    nBytesPerSigOp = settings::BytesPerSigOp::Get(args);
 
     if (!g_wallet_init_interface.ParameterInteraction()) return false;
 
