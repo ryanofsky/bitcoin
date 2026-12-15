@@ -649,7 +649,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     // Ancestor and descendant size limits were removed. We keep
     // -limitancestorsize/-limitdescendantsize as hidden args to display a more
     // user friendly error when set.
-    argsman.AddArg("-limitancestorsize", "", ArgsManager::ALLOW_ANY, OptionsCategory::HIDDEN);
+    settings::LimitAncestorSize::Register(argsman);
     argsman.AddArg("-limitdescendantsize", "", ArgsManager::ALLOW_ANY, OptionsCategory::HIDDEN);
     argsman.AddArg("-limitdescendantcount=<n>", strprintf("Deprecated setting to not accept transactions if any ancestor would have <n> or more in-mempool descendants (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection", DEFAULT_DESCENDANT_LIMIT), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
     settings::Test::Register(argsman);
@@ -927,7 +927,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     if (!settings::CheckPoints::Value(args).isNull()) {
         InitWarning(_("Option '-checkpoints' is set but checkpoints were removed. This option has no effect."));
     }
-    if (args.IsArgSet("-limitancestorsize")) {
+    if (!settings::LimitAncestorSize::Value(args).isNull()) {
         InitWarning(_("Option '-limitancestorsize' is given but ancestor size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect."));
     }
     if (args.IsArgSet("-limitdescendantsize")) {
