@@ -68,6 +68,10 @@ using SignerHidden = common::Setting<
     "-signer=<cmd>", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using SpendZeroConfChangeHidden = common::Setting<
+    "-spendzeroconfchange", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H

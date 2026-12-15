@@ -104,6 +104,12 @@ using Signer = common::Setting<
     "External signing tool, see doc/external-signer.md">
     ::Category<OptionsCategory::WALLET>;
 
+using SpendZeroConfChange = common::Setting<
+    "-spendzeroconfchange", bool, common::SettingOptions{.legacy = true},
+    "Spend unconfirmed change when sending transactions (default: %u)">
+    ::Default<DEFAULT_SPEND_ZEROCONF_CHANGE>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
