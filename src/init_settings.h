@@ -594,6 +594,12 @@ using ZmqPubRawTxHwm = common::Setting<
     ::HelpArgs<CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM>
     ::Category<OptionsCategory::ZMQ>;
 
+using ZmqPubSequenceHwm = common::Setting<
+    "-zmqpubsequencehwm=<n>", common::Unused, common::SettingOptions{.legacy = true},
+    "Set publish hash sequence message high water mark (default: %d)">
+    ::HelpArgs<CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM>
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
