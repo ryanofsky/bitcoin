@@ -27,6 +27,11 @@ using VbParams = common::Setting<
     "Use given start/end times and min_activation_height for specified version bits deployment (test-only)">
     ::Category<OptionsCategory::CHAINPARAMS>;
 
+using SignetChallenge = common::Setting<
+    "-signetchallenge", std::vector<std::string>, common::SettingOptions{.legacy = true, .allow_disabled = false},
+    "Blocks must satisfy the given script to be considered valid (only for signet networks; defaults to the global default signet test network challenge)">
+    ::Category<OptionsCategory::CHAINPARAMS>;
+
 } // namespace settings
 
 #endif // BITCOIN_CHAINPARAMSBASE_SETTINGS_H

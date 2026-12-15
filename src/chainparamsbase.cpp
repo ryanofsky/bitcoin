@@ -25,7 +25,7 @@ void SetupChainParamsBaseOptions(ArgsManager& argsman)
     argsman.AddArg("-testnet4", "Use the testnet4 chain. Equivalent to -chain=testnet4.", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
     settings::VbParams::Register(argsman);
     argsman.AddArg("-signet", "Use the signet chain. Equivalent to -chain=signet. Note that the network is defined by the -signetchallenge parameter", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
-    argsman.AddArg("-signetchallenge", "Blocks must satisfy the given script to be considered valid (only for signet networks; defaults to the global default signet test network challenge)", ArgsManager::ALLOW_ANY | ArgsManager::DISALLOW_NEGATION, OptionsCategory::CHAINPARAMS);
+    settings::SignetChallenge::Register(argsman);
     settings::SignetSeedNode::Register(argsman);
 }
 
@@ -42,7 +42,7 @@ std::string GetSignetDataDir(const ArgsManager& args)
     std::string base_data_dir = "signet";
     // no default to treat no -signetchallenge (default signet) as distinct from
     // the empty -signetchallenge= (custom signet)
-    const auto challenge_hex = args.GetArg("-signetchallenge");
+    const auto challenge_hex = settings::SignetChallenge::As<std::optional<std::string>>::Get(args);
     if (!challenge_hex) {
         return base_data_dir;
     }
