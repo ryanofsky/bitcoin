@@ -11,6 +11,7 @@
 #include <httpserver.h>
 #include <index/coinstatsindex.h>
 #include <index/txindex.h>
+#include <index/txospenderindex.h>
 #include <init.h>
 #include <ipc/types.h>
 #include <mapport.h>
@@ -153,6 +154,11 @@ using TxIndex = common::Setting<
     "-txindex", bool, common::SettingOptions{.legacy = true},
     "Maintain a full transaction index, used by the getrawtransaction rpc call (default: %u)">
     ::Default<DEFAULT_TXINDEX>;
+
+using TxoSpenderIndex = common::Setting<
+    "-txospenderindex", bool, common::SettingOptions{.legacy = true},
+    "Maintain a transaction output spender index, used by the gettxspendingprevout rpc call (default: %u)">
+    ::Default<DEFAULT_TXOSPENDERINDEX>;
 
 } // namespace settings
 
