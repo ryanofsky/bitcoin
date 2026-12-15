@@ -6,6 +6,7 @@
 #define BITCOIN_QT_BITCOIN_SETTINGS_H
 
 #include <common/setting.h>
+#include <qt/guiconstants.h>
 #include <qt/intro.h>
 
 #include <string>
@@ -32,6 +33,12 @@ using Min = common::Setting<
 using ResetGuiSettings = common::Setting<
     "-resetguisettings", bool, common::SettingOptions{.legacy = true},
     "Reset all settings changed in the GUI">
+    ::Category<OptionsCategory::GUI>;
+
+using Splash = common::Setting<
+    "-splash", bool, common::SettingOptions{.legacy = true},
+    "Show splash screen on startup (default: %u)">
+    ::Default<DEFAULT_SPLASHSCREEN>
     ::Category<OptionsCategory::GUI>;
 
 } // namespace settings
