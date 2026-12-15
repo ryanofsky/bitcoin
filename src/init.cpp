@@ -674,10 +674,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::DataCarrierSize::Register(argsman);
     settings::PermitBareMultiSig::Register(argsman);
     settings::MinRelayTxFee::Register(argsman);
-    argsman.AddArg("-txsendrate=<n>",
-                   strprintf("Set the maximum ongoing rate for sending transactions to (inbound) peers (default: %u tx/s)",
-                             DEFAULT_TX_SEND_RATE),
-                   ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::NODE_RELAY);
+    settings::TxSendRate::Register(argsman);
     argsman.AddArg("-privatebroadcast",
                    strprintf(
                        "EXPERIMENTAL: Broadcast transactions submitted via sendrawtransaction RPC using short-lived "

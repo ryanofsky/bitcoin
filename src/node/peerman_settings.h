@@ -24,6 +24,12 @@ using TxReconciliation = common::Setting<
     ::HelpArgs<DEFAULT_TXRECONCILIATION_ENABLE>
     ::Category<OptionsCategory::CONNECTION>;
 
+using TxSendRate = common::Setting<
+    "-txsendrate=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set the maximum ongoing rate for sending transactions to (inbound) peers (default: %u tx/s)">
+    ::HelpArgs<DEFAULT_TX_SEND_RATE>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_PEERMAN_SETTINGS_H
