@@ -25,6 +25,10 @@ using Filter = common::Setting<
     "Regular expression filter to select benchmark by name (default: %s)">
     ::DefaultFn<[] { return DEFAULT_BENCH_FILTER; }>;
 
+using List = common::Setting<
+    "-list", bool, common::SettingOptions{.legacy = true},
+    "List benchmarks without executing them">;
+
 } // namespace settings
 
 #endif // BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
