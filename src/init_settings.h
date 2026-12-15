@@ -68,6 +68,11 @@ using Daemon = common::Setting<
     "Run in the background as a daemon and accept commands (default: %d)">
     ::HelpArgs<DEFAULT_DAEMON>;
 
+using FastPrune = common::Setting<
+    "-fastprune", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Use smaller block files and lower minimum prune height for testing purposes">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
