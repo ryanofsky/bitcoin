@@ -29,6 +29,11 @@ using List = common::Setting<
     "-list", bool, common::SettingOptions{.legacy = true},
     "List benchmarks without executing them">;
 
+using MinTime = common::Setting<
+    "-min-time=<milliseconds>", int64_t, common::SettingOptions{.legacy = true, .allow_disabled = false},
+    "Minimum runtime per benchmark, in milliseconds (default: %d)">
+    ::Default<DEFAULT_MIN_TIME_MS>;
+
 } // namespace settings
 
 #endif // BITCOIN_BENCH_BENCH_BITCOIN_SETTINGS_H
