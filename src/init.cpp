@@ -16,6 +16,7 @@
 #include <node/caches_settings.h>
 #include <node/chainstatemanager_settings.h>
 #include <node/coins_view_settings.h>
+#include <node/database_settings.h>
 #include <node/kernel_notifications_settings.h>
 #include <node/mempool_persist_settings.h>
 #include <node/mempool_settings.h>
@@ -509,7 +510,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
 
     // Hidden Options
     settings::DbCrashRatio::Register(argsman);
-    argsman.AddHiddenArgs({"-forcecompactdb"});
+    settings::ForceCompactDb::Register(argsman);
     // GUI args. These will be overwritten by SetupUIArgs for the GUI
     argsman.AddHiddenArgs({"-choosedatadir"});
     argsman.AddHiddenArgs({"-lang=<lang>"});
