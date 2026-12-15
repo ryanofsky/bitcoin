@@ -80,6 +80,10 @@ using WalletBroadcastHidden = common::Setting<
     "-walletbroadcast", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using WalletDirHidden = common::Setting<
+    "-walletdir=<dir>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
