@@ -2883,7 +2883,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     wallet->m_confirm_target = args.GetIntArg("-txconfirmtarget", DEFAULT_TX_CONFIRM_TARGET);
-    wallet->m_spend_zero_conf_change = args.GetBoolArg("-spendzeroconfchange", DEFAULT_SPEND_ZEROCONF_CHANGE);
+    wallet->m_spend_zero_conf_change = settings::SpendZeroConfChange::Get(args);
     wallet->m_signal_rbf = DEFAULT_WALLET_RBF;
     if (auto value{args.GetBoolArg("-walletrbf")}) {
         warnings.push_back(_("-walletrbf is deprecated and will be fully removed in the next release."));
