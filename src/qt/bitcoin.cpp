@@ -477,7 +477,7 @@ static void SetupUIArgs(ArgsManager& argsman)
     settings::Lang::Register(argsman);
     settings::Min::Register(argsman);
     settings::ResetGuiSettings::Register(argsman);
-    argsman.AddArg("-splash", strprintf("Show splash screen on startup (default: %u)", DEFAULT_SPLASHSCREEN), ArgsManager::ALLOW_ANY, OptionsCategory::GUI);
+    settings::Splash::Register(argsman);
     argsman.AddArg("-uiplatform", strprintf("Select platform to customize UI for (one of windows, macosx, other; default: %s)", BitcoinGUI::DEFAULT_UIPLATFORM), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::GUI);
 }
 
@@ -647,7 +647,7 @@ int GuiMain(int argc, char* argv[])
     app.parameterSetup();
     GUIUtil::LogQtInfo();
 
-    if (gArgs.GetBoolArg("-splash", DEFAULT_SPLASHSCREEN) && !settings::Min::Get(gArgs))
+    if (settings::Splash::Get(gArgs) && !settings::Min::Get(gArgs))
         app.createSplashScreen(networkStyle.data());
 
     app.createNode(*init);

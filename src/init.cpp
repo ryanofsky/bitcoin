@@ -496,7 +496,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::LangHidden::Register(argsman);
     settings::MinHidden::Register(argsman);
     settings::ResetGuiSettingsHidden::Register(argsman);
-    argsman.AddHiddenArgs({"-splash"});
+    settings::SplashHidden::Register(argsman);
     argsman.AddHiddenArgs({"-uiplatform"});
 
     settings::Version::Register(argsman);
