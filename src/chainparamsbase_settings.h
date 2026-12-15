@@ -5,6 +5,7 @@
 #ifndef BITCOIN_CHAINPARAMSBASE_SETTINGS_H
 #define BITCOIN_CHAINPARAMSBASE_SETTINGS_H
 
+#include <chainparamsbase.h>
 #include <common/setting.h>
 
 #include <string>
@@ -30,6 +31,11 @@ using VbParams = common::Setting<
 using SignetChallenge = common::Setting<
     "-signetchallenge", std::vector<std::string>, common::SettingOptions{.legacy = true, .allow_disabled = false},
     "Blocks must satisfy the given script to be considered valid (only for signet networks; defaults to the global default signet test network challenge)">
+    ::Category<OptionsCategory::CHAINPARAMS>;
+
+using Chain = common::Setting<
+    "-chain=<chain>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Use the chain <chain> (default: main). Allowed values: " LIST_CHAIN_NAMES>
     ::Category<OptionsCategory::CHAINPARAMS>;
 
 } // namespace settings
