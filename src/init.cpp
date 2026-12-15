@@ -1196,7 +1196,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         if (!settings::TestActivationHeight::Value(args).isNull()) {
             return InitError(_("The -testactivationheight option may not be used on mainnet."));
         }
-        if (args.IsArgSet("-vbparams")) {
+        if (!settings::VbParams::Value(args).isNull()) {
             return InitError(_("The -vbparams option may not be used on mainnet."));
         }
     }
