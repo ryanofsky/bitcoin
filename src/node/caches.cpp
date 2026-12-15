@@ -8,6 +8,7 @@
 #include <common/system.h>
 #include <index/txindex.h>
 #include <index/txospenderindex.h>
+#include <init_settings.h>
 #include <kernel/caches.h>
 #include <node/interface_ui.h>
 #include <tinyformat.h>
@@ -46,7 +47,7 @@ uint64_t GetDefaultDBCache()
 
 uint64_t CalculateDbCacheBytes(const ArgsManager& args)
 {
-    if (auto db_cache{args.GetIntArg("-dbcache")}) {
+    if (auto db_cache{settings::DbCache::Get(args)}) {
         if (*db_cache < 0) db_cache = 0;
         const uint64_t db_cache_bytes{SaturatingLeftShift<uint64_t>(*db_cache, 20)};
         return std::max(MIN_DBCACHE_BYTES, std::min(db_cache_bytes, MAX_DBCACHE_BYTES));
