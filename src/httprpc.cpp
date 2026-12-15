@@ -6,6 +6,7 @@
 
 #include <common/args.h>
 #include <crypto/hmac_sha256.h>
+#include <httprpc_settings.h>
 #include <httpserver.h>
 #include <init_settings.h>
 #include <netaddress.h>
@@ -378,7 +379,7 @@ static bool InitRPCAuthentication()
     } else {
         LogInfo("Using rpcuser/rpcpassword authentication.");
         LogWarning("The use of rpcuser/rpcpassword is less secure, because credentials are configured in plain text. It is recommended that locally-run instances switch to cookie-based auth, or otherwise to use hashed rpcauth credentials. See share/rpcauth in the source directory for more information.");
-        user = gArgs.GetArg("-rpcuser", "");
+        user = settings::RpcUser::Get(gArgs);
         pass = settings::RpcPassword::Get(gArgs);
     }
 

@@ -157,7 +157,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::RpcCookieFile::Register(argsman);
     settings::RpcPassword::Register(argsman);
     settings::RpcPort::Register(argsman, defaultBaseParams, testnetBaseParams, testnet4BaseParams, signetBaseParams, regtestBaseParams);
-    argsman.AddArg("-rpcuser=<user>", "Username for JSON-RPC connections", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::RpcUser::Register(argsman);
     argsman.AddArg("-rpcwait", "Wait for RPC server to start", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-rpcwaittimeout=<n>", strprintf("Timeout in seconds to wait for the RPC server to start, or 0 for no timeout. (default: %d)", DEFAULT_WAIT_CLIENT_TIMEOUT), ArgsManager::ALLOW_ANY | ArgsManager::DISALLOW_NEGATION, OptionsCategory::OPTIONS);
     argsman.AddArg("-rpcwallet=<walletname>", "Send RPC for non-default wallet on RPC server (needs to exactly match corresponding -wallet option passed to bitcoind). This changes the RPC endpoint used, e.g. http://127.0.0.1:8332/wallet/<walletname>", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
@@ -1280,7 +1280,7 @@ static UniValue ConnectAndCallRPC(BaseRequestHandler* rh, const std::string& str
         endpoint = "/wallet/" + UrlEncode(*rpcwallet);
     }
 
-    std::string username{gArgs.GetArg("-rpcuser", "")};
+    std::string username{settings::RpcUser::Get(gArgs)};
     do {
         try {
             if (auto ipc_response{CallIPC(rh, strMethod, args, endpoint, username)}) {
