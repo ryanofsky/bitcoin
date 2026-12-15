@@ -23,7 +23,7 @@ void SetupChainParamsBaseOptions(ArgsManager& argsman)
     settings::TestNet::Register(argsman);
     settings::TestNet4::Register(argsman);
     settings::VbParams::Register(argsman);
-    argsman.AddArg("-signet", "Use the signet chain. Equivalent to -chain=signet. Note that the network is defined by the -signetchallenge parameter", ArgsManager::ALLOW_ANY, OptionsCategory::CHAINPARAMS);
+    settings::Signet::Register(argsman);
     settings::SignetChallenge::Register(argsman);
     settings::SignetSeedNode::Register(argsman);
 }
