@@ -413,6 +413,12 @@ using MaxReceiveBuffer = common::Setting<
     ::Default<DEFAULT_MAXRECEIVEBUFFER>
     ::Category<OptionsCategory::CONNECTION>;
 
+using MaxSendBuffer = common::Setting<
+    "-maxsendbuffer=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "Maximum per-connection memory usage for the send buffer, <n>*1000 bytes (default: %u)">
+    ::Default<DEFAULT_MAXSENDBUFFER>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
