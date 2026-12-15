@@ -74,7 +74,7 @@ Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args)
     if (const auto arg{settings::PrintPriority::Get(args)}) options.print_modified_fee = *arg;
 
     options.block_reserved_weight = args.GetArg<uint64_t>("-blockreservedweight");
-    options.block_max_weight = args.GetArg<uint64_t>("-blockmaxweight");
+    options.block_max_weight = settings::BlockMaxWeight::Get(args);
 
     if (auto result{CheckMiningOptions(options, /*use_argnames=*/true)}; !result) return Error{util::ErrorString(result)};
     return options;
