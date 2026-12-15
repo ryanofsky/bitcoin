@@ -802,13 +802,14 @@ std::string ArgsManager::GetHelpMessage() const
 
 bool HelpRequested(const ArgsManager& args)
 {
-    return args.IsArgSet("-?") || args.IsArgSet("-h") || !settings::Help::Value(args).isNull() || args.IsArgSet("-help-debug");
+    return args.IsArgSet("-?") || !settings::H::Value(args).isNull() || !settings::Help::Value(args).isNull() || args.IsArgSet("-help-debug");
 }
 
 void SetupHelpOptions(ArgsManager& args)
 {
     settings::Help::Register(args);
-    args.AddHiddenArgs({"-h", "-?"});
+    settings::H::Register(args);
+    args.AddHiddenArgs({"-?"});
 }
 
 std::string HelpMessageGroup(const std::string &message) {
