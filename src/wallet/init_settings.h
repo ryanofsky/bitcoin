@@ -75,6 +75,12 @@ using KeyPool = common::Setting<
     ::Default<DEFAULT_KEYPOOL_SIZE>
     ::Category<OptionsCategory::WALLET>;
 
+using MaxApsFee = common::Setting<
+    "-maxapsfee=<n>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Spend up to this amount in additional (absolute) fees (in %s) if it allows the use of partial spend avoidance (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MAX_AVOIDPARTIALSPEND_FEE)); }>
+    ::Category<OptionsCategory::WALLET>;
+
 } // namespace settings
 } // namespace wallet
 
