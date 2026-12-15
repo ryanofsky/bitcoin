@@ -94,7 +94,7 @@ util::Result<void> ApplyArgsManOptions(const ArgsManager& argsman, const CChainP
     mempool_opts.permit_bare_multisig = argsman.GetBoolArg("-permitbaremultisig", DEFAULT_PERMIT_BAREMULTISIG);
 
     if (settings::DataCarrier::Get(argsman)) {
-        mempool_opts.max_datacarrier_bytes = argsman.GetIntArg("-datacarriersize", MAX_OP_RETURN_RELAY);
+        mempool_opts.max_datacarrier_bytes = settings::DataCarrierSize::Get(argsman);
     } else {
         mempool_opts.max_datacarrier_bytes = std::nullopt;
     }

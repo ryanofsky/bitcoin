@@ -80,6 +80,12 @@ using DataCarrier = common::Setting<
     ::Default<DEFAULT_ACCEPT_DATACARRIER>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using DataCarrierSize = common::Setting<
+    "-datacarriersize", int64_t, common::SettingOptions{.legacy = true},
+    "Relay and mine transactions whose data-carrying raw scriptPubKeys in aggregate are of this size or less, allowing multiple outputs (default: %u)">
+    ::Default<MAX_OP_RETURN_RELAY>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_NODE_MEMPOOL_SETTINGS_H
