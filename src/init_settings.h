@@ -785,6 +785,16 @@ using TxSendRate = common::Setting<
     ::HelpArgs<DEFAULT_TX_SEND_RATE>
     ::Category<OptionsCategory::NODE_RELAY>;
 
+using PrivateBroadcast = common::Setting<
+    "-privatebroadcast", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "EXPERIMENTAL: Broadcast transactions submitted via sendrawtransaction RPC using short-lived "
+                       "connections through the Tor or I2P networks, without putting them in the mempool first. "
+                       "This provides best-effort concealment of the transaction's origin. "
+                       "Transactions submitted through the wallet are not affected by this option "
+                       "(default: %u)">
+    ::HelpArgs<DEFAULT_PRIVATE_BROADCAST>
+    ::Category<OptionsCategory::NODE_RELAY>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
