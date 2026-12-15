@@ -1391,7 +1391,7 @@ bool InitHTTPServer()
 
     LogDebug(BCLog::HTTP, "Initialized HTTP server");
 
-    g_max_queue_depth = std::max(gArgs.GetArg<int>("-rpcworkqueue", DEFAULT_HTTP_WORKQUEUE), 1);
+    g_max_queue_depth = std::max(settings::RpcWorkQueue::Get(gArgs), 1);
     LogDebug(BCLog::HTTP, "set work queue of depth %d\n", g_max_queue_depth);
 
     return true;
