@@ -7,6 +7,7 @@
 
 #include <common/setting.h>
 #include <kernel/mempool_options.h>
+#include <txgraph.h>
 
 #include <string>
 #include <vector>
@@ -39,6 +40,12 @@ using LimitDescendantCount = common::Setting<
     "-limitdescendantcount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
     "Deprecated setting to not accept transactions if any ancestor would have <n> or more in-mempool descendants (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection">
     ::HelpArgs<DEFAULT_DESCENDANT_LIMIT>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
+using LimitClusterCount = common::Setting<
+    "-limitclustercount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Do not accept transactions into mempool which are directly or indirectly connected to <n> or more other unconfirmed transactions (default: %u, maximum: %u)">
+    ::HelpArgs<DEFAULT_CLUSTER_LIMIT, MAX_CLUSTER_COUNT_LIMIT>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 } // namespace settings
