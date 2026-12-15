@@ -2828,7 +2828,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         wallet->m_discard_rate = CFeeRate{discard_fee.value()};
     }
 
-    if (const auto arg{args.GetArg("-maxtxfee")}) {
+    if (const auto arg{settings::MaxTxFee::Get(args)}) {
         std::optional<CAmount> max_tx_fee = ParseMoney(*arg);
         if (!max_tx_fee) {
             error = AmountErrMsg("maxtxfee", *arg);

@@ -81,6 +81,12 @@ using MaxApsFee = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_MAX_AVOIDPARTIALSPEND_FEE)); }>
     ::Category<OptionsCategory::WALLET>;
 
+using MaxTxFee = common::Setting<
+    "-maxtxfee=<amt>", std::optional<std::string>, common::SettingOptions{.legacy = true},
+    "Maximum total fees (in %s) to use in a single wallet transaction; setting this too low may abort large transactions (default: %s)">
+    ::HelpFn<[](const auto& help) { return help.Format(CURRENCY_UNIT, FormatMoney(DEFAULT_TRANSACTION_MAXFEE)); }>
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 } // namespace wallet
 
