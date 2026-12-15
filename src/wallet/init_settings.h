@@ -150,6 +150,11 @@ using WalletCrossChain = common::Setting<
     ::Default<DEFAULT_WALLETCROSSCHAIN>
     ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
 
+using UnsafeSqliteSync = common::Setting<
+    "-unsafesqlitesync", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Set SQLite synchronous=OFF to disable waiting for the database to sync to disk. This is unsafe and can cause data loss and corruption. This option is only used by tests to improve their performance (default: false)">
+    ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
+
 } // namespace settings
 } // namespace wallet
 
