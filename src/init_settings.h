@@ -308,6 +308,12 @@ using BlockFilterIndex = common::Setting<
     "Maintain an index of compact filters by block (default: %s, values: %s). If <type> is not supplied or if <type> = 1, indexes for all known types are enabled.">
     ::HelpFn<[](const auto& help) { return help.Format(DEFAULT_BLOCKFILTERINDEX, ListBlockFilterTypes()); }>;
 
+using AddNode = common::Setting<
+    "-addnode=<ip>", std::vector<std::string>, common::SettingOptions{.legacy = true, .network_only = true},
+    "Add a node to connect to and attempt to keep the connection open (see the addnode RPC help for more info). This option can be specified multiple times to add multiple nodes; connections are limited to %u at a time and are counted separately from the -maxconnections limit.">
+    ::HelpArgs<MAX_ADDNODE_CONNECTIONS>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
