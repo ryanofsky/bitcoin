@@ -132,6 +132,11 @@ using StdinWalletPassphrase = common::Setting<
     "-stdinwalletpassphrase", bool, common::SettingOptions{.legacy = true},
     "Read wallet passphrase from standard input as a single line. When combined with -stdin, the first line from standard input is used for the wallet passphrase.">;
 
+using IpcConnect = common::Setting<
+    "-ipcconnect=<address>", std::string, common::SettingOptions{.legacy = true},
+    "Connect to bitcoin-node through IPC socket instead of TCP socket to execute requests. Valid <address> values are 'auto' to try to connect to default socket path at <datadir>/node.sock but fall back to TCP if it is not available, 'unix' to connect to the default socket and fail if it isn't available, or 'unix:<socket path>' to connect to a socket at a nonstandard path. -noipcconnect can be specified to avoid attempting to use IPC at all. Default value: auto">
+    ::Category<OptionsCategory::IPC>;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H

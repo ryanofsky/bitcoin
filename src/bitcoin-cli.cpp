@@ -164,7 +164,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::Stdin::Register(argsman);
     settings::StdinRpcPass::Register(argsman);
     settings::StdinWalletPassphrase::Register(argsman);
-    argsman.AddArg("-ipcconnect=<address>", "Connect to bitcoin-node through IPC socket instead of TCP socket to execute requests. Valid <address> values are 'auto' to try to connect to default socket path at <datadir>/node.sock but fall back to TCP if it is not available, 'unix' to connect to the default socket and fail if it isn't available, or 'unix:<socket path>' to connect to a socket at a nonstandard path. -noipcconnect can be specified to avoid attempting to use IPC at all. Default value: auto", ArgsManager::ALLOW_ANY, OptionsCategory::IPC);
+    settings::IpcConnect::Register(argsman);
 }
 
 std::optional<std::string> RpcWalletName(const ArgsManager& args)
@@ -787,7 +787,7 @@ struct DefaultRequestHandler : BaseRequestHandler {
 
 static std::optional<UniValue> CallIPC(BaseRequestHandler* rh, const std::string& strMethod, const std::vector<std::string>& args, const std::string& endpoint, const std::string& username)
 {
-    auto ipcconnect{gArgs.GetArg("-ipcconnect", "auto")};
+    auto ipcconnect{settings::IpcConnect::Get(gArgs, "auto")};
     if (ipcconnect == "0") return {}; // Do not attempt IPC if -ipcconnect is disabled.
     if (!settings::RpcConnect::Value(gArgs).isNull() && !settings::RpcConnect::Value(gArgs).isFalse()) {
         if (ipcconnect == "auto") return {}; // Use HTTP if -ipcconnect=auto is set and -rpcconnect is enabled.
