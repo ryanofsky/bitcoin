@@ -19,6 +19,7 @@
 #include <node/kernel_notifications_settings.h>
 #include <node/mempool_persist_settings.h>
 #include <node/mempool_settings.h>
+#include <node/mining_settings.h>
 #include <node/peerman_settings.h>
 #include <rpc/server_settings.h>
 #include <zmq/zmqnotificationinterface_settings.h>
@@ -659,7 +660,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::MockTime::Register(argsman);
     settings::MaxSigCacheSize::Register(argsman);
     settings::MaxTipAge::Register(argsman);
-    argsman.AddArg("-printpriority", strprintf("Log transaction fee rate in %s/kvB when mining blocks (default: %u)", CURRENCY_UNIT, node::DEFAULT_PRINT_MODIFIED_FEE), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
+    settings::PrintPriority::Register(argsman);
     argsman.AddArg("-uacomment=<cmt>", "Append comment to the user agent string", ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
 
     SetupChainParamsBaseOptions(argsman);
