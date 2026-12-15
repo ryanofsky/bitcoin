@@ -284,6 +284,11 @@ using Onion = common::Setting<
     ::HelpArgs<ONION_UNIX_HELP>
     ::Category<OptionsCategory::CONNECTION>;
 
+using I2pSam = common::Setting<
+    "-i2psam=<ip:port>", std::string, common::SettingOptions{.legacy = true},
+    "I2P SAM proxy to reach I2P peers and accept I2P connections">
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
