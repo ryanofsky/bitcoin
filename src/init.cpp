@@ -1170,10 +1170,10 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     // Prevent setting deployment parameters on mainnet.
     if (chainparams.GetChainType() == ChainType::MAIN) {
-        if (!settings::TestActivationHeight::Value(args).isNull()) {
+        if (!settings::TestActivationHeight::Get(args).empty()) {
             return InitError(_("The -testactivationheight option may not be used on mainnet."));
         }
-        if (!settings::VbParams::Value(args).isNull()) {
+        if (!settings::VbParams::Get(args).empty()) {
             return InitError(_("The -vbparams option may not be used on mainnet."));
         }
     }
