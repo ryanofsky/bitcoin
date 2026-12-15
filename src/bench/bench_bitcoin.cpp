@@ -29,7 +29,7 @@ static void SetupBenchArgs(ArgsManager& argsman)
     settings::MinTime::Register(argsman);
     settings::OutputCsv::Register(argsman);
     settings::OutputJson::Register(argsman);
-    argsman.AddArg("-sanity-check", "Run benchmarks for only one iteration with no output", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::SanityCheck::Register(argsman);
 }
 
 // parses a comma separated list like "10,20,30,50"
@@ -126,7 +126,7 @@ int main(int argc, char** argv)
         args.output_csv = settings::OutputCsv::Get(argsman);
         args.output_json = settings::OutputJson::Get(argsman);
         args.regex_filter = settings::Filter::Get(argsman);
-        args.sanity_check = argsman.GetBoolArg("-sanity-check", false);
+        args.sanity_check = settings::SanityCheck::Get(argsman);
         args.setup_args = parseTestSetupArgs(argsman);
 
         benchmark::BenchRunner::RunAll(args);
