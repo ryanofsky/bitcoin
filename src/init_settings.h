@@ -683,6 +683,11 @@ using LimitClusterSize = common::Setting<
     ::HelpArgs<DEFAULT_CLUSTER_SIZE_LIMIT_KVB>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using CaptureMessages = common::Setting<
+    "-capturemessages", std::optional<bool>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Capture all P2P messages to disk">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
