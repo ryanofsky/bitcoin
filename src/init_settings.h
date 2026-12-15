@@ -173,6 +173,10 @@ using AssumeValid = common::Setting<
     "If this block is in the chain assume that it and its ancestors are valid and potentially skip their script verification (0 to verify all, default: %s, testnet3: %s, testnet4: %s, signet: %s)">
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& testnetChainParams, const auto& testnet4ChainParams, const auto& signetChainParams) { return help.Format(defaultChainParams->GetConsensus().defaultAssumeValid.GetHex(), testnetChainParams->GetConsensus().defaultAssumeValid.GetHex(), testnet4ChainParams->GetConsensus().defaultAssumeValid.GetHex(), signetChainParams->GetConsensus().defaultAssumeValid.GetHex()); }>;
 
+using BlocksDir = common::Setting<
+    "-blocksdir=<dir>", std::string, common::SettingOptions{.legacy = true},
+    "Specify directory to hold blocks subdirectory for *.dat files (default: <datadir>)">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
