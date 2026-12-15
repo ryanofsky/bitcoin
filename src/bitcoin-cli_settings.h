@@ -40,6 +40,10 @@ using Conf = common::Setting<
     "Specify configuration file. Relative paths will be prefixed by datadir location. (default: %s)">
     ::HelpFn<[](const auto& help) { return help.Format(BITCOIN_CONF_FILENAME); }>;
 
+using Version = common::Setting<
+    "-version", bool, common::SettingOptions{.legacy = true},
+    "Print version and exit">;
+
 } // namespace settings
 
 #endif // BITCOIN_BITCOIN_CLI_SETTINGS_H

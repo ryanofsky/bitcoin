@@ -140,7 +140,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     const auto signetBaseParams = CreateBaseChainParams(argsman, ChainType::SIGNET);
     const auto regtestBaseParams = CreateBaseChainParams(argsman, ChainType::REGTEST);
 
-    argsman.AddArg("-version", "Print version and exit", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::Version::Register(argsman);
     settings::Conf::Register(argsman);
     argsman.AddArg("-datadir=<dir>", "Specify data directory", ArgsManager::ALLOW_ANY | ArgsManager::DISALLOW_NEGATION, OptionsCategory::OPTIONS);
     argsman.AddArg("-generate",
@@ -201,10 +201,10 @@ static int AppInitRPC(int argc, char* argv[])
         tfm::format(std::cerr, "Error parsing command line arguments: %s\n", error);
         return EXIT_FAILURE;
     }
-    if (argc < 2 || HelpRequested(gArgs) || gArgs.GetBoolArg("-version", false)) {
+    if (argc < 2 || HelpRequested(gArgs) || settings::Version::Get(gArgs)) {
         std::string strUsage = CLIENT_NAME " RPC client version " + FormatFullVersion() + "\n";
 
-        if (gArgs.GetBoolArg("-version", false)) {
+        if (settings::Version::Get(gArgs)) {
             strUsage += FormatParagraph(LicenseInfo());
         } else {
             strUsage += "\n"

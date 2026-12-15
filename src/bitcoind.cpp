@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <init_settings.h>
 
 #include <chainparams.h>
 #include <clientversion.h>
@@ -137,7 +138,7 @@ static bool ParseArgs(NodeContext& node, int argc, char* argv[])
 static bool ProcessInitCommands(interfaces::Init& init, ArgsManager& args)
 {
     // Process help and version before taking care about datadir
-    if (HelpRequested(args) || args.GetBoolArg("-version", false)) {
+    if (HelpRequested(args) || settings::Version::Get(args)) {
         std::string strUsage = CLIENT_NAME " daemon version " + FormatFullVersion();
         if (const char* exe_name{init.exeName()}) {
             strUsage += ' ';
@@ -145,7 +146,7 @@ static bool ProcessInitCommands(interfaces::Init& init, ArgsManager& args)
         }
         strUsage += '\n';
 
-        if (args.GetBoolArg("-version", false)) {
+        if (settings::Version::Get(args)) {
             strUsage += FormatParagraph(LicenseInfo());
         } else {
             strUsage += "\n"
