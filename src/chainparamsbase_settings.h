@@ -54,6 +54,11 @@ using TestNet4 = common::Setting<
     "Use the testnet4 chain. Equivalent to -chain=testnet4.">
     ::Category<OptionsCategory::CHAINPARAMS>;
 
+using Signet = common::Setting<
+    "-signet", common::Unused, common::SettingOptions{.legacy = true},
+    "Use the signet chain. Equivalent to -chain=signet. Note that the network is defined by the -signetchallenge parameter">
+    ::Category<OptionsCategory::CHAINPARAMS>;
+
 } // namespace settings
 
 #endif // BITCOIN_CHAINPARAMSBASE_SETTINGS_H
