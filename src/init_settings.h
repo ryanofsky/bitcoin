@@ -218,6 +218,10 @@ using DbCache = common::Setting<
     "Maximum database cache size <n> MiB (minimum %d, default: %d). Make sure you have enough RAM. In addition, unused memory allocated to the mempool is shared with this cache (see -maxmempool).">
     ::HelpFn<[](const auto& help) { return help.Format(MIN_DBCACHE_BYTES / 1_MiB, node::GetDefaultDBCache() / 1_MiB); }>;
 
+using IncludeConf = common::Setting<
+    "-includeconf=<file>", common::Unused, common::SettingOptions{.legacy = true},
+    "Specify additional configuration file, relative to the -datadir path (only useable from configuration file, not command line)">;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
