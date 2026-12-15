@@ -56,6 +56,12 @@ using ZmqPubRawBlockHwm = common::Setting<
     ::HelpArgs<CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM>
     ::Category<OptionsCategory::ZMQ>;
 
+using ZmqPubRawTxHwm = common::Setting<
+    "-zmqpubrawtxhwm=<n>", common::Unused, common::SettingOptions{.legacy = true},
+    "Set publish raw transaction outbound message high water mark (default: %d)">
+    ::HelpArgs<CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM>
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_ZMQ_ZMQNOTIFICATIONINTERFACE_SETTINGS_H
