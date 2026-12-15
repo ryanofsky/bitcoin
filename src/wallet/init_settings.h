@@ -138,6 +138,12 @@ using WalletRbf = common::Setting<
     ::HelpArgs<DEFAULT_WALLET_RBF>
     ::Category<OptionsCategory::WALLET>;
 
+using WalletRejectLongChains = common::Setting<
+    "-walletrejectlongchains", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "Wallet will not create transactions that violate mempool chain limits (default: %u)">
+    ::Default<DEFAULT_WALLET_REJECT_LONG_CHAINS>
+    ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
+
 } // namespace settings
 } // namespace wallet
 
