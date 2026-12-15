@@ -44,6 +44,10 @@ using FallbackFeeHidden = common::Setting<
     "-fallbackfee=<amt>", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using KeyPoolHidden = common::Setting<
+    "-keypool=<n>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
