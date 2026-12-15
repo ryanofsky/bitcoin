@@ -16,6 +16,7 @@
 #include <node/chainstatemanager_settings.h>
 #include <node/coins_view_settings.h>
 #include <node/kernel_notifications_settings.h>
+#include <node/mempool_persist_settings.h>
 #include <node/mempool_settings.h>
 #include <node/peerman_settings.h>
 
@@ -537,7 +538,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::MinimumChainWork::Register(argsman, defaultChainParams, testnetChainParams, testnet4ChainParams, signetChainParams);
     settings::Par::Register(argsman);
     settings::PrevoutFetchThreads::Register(argsman);
-    argsman.AddArg("-persistmempool", strprintf("Whether to save the mempool on shutdown and load on restart (default: %u)", node::DEFAULT_PERSIST_MEMPOOL), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::PersistMempool::Register(argsman);
     argsman.AddArg("-pid=<file>", strprintf("Specify pid file. Relative paths will be prefixed by a net-specific datadir location. (default: %s)", BITCOIN_PID_FILENAME), ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-prune=<n>", strprintf("Reduce storage requirements by enabling pruning (deleting) of old blocks. This allows the pruneblockchain RPC to be called to delete specific blocks and enables automatic pruning of old blocks if a target size in MiB is provided. This mode is incompatible with -txindex. "
             "Warning: Reverting this setting requires re-downloading the entire blockchain. Wallets and indexes should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets or indexes that fall behind pruned data may require a reindex. "
