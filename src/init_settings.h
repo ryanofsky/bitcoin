@@ -9,6 +9,7 @@
 #include <chainparamsbase.h>
 #include <common/args.h>
 #include <common/setting.h>
+#include <ipc/types.h>
 #include <mapport.h>
 
 #include <string>
@@ -67,6 +68,12 @@ using RpcUser = common::Setting<
     "-rpcuser=<user>", std::string, common::SettingOptions{.legacy = true, .sensitive = true},
     "Username for JSON-RPC connections">
     ::Category<OptionsCategory::RPC>;
+
+using IpcBind = common::Setting<
+    "-ipcbind=<address>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Bind to Unix socket address and listen for incoming connections. Valid address values are \"unix\" to listen on the default path, <datadir>/node.sock, or \"unix:/custom/path\" to specify a custom path. Append \",max-connections=8\", for example \"unix:/custom/path,max-connections=8\", to limit the number of simultaneous connections on that address (default: %d, maximum: %d). Can be specified multiple times to listen on multiple paths. Default behavior is not to listen on any path. If relative paths are specified, they are interpreted relative to the network data directory. If paths include any parent directory components and the parent directories do not exist, they will be created. Enabling this gives local processes that can access the socket unauthenticated RPC access, so it's important to choose a path with secure permissions if customizing this.">
+    ::HelpArgs<ipc::DEFAULT_MAX_CONNECTIONS, ipc::MAX_CONNECTIONS>
+    ::Category<OptionsCategory::IPC>;
 
 } // namespace settings
 

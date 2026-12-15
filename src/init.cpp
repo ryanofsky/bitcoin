@@ -726,7 +726,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     argsman.AddArg("-rpcworkqueue=<n>", strprintf("Set the maximum depth of the work queue to service RPC calls (default: %d)", DEFAULT_HTTP_WORKQUEUE), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::RPC);
     argsman.AddArg("-server", "Accept command line and JSON-RPC commands", ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
     if (can_listen_ipc) {
-        argsman.AddArg("-ipcbind=<address>", strprintf("Bind to Unix socket address and listen for incoming connections. Valid address values are \"unix\" to listen on the default path, <datadir>/node.sock, or \"unix:/custom/path\" to specify a custom path. Append \",max-connections=8\", for example \"unix:/custom/path,max-connections=8\", to limit the number of simultaneous connections on that address (default: %d, maximum: %d). Can be specified multiple times to listen on multiple paths. Default behavior is not to listen on any path. If relative paths are specified, they are interpreted relative to the network data directory. If paths include any parent directory components and the parent directories do not exist, they will be created. Enabling this gives local processes that can access the socket unauthenticated RPC access, so it's important to choose a path with secure permissions if customizing this.",ipc::DEFAULT_MAX_CONNECTIONS, ipc::MAX_CONNECTIONS), ArgsManager::ALLOW_ANY, OptionsCategory::IPC);
+        settings::IpcBind::Register(argsman);
     }
 
 #if HAVE_DECL_FORK
@@ -1050,7 +1050,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     // connection slots. Unlike P2P, IPC has no default listener.
     size_t ipc_addresses{0};
     size_t ipc_max_connections{0};
-    for (const std::string& configured_address : args.GetArgs("-ipcbind")) {
+    for (const std::string& configured_address : settings::IpcBind::Get(args)) {
         auto listen_address{interfaces::Ipc::parseListenAddress(configured_address)};
         if (!listen_address) {
             return InitError(Untranslated(strprintf("Invalid -ipcbind address '%s': %s", configured_address, util::ErrorString(listen_address).original)));
@@ -1579,7 +1579,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     uiInterface.InitWallet();
 
     if (interfaces::Ipc* ipc = node.init->ipc()) {
-        for (const std::string& configured_address : gArgs.GetArgs("-ipcbind")) {
+        for (const std::string& configured_address : settings::IpcBind::Get(gArgs)) {
             auto listen_address{interfaces::Ipc::parseListenAddress(configured_address)};
             Assert(listen_address); // Already validated in AppInitParameterInteraction.
             try {
