@@ -109,6 +109,11 @@ using Test = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(util::Join(TEST_OPTIONS_DOC, ", ")); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using AllowIgnoredConf = common::Setting<
+    "-allowignoredconf", bool, common::SettingOptions{.legacy = true},
+    "For backwards compatibility, treat an unused %s file in the datadir as a warning, not an error.">
+    ::HelpFn<[](const auto& help) { return help.Format(BITCOIN_CONF_FILENAME); }>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
