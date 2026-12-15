@@ -356,6 +356,12 @@ using Dns = common::Setting<
     ::Default<DEFAULT_NAME_LOOKUP>
     ::Category<OptionsCategory::CONNECTION>;
 
+using DnsSeed = common::Setting<
+    "-dnsseed", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "Query for peer addresses via DNS lookup, if low on addresses (default: %u unless -connect used or -maxconnections=0)">
+    ::HelpArgs<DEFAULT_DNSSEED>
+    ::Category<OptionsCategory::CONNECTION>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
