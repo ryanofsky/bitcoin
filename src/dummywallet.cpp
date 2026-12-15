@@ -45,8 +45,8 @@ void DummyWalletInit::AddWalletOptions(ArgsManager& argsman) const
     settings::TxConfirmTargetHidden::Register(argsman);
     settings::WalletBroadcastHidden::Register(argsman);
     settings::WalletDirHidden::Register(argsman);
+    settings::WalletNotifyHidden::Register(argsman);
     argsman.AddHiddenArgs({
-        "-walletnotify=<cmd>",
         "-walletrbf",
         "-walletrejectlongchains",
         "-walletcrosschain",
