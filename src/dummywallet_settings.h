@@ -84,6 +84,10 @@ using WalletDirHidden = common::Setting<
     "-walletdir=<dir>", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using WalletNotifyHidden = common::Setting<
+    "-walletnotify=<cmd>", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H

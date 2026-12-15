@@ -2891,7 +2891,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     wallet->m_keypool_size = std::max(settings::KeyPool::Get(args), int64_t{1});
-    wallet->m_notify_tx_changed_script = args.GetArg("-walletnotify", "");
+    wallet->m_notify_tx_changed_script = settings::WalletNotify::Get(args);
     wallet->SetBroadcastTransactions(settings::WalletBroadcast::Get(args));
 
     return true;
