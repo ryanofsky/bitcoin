@@ -570,7 +570,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::ExternalIp::Register(argsman);
     settings::FixedSeeds::Register(argsman);
     settings::ForceDnsSeed::Register(argsman);
-    argsman.AddArg("-listen", strprintf("Accept connections from outside (default: %u if no -proxy, -connect or -maxconnections=0)", DEFAULT_LISTEN), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
+    settings::Listen::Register(argsman);
     argsman.AddArg("-listenonion", strprintf("Automatically create Tor onion service (default: %d)", DEFAULT_LISTEN_ONION), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
     argsman.AddArg("-maxconnections=<n>", strprintf("Maintain at most <n> automatic connections to peers (default: %u, maximum: %u). %u slots of these are reserved for outgoing connections. See -inboundrelaypercent for more information about limits applied to transaction relay inbound peers. "
                                                     "This limit does not apply to connections manually added via -addnode or the addnode RPC, which have a separate limit of %u. "
@@ -806,7 +806,7 @@ void InitParameterInteraction(ArgsManager& args)
             LogInfo("parameter interaction: -proxy set -> setting -discover=0\n");
     }
 
-    if (!args.GetBoolArg("-listen", DEFAULT_LISTEN)) {
+    if (!settings::Listen::Get(args)) {
         // do not map ports or try to retrieve public IP when not listening (pointless)
         if (args.SoftSetBoolArg("-natpmp", false)) {
             LogInfo("parameter interaction: -listen=0 -> setting -natpmp=0\n");
@@ -1023,12 +1023,12 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     // -bind and -whitebind can't be set when not listening
     size_t num_user_p2p_bind = settings::Bind::Get(args).size() + args.GetArgs("-whitebind").size();
-    if (num_user_p2p_bind != 0 && !args.GetBoolArg("-listen", DEFAULT_LISTEN)) {
+    if (num_user_p2p_bind != 0 && !settings::Listen::Get(args)) {
         return InitError(Untranslated("Cannot set -bind or -whitebind together with -listen=0"));
     }
 
     // if listen=0, then disallow listenonion=1
-    if (!args.GetBoolArg("-listen", DEFAULT_LISTEN) && args.GetBoolArg("-listenonion", DEFAULT_LISTEN_ONION)) {
+    if (!settings::Listen::Get(args) && args.GetBoolArg("-listenonion", DEFAULT_LISTEN_ONION)) {
         return InitError(Untranslated("Cannot set -listen=0 together with -listenonion=1"));
     }
 
@@ -1659,7 +1659,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     // is not yet setup and may end up being set up twice if we
     // need to reindex later.
 
-    fListen = args.GetBoolArg("-listen", DEFAULT_LISTEN);
+    fListen = settings::Listen::Get(args);
     fDiscover = settings::Discover::Get(args);
 
     PeerManager::Options peerman_opts{};

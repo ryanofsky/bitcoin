@@ -18,6 +18,7 @@
 #include <init.h>
 #include <ipc/types.h>
 #include <mapport.h>
+#include <net.h>
 #include <node/settings.h>
 #include <util/string.h>
 
@@ -230,6 +231,12 @@ using ForceDnsSeed = common::Setting<
     "-forcednsseed", bool, common::SettingOptions{.legacy = true},
     "Always query for peer addresses via DNS lookup (default: %u)">
     ::Default<DEFAULT_FORCEDNSSEED>
+    ::Category<OptionsCategory::CONNECTION>;
+
+using Listen = common::Setting<
+    "-listen", bool, common::SettingOptions{.legacy = true},
+    "Accept connections from outside (default: %u if no -proxy, -connect or -maxconnections=0)">
+    ::Default<DEFAULT_LISTEN>
     ::Category<OptionsCategory::CONNECTION>;
 
 } // namespace settings
