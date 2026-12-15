@@ -160,7 +160,7 @@ static void SetupCliArgs(ArgsManager& argsman)
     settings::RpcUser::Register(argsman);
     settings::RpcWait::Register(argsman);
     settings::RpcWaitTimeout::Register(argsman);
-    argsman.AddArg("-rpcwallet=<walletname>", "Send RPC for non-default wallet on RPC server (needs to exactly match corresponding -wallet option passed to bitcoind). This changes the RPC endpoint used, e.g. http://127.0.0.1:8332/wallet/<walletname>", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
+    settings::RpcWallet::Register(argsman);
     argsman.AddArg("-stdin", "Read extra arguments from standard input, one per line until EOF/Ctrl-D (recommended for sensitive information such as passphrases). When combined with -stdinrpcpass, the first line from standard input is used for the RPC password.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-stdinrpcpass", "Read RPC password from standard input as a single line. When combined with -stdin, the first line from standard input is used for the RPC password. When combined with -stdinwalletpassphrase, -stdinrpcpass consumes the first line, and -stdinwalletpassphrase consumes the second.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
     argsman.AddArg("-stdinwalletpassphrase", "Read wallet passphrase from standard input as a single line. When combined with -stdin, the first line from standard input is used for the wallet passphrase.", ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
@@ -170,8 +170,8 @@ static void SetupCliArgs(ArgsManager& argsman)
 std::optional<std::string> RpcWalletName(const ArgsManager& args)
 {
     // Check IsArgNegated to return nullopt instead of "0" if -norpcwallet is specified
-    if (args.IsArgNegated("-rpcwallet")) return std::nullopt;
-    return args.GetArg("-rpcwallet");
+    if (settings::RpcWallet::Value(args).isFalse()) return std::nullopt;
+    return settings::RpcWallet::Get(args);
 }
 
 //
