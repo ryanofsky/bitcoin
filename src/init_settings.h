@@ -855,6 +855,10 @@ using ForceCompactDb = common::Setting<
     "-forcecompactdb", std::optional<bool>, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using ChooseDataDirHidden = common::Setting<
+    "-choosedatadir", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
