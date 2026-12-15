@@ -24,6 +24,10 @@ using AddressTypeHidden = common::Setting<
     "-addresstype", common::Unused, common::SettingOptions{.legacy = true}>
     ::Category<OptionsCategory::HIDDEN>;
 
+using AvoidPartialSpendsHidden = common::Setting<
+    "-avoidpartialspends", common::Unused, common::SettingOptions{.legacy = true}>
+    ::Category<OptionsCategory::HIDDEN>;
+
 } // namespace settings
 
 #endif // BITCOIN_DUMMYWALLET_SETTINGS_H
