@@ -38,7 +38,7 @@ void AddLoggingArgs(ArgsManager& argsman)
     settings::LogLevel::Register(argsman);
     settings::LogTimestamps::Register(argsman);
     settings::LogThreadNames::Register(argsman);
-    argsman.AddArg("-logsourcelocations", strprintf("Prepend debug output with name of the originating source location (source file, line number and function name) (default: %u)", DEFAULT_LOGSOURCELOCATIONS), ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
+    settings::LogSourceLocations::Register(argsman);
     argsman.AddArg("-logtimemicros", strprintf("Add microsecond precision to debug timestamps (default: %u)", DEFAULT_LOGTIMEMICROS), ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::DEBUG_TEST);
     argsman.AddArg("-loglevelalways", strprintf("Always prepend a category and level (default: %u)", DEFAULT_LOGLEVELALWAYS), ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
     settings::LogRateLimit::Register(argsman);
@@ -54,7 +54,7 @@ void SetLoggingOptions(const ArgsManager& args)
     LogInstance().m_log_timestamps = settings::LogTimestamps::Get(args);
     LogInstance().m_log_time_micros = args.GetBoolArg("-logtimemicros", DEFAULT_LOGTIMEMICROS);
     LogInstance().m_log_threadnames = settings::LogThreadNames::Get(args);
-    LogInstance().m_log_sourcelocations = args.GetBoolArg("-logsourcelocations", DEFAULT_LOGSOURCELOCATIONS);
+    LogInstance().m_log_sourcelocations = settings::LogSourceLocations::Get(args);
     LogInstance().m_always_print_category_level = args.GetBoolArg("-loglevelalways", DEFAULT_LOGLEVELALWAYS);
 
     fLogIPs = settings::LogIps::Get(args);
