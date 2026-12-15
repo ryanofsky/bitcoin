@@ -2785,7 +2785,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         wallet->m_min_fee = CFeeRate{min_tx_fee.value()};
     }
 
-    if (const auto arg{args.GetArg("-maxapsfee")}) {
+    if (const auto arg{settings::MaxApsFee::Get(args)}) {
         const std::string& max_aps_fee_str{*arg};
         if (max_aps_fee_str == "-1") {
             wallet->m_max_aps_fee = -1;
