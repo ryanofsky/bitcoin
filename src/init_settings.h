@@ -559,6 +559,11 @@ using ZmqPubRawBlock = common::Setting<
     "Enable publish raw block in <address>">
     ::Category<OptionsCategory::ZMQ>;
 
+using ZmqPubRawTx = common::Setting<
+    "-zmqpubrawtx=<address>", common::Unused, common::SettingOptions{.legacy = true},
+    "Enable publish raw transaction in <address>">
+    ::Category<OptionsCategory::ZMQ>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
