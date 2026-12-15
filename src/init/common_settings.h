@@ -31,6 +31,11 @@ using LogRateLimit = common::Setting<
     ::Default<BCLog::DEFAULT_LOGRATELIMIT>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using DebugLogFile = common::Setting<
+    "-debuglogfile=<file>", fs::path, common::SettingOptions{.legacy = true},
+    "Specify location of debug log file (default: %s). Relative paths will be prefixed by a net-specific datadir location. Pass -nodebuglogfile to disable writing the log to a file.">
+    ::DefaultFn<[] { return DEFAULT_DEBUGLOGFILE; }>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_COMMON_SETTINGS_H
