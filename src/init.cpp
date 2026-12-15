@@ -661,7 +661,7 @@ void SetupServerArgs(ArgsManager& argsman, bool can_listen_ipc)
     settings::MaxSigCacheSize::Register(argsman);
     settings::MaxTipAge::Register(argsman);
     settings::PrintPriority::Register(argsman);
-    argsman.AddArg("-uacomment=<cmt>", "Append comment to the user agent string", ArgsManager::ALLOW_ANY, OptionsCategory::DEBUG_TEST);
+    settings::UaComment::Register(argsman);
 
     SetupChainParamsBaseOptions(argsman);
 
@@ -1733,7 +1733,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 
     // sanitize comments per BIP-0014, format user agent and check total size
     std::vector<std::string> uacomments;
-    for (const std::string& cmt : args.GetArgs("-uacomment")) {
+    for (const std::string& cmt : settings::UaComment::Get(args)) {
         if (cmt != SanitizeString(cmt, SAFE_CHARS_UA_COMMENT))
             return InitError(strprintf(_("User Agent comment (%s) contains unsafe characters."), cmt));
         uacomments.push_back(cmt);

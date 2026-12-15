@@ -438,6 +438,11 @@ using MockTime = common::Setting<
     ::HelpFn<[](const auto& help) { return help.Format(UNIX_EPOCH_TIME); }>
     ::Category<OptionsCategory::DEBUG_TEST>;
 
+using UaComment = common::Setting<
+    "-uacomment=<cmt>", std::vector<std::string>, common::SettingOptions{.legacy = true},
+    "Append comment to the user agent string">
+    ::Category<OptionsCategory::DEBUG_TEST>;
+
 } // namespace settings
 
 #endif // BITCOIN_INIT_SETTINGS_H
