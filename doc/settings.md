@@ -205,3 +205,33 @@ A restriction that belongs to one setting, not to a type, is added with the
 
 Both are applied when settings are parsed, so invalid values are errors at
 startup like invalid values of built-in types.
+
+## Options structs
+
+Code that keeps its options in a struct can declare settings from the
+struct's members with `common::Field`, list them in a `common::SettingGroup`,
+and fill the struct in one call:
+
+```cpp
+struct Options {
+    bool enable_upnp{false};
+    std::vector<fs::path> load_block;
+};
+
+using OptionsSettings = common::SettingGroup<
+    common::Setting<"-upnp", common::Field<&Options::enable_upnp>, common::SettingOptions{},
+        "Use UPnP to map the listening port (default: %u)">,
+    common::Setting<"-loadblock=<file>", common::Field<&Options::load_block>, common::SettingOptions{},
+        "Load blocks from a file on startup">>;
+
+OptionsSettings::Register(argsman);
+...
+Options options;
+OptionsSettings::Update(args, options);
+```
+
+`Update()` only assigns members whose settings were specified, so the member
+initializers are the default values. A setting that is already declared can
+be bound to a member with its `Field` accessor, and a member that is not
+assigned directly from the setting value takes a function, as in
+`settings::SignetChallenge::Field<&SigNetOptions::challenge, ParseSignetChallenge>`.
