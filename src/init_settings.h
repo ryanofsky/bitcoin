@@ -36,7 +36,7 @@
 namespace settings {
 
 using NatPmp = common::Setting<
-    "-natpmp", bool, common::SettingOptions{.legacy = true},
+    "-natpmp", bool, common::SettingOptions{},
     "Use PCP or NAT-PMP to map the listening port (default: %u)">
     ::Default<DEFAULT_NATPMP>
     ::Category<OptionsCategory::CONNECTION>;
@@ -242,7 +242,7 @@ using ForceDnsSeed = common::Setting<
     ::Category<OptionsCategory::CONNECTION>;
 
 using Listen = common::Setting<
-    "-listen", bool, common::SettingOptions{.legacy = true},
+    "-listen", bool, common::SettingOptions{},
     "Accept connections from outside (default: %u if no -proxy, -connect or -maxconnections=0)">
     ::Default<DEFAULT_LISTEN>
     ::Category<OptionsCategory::CONNECTION>;
@@ -491,7 +491,7 @@ using Rest = common::Setting<
     ::Category<OptionsCategory::RPC>;
 
 using Server = common::Setting<
-    "-server", bool, common::SettingOptions{.legacy = true},
+    "-server", bool, common::SettingOptions{},
     "Accept command line and JSON-RPC commands">
     ::Category<OptionsCategory::RPC>;
 
