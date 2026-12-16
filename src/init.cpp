@@ -1260,53 +1260,58 @@ bool AppInitInterfaces(NodeContext& node)
     return true;
 }
 
-bool CheckHostPortOptions(const ArgsManager& args) {
-    for (const std::string port_option : {
-        "-port",
-        "-rpcport",
-    }) {
-        if (const auto port{args.GetArg(port_option)}) {
-            const auto n{ToIntegral<uint16_t>(*port)};
-            if (!n || *n == 0) {
-                return InitError(InvalidPortErrMsg(port_option, *port));
-            }
+//! Check that a port setting has a valid value.
+template <typename Setting>
+static bool CheckPortSetting(const ArgsManager& args)
+{
+    if (const auto port{Setting::template As<std::optional<std::string>>::Get(args)}) {
+        const auto n{ToIntegral<uint16_t>(*port)};
+        if (!n || *n == 0) {
+            return InitError(InvalidPortErrMsg(Setting::Name(), *port));
         }
     }
-
-    for ([[maybe_unused]] const auto& [param_name, unix, suffix_allowed] : std::vector<std::tuple<std::string, bool, bool>>{
-        // arg name          UNIX socket support  =suffix allowed
-        {"-i2psam",          false,               false},
-        {"-onion",           true,                false},
-        {"-proxy",           true,                true},
-        {"-bind",            false,               true},
-        {"-rpcbind",         false,               false},
-        {"-torcontrol",      false,               false},
-        {"-whitebind",       false,               false},
-        {"-zmqpubhashblock", true,                false},
-        {"-zmqpubhashtx",    true,                false},
-        {"-zmqpubrawblock",  true,                false},
-        {"-zmqpubrawtx",     true,                false},
-        {"-zmqpubsequence",  true,                false},
-    }) {
-        for (const std::string& param_value : args.GetArgs(param_name)) {
-            const std::string param_value_hostport{
-                suffix_allowed ? param_value.substr(0, param_value.rfind('=')) : param_value};
-            std::string host_out;
-            uint16_t port_out{0};
-            if (!SplitHostPort(param_value_hostport, port_out, host_out)) {
-#ifdef HAVE_SOCKADDR_UN
-                // Allow unix domain sockets for some options e.g. unix:/some/file/path
-                if (!unix || !param_value.starts_with(ADDR_PREFIX_UNIX)) {
-                    return InitError(InvalidPortErrMsg(param_name, param_value));
-                }
-#else
-                return InitError(InvalidPortErrMsg(param_name, param_value));
-#endif
-            }
-        }
-    }
-
     return true;
+}
+
+//! Check that all values of a host and port setting are valid.
+template <typename Setting>
+static bool CheckHostPortSetting(const ArgsManager& args, [[maybe_unused]] bool unix, bool suffix_allowed)
+{
+    for (const std::string& param_value : Setting::template As<std::vector<std::string>>::Get(args)) {
+        const std::string param_value_hostport{
+            suffix_allowed ? param_value.substr(0, param_value.rfind('=')) : param_value};
+        std::string host_out;
+        uint16_t port_out{0};
+        if (!SplitHostPort(param_value_hostport, port_out, host_out)) {
+#ifdef HAVE_SOCKADDR_UN
+            // Allow unix domain sockets for some options e.g. unix:/some/file/path
+            if (!unix || !param_value.starts_with(ADDR_PREFIX_UNIX)) {
+                return InitError(InvalidPortErrMsg(Setting::Name(), param_value));
+            }
+#else
+            return InitError(InvalidPortErrMsg(Setting::Name(), param_value));
+#endif
+        }
+    }
+    return true;
+}
+
+bool CheckHostPortOptions(const ArgsManager& args) {
+    return CheckPortSetting<settings::Port>(args)
+        && CheckPortSetting<settings::RpcPort>(args)
+        //                                                     UNIX socket support  =suffix allowed
+        && CheckHostPortSetting<settings::I2pSam>(args,          false,               false)
+        && CheckHostPortSetting<settings::Onion>(args,           true,                false)
+        && CheckHostPortSetting<settings::Proxy>(args,           true,                true)
+        && CheckHostPortSetting<settings::Bind>(args,            false,               true)
+        && CheckHostPortSetting<settings::RpcBind>(args,         false,               false)
+        && CheckHostPortSetting<settings::TorControl>(args,      false,               false)
+        && CheckHostPortSetting<settings::WhiteBind>(args,       false,               false)
+        && CheckHostPortSetting<settings::ZmqPubHashBlock>(args, true,                false)
+        && CheckHostPortSetting<settings::ZmqPubHashTx>(args,    true,                false)
+        && CheckHostPortSetting<settings::ZmqPubRawBlock>(args,  true,                false)
+        && CheckHostPortSetting<settings::ZmqPubRawTx>(args,     true,                false)
+        && CheckHostPortSetting<settings::ZmqPubSequence>(args,  true,                false);
 }
 
 /**

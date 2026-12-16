@@ -13,6 +13,7 @@
 #include <util/check.h>
 #include <util/log.h>
 #include <zmq/zmqabstractnotifier.h>
+#include <zmq/zmqnotificationinterface_settings.h>
 #include <zmq/zmqpublishnotifier.h>
 #include <zmq/zmqutil.h>
 
@@ -41,35 +42,34 @@ std::list<const CZMQAbstractNotifier*> CZMQNotificationInterface::GetActiveNotif
     return result;
 }
 
+//! Create a notifier for each address specified for a notification setting.
+template <typename AddressSetting, typename HwmSetting>
+static void CreateNotifiers(std::list<std::unique_ptr<CZMQAbstractNotifier>>& notifiers, const std::string& type, const CZMQNotifierFactory& factory)
+{
+    for (std::string& address : AddressSetting::Get(gArgs)) {
+        // libzmq uses prefix "ipc://" for UNIX domain sockets
+        if (address.starts_with(ADDR_PREFIX_UNIX)) {
+            address.replace(0, ADDR_PREFIX_UNIX.length(), ADDR_PREFIX_IPC);
+        }
+
+        std::unique_ptr<CZMQAbstractNotifier> notifier = factory();
+        notifier->SetType(type);
+        notifier->SetAddress(address);
+        notifier->SetOutboundMessageHighWaterMark(static_cast<int>(HwmSetting::Get(gArgs)));
+        notifiers.push_back(std::move(notifier));
+    }
+}
+
 std::unique_ptr<CZMQNotificationInterface> CZMQNotificationInterface::Create(std::function<bool(std::vector<std::byte>&, const CBlockIndex&)> get_block_by_index)
 {
-    std::map<std::string, CZMQNotifierFactory> factories;
-    factories["pubhashblock"] = CZMQAbstractNotifier::Create<CZMQPublishHashBlockNotifier>;
-    factories["pubhashtx"] = CZMQAbstractNotifier::Create<CZMQPublishHashTransactionNotifier>;
-    factories["pubrawblock"] = [&get_block_by_index]() -> std::unique_ptr<CZMQAbstractNotifier> {
-        return std::make_unique<CZMQPublishRawBlockNotifier>(get_block_by_index);
-    };
-    factories["pubrawtx"] = CZMQAbstractNotifier::Create<CZMQPublishRawTransactionNotifier>;
-    factories["pubsequence"] = CZMQAbstractNotifier::Create<CZMQPublishSequenceNotifier>;
-
     std::list<std::unique_ptr<CZMQAbstractNotifier>> notifiers;
-    for (const auto& entry : factories)
-    {
-        std::string arg("-zmq" + entry.first);
-        const auto& factory = entry.second;
-        for (std::string& address : gArgs.GetArgs(arg)) {
-            // libzmq uses prefix "ipc://" for UNIX domain sockets
-            if (address.starts_with(ADDR_PREFIX_UNIX)) {
-                address.replace(0, ADDR_PREFIX_UNIX.length(), ADDR_PREFIX_IPC);
-            }
-
-            std::unique_ptr<CZMQAbstractNotifier> notifier = factory();
-            notifier->SetType(entry.first);
-            notifier->SetAddress(address);
-            notifier->SetOutboundMessageHighWaterMark(static_cast<int>(gArgs.GetIntArg(arg + "hwm", CZMQAbstractNotifier::DEFAULT_ZMQ_SNDHWM)));
-            notifiers.push_back(std::move(notifier));
-        }
-    }
+    CreateNotifiers<settings::ZmqPubHashBlock, settings::ZmqPubHashBlockHwm>(notifiers, "pubhashblock", CZMQAbstractNotifier::Create<CZMQPublishHashBlockNotifier>);
+    CreateNotifiers<settings::ZmqPubHashTx, settings::ZmqPubHashTxHwm>(notifiers, "pubhashtx", CZMQAbstractNotifier::Create<CZMQPublishHashTransactionNotifier>);
+    CreateNotifiers<settings::ZmqPubRawBlock, settings::ZmqPubRawBlockHwm>(notifiers, "pubrawblock", [&get_block_by_index]() -> std::unique_ptr<CZMQAbstractNotifier> {
+        return std::make_unique<CZMQPublishRawBlockNotifier>(get_block_by_index);
+    });
+    CreateNotifiers<settings::ZmqPubRawTx, settings::ZmqPubRawTxHwm>(notifiers, "pubrawtx", CZMQAbstractNotifier::Create<CZMQPublishRawTransactionNotifier>);
+    CreateNotifiers<settings::ZmqPubSequence, settings::ZmqPubSequenceHwm>(notifiers, "pubsequence", CZMQAbstractNotifier::Create<CZMQPublishSequenceNotifier>);
 
     if (!notifiers.empty())
     {
