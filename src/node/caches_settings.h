@@ -14,7 +14,7 @@
 namespace settings {
 
 using DbCache = common::Setting<
-    "-dbcache=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "-dbcache=<n>", std::optional<int64_t>, common::SettingOptions{.allow_disabled = false},
     "Maximum database cache size <n> MiB (minimum %d, default: %d). Make sure you have enough RAM. In addition, unused memory allocated to the mempool is shared with this cache (see -maxmempool).">
     ::HelpFn<[](const auto& help) { return help.Format(MIN_DBCACHE_BYTES / 1_MiB, node::GetDefaultDBCache() / 1_MiB); }>;
 
