@@ -212,3 +212,33 @@ startup like invalid values of built-in types. A check also applies to
 an upper bound that catches mistakes, like a value with a few extra zeros,
 not only one that keeps the number from overflowing: raising a limit later
 is easy, but lowering one breaks configurations that used to work.
+
+## Options structs
+
+Code that keeps its options in a struct can declare settings from the
+struct's members with `common::Field`, list them in a `common::SettingGroup`,
+and fill the struct in one call:
+
+```cpp
+struct Options {
+    bool enable_upnp{false};
+    std::vector<fs::path> load_block;
+};
+
+using OptionsSettings = common::SettingGroup<
+    common::Setting<"-upnp", common::Field<&Options::enable_upnp>, common::SettingOptions{},
+        "Use UPnP to map the listening port (default: %u)">,
+    common::Setting<"-loadblock=<file>", common::Field<&Options::load_block>, common::SettingOptions{},
+        "Load blocks from a file on startup">>;
+
+OptionsSettings::Register(argsman);
+...
+Options options;
+OptionsSettings::Update(args, options);
+```
+
+`Update()` only assigns members whose settings were specified, so the member
+initializers are the default values. A setting that is already declared can
+be bound to a member with its `Field` accessor, and a member that is not
+assigned directly from the setting value takes a function, as in
+`settings::SignetChallenge::Field<&SigNetOptions::challenge, ParseSignetChallenge>`.
