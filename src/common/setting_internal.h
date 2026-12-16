@@ -425,6 +425,23 @@ void SettingRegister(ArgsManager& manager, const std::string& summary, const std
     manager.AddArg(summary, help, category, SettingArgInfo<T, options>());
 }
 
+//! Format a value the way it would be written on the command line, which is
+//! how values set by code are stored.
+template <typename T>
+std::string SettingArgString(const T& value)
+{
+    if constexpr (std::same_as<T, bool>) {
+        return value ? "1" : "0";
+    } else if constexpr (std::integral<T>) {
+        return util::ToString(value);
+    } else if constexpr (std::same_as<T, fs::path>) {
+        return fs::PathToString(value);
+    } else {
+        static_assert(std::same_as<T, std::string>, "Settings of this type can't be set by code.");
+        return value;
+    }
+}
+
 //! Retrieve value of a setting of type T.
 template <typename T, SettingOptions options, typename DefaultFn>
 T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn default_fn)
