@@ -71,6 +71,9 @@ struct StringLiteral {
 
 StringLiteral(std::nullptr_t) -> StringLiteral<1, std::nullptr_t>;
 
+template <auto member, auto convert, typename T>
+struct Field;
+
 //! Customization point for using a type as a setting type, by specializing
 //! this struct. A custom type is specified with the syntax of another setting
 //! type (the underlying type) and converted from it. Values that can't be
@@ -113,6 +116,46 @@ struct SettingType;
 #include <common/setting_internal.h>
 
 namespace common {
+//! Field type binding a setting to a member of an options struct, so the
+//! member can be assigned from the setting with Setting::Update() or
+//! SettingGroup::Update(). It is used in place of the setting type, either in
+//! a setting declaration:
+//!
+//!     struct Options {
+//!         bool enable_upnp{false};
+//!         std::chrono::seconds bantime{24h};
+//!     };
+//!
+//!     using Upnp = Setting<"-upnp", Field<&Options::enable_upnp>, {}, "Use UPnP (default: %u)">;
+//!
+//! or by binding a setting that was already declared with a type, using its
+//! Field accessor:
+//!
+//!     using BanTime = settings::BanTime::Field<&Options::bantime, ParseBanTime>;
+//!
+//! @tparam member pointer to the struct member.
+//!
+//! @tparam convert optional function assigning the member from the setting
+//!     value, for members which are not assigned directly from it. It is
+//!     called as convert(member, value) when the struct is filled, and can
+//!     throw an exception to reject the value, for example:
+//!
+//!     void ParseBanTime(std::chrono::seconds& out, const int64_t& value);
+//!
+//! @tparam T type of the setting, determining what syntax the setting
+//!     accepts, as described in the Setting documentation below. By default
+//!     this is the type of the convert function's second parameter, or the
+//!     type of the member if there is no convert function.
+//!
+//! Update() only assigns the member if the setting was specified. Otherwise
+//! the member is left alone, so the member initializer in the struct is the
+//! default value and does not need to be repeated in the setting
+//! declaration. The value of a default-constructed struct's member is also
+//! used as the default value when the help string is formatted.
+template <auto member, auto convert = nullptr, typename T = internal::FieldSettingType<member, convert>>
+struct Field {
+};
+
 //! Setting template struct used to declare name, type, and behavior of command
 //! line and configuration settings.
 //!
@@ -126,7 +169,8 @@ namespace common {
 //!     std::string, std::chrono durations, or composite types like
 //!     std::optional<std::string> or std::vector<int>. The type common::Unused
 //!     is for settings that are registered and not retrieved through the
-//!     declaration. The type can also be any type common::SettingType is
+//!     declaration. The type can also be a common::Field binding the setting to
+//!     a member of an options struct, or any type common::SettingType is
 //!     specialized for.
 //!
 //!     For checked settings (settings without the legacy option), the type
@@ -199,12 +243,14 @@ namespace common {
 //!     DefaultFn/DefaultArgs features (described below).
 template <StringLiteral summary, typename T, SettingOptions options = SettingOptions{}, StringLiteral help_str = nullptr, auto help_fn = nullptr, auto default_fn = nullptr, OptionsCategory category = OptionsCategory::OPTIONS, auto check_fn = nullptr>
 struct Setting {
-    using value_t = internal::RemoveOptional<T>::type;
+    //! Type of the setting. Same as T unless T is a common::Field.
+    using type = internal::FieldTraits<T>::setting_t;
+    using value_t = internal::RemoveOptional<type>::type;
 
     //! Return help string describing setting.
     static std::string Help(const auto&... args)
     {
-        return internal::SettingHelp<T, help_str>(help_fn, default_fn, args...);
+        return internal::SettingHelp<type, help_str>(help_fn, internal::HelpDefault<T>(default_fn), args...);
     }
 
     //! Return name of the setting, like "-foo".
@@ -213,13 +259,20 @@ struct Setting {
     //! Register setting with ArgsManager.
     static void Register(ArgsManager& manager, const auto&... args)
     {
-        internal::SettingRegister<T, options, check_fn>(manager, summary.value, Help(args...), category);
+        internal::SettingRegister<type, options, check_fn>(manager, summary.value, Help(args...), category);
     }
 
     //! Retrieve setting value from ArgsManager.
-    static T Get(const ArgsManager& manager)
+    static type Get(const ArgsManager& manager)
     {
-        return internal::SettingGet<T, options, check_fn>(manager, summary.value, default_fn);
+        return internal::SettingGet<type, options, check_fn>(manager, summary.value, default_fn);
+    }
+
+    //! Assign the options struct member this setting is bound to, if the
+    //! setting was specified. Only available if T is a common::Field.
+    static void Update(const ArgsManager& manager, internal::FieldTraits<T>::struct_t& out)
+    {
+        internal::SettingUpdate<T, options, check_fn>(manager, summary.value, default_fn, out);
     }
 
     //! Retrieve setting value from ArgsManager, or the specified default value
@@ -315,6 +368,12 @@ struct Setting {
     template <typename U>
     using As = Setting<summary, std::conditional_t<options.legacy, U, internal::AsAccessorRequiresLegacySetting>, options, help_str, help_fn, nullptr, category>;
 
+    //! Field accessor binding the setting to a member of an options struct.
+    //! See common::Field for the parameters. The setting type stays the same,
+    //! so the convert function needs to accept it.
+    template <auto member, auto convert = nullptr>
+    using Field = Setting<summary, common::Field<member, convert, type>, options, help_str, help_fn, default_fn, category, check_fn>;
+
     //! Check accessor adding a check of values specified for the setting,
     //! for restrictions that are specific to the setting, like a minimum
     //! value. The function is called with each value when the command line
@@ -356,6 +415,32 @@ struct Setting {
     //! Max accessor, like Range with only an upper bound.
     template <auto max>
     using Max = Check<internal::RangeCheck<nullptr, max>{}>;
+};
+
+//! List of settings bound to members of the same options struct with
+//! common::Field, which can be registered and applied to the struct together:
+//!
+//!     using OptionsSettings = SettingGroup<Upnp, BanTime>;
+//!
+//!     OptionsSettings::Register(argsman);
+//!     ...
+//!     Options options;
+//!     OptionsSettings::Update(argsman, options);
+//!
+//! A group can also contain other groups for the same struct.
+template <typename... Settings>
+struct SettingGroup {
+    //! Register all settings in the group with ArgsManager.
+    static void Register(ArgsManager& manager, const auto&... args)
+    {
+        (Settings::Register(manager, args...), ...);
+    }
+
+    //! Assign struct members from the settings that were specified.
+    static void Update(const ArgsManager& manager, auto& out)
+    {
+        (Settings::Update(manager, out), ...);
+    }
 };
 } // namespace common
 
