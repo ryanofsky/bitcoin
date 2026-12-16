@@ -24,8 +24,9 @@ REGEX_DOC = r'AddArg\("(-[^"=]+?)(?:=|")'
 REGEX_SETTING = r'\busing (\w+) = common::Setting<\s*(?:"([^"=(]+)|(\w+),)'
 # Definition of a constant used as a Setting summary in place of a literal.
 REGEX_SUMMARY_CONSTANT = r'\bconstexpr char {}\[\]\{{"([^"=(]+)'
-# Retrieval through Get() or Value(), directly or through an As<T> accessor.
-REGEX_SETTING_ARG = r'\bsettings::(\w+)::(?:As\w*(?:<[^()]*>)?::)?(?:Get|Value)\('
+# Retrieval through Get() or Value(), directly or through an As<T> accessor,
+# or through a Field binding to an options struct member.
+REGEX_SETTING_ARG = r'\bsettings::(\w+)::(?:As\w*(?:<[^()]*>)?::)?(?:(?:Get|Value)\(|Field<)'
 REGEX_SETTING_DOC = r'\bsettings::(\w+)(?:::Hidden)?::Register\('
 CMD_ROOT_DIR = "src"
 CMD_GREP = r"git grep --perl-regexp '{}' -- {}"
