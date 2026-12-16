@@ -69,6 +69,7 @@ if (settings::Listen::SoftSet(args, false)) {
 | `bool` | Settings that are on or off |
 | integer types | Numbers |
 | `std::string`, `fs::path` | Text and paths |
+| `std::chrono` durations | Times, specified as an integer number of the duration's units |
 | `std::optional<T>` | Settings without a simple default, or where code needs to know whether the setting was specified. It is `nullopt` if it was not |
 | `std::vector<T>` | List settings, which can be specified more than once |
 | `std::optional<std::vector<T>>` | Lists where not specifying the setting does not mean the same as an empty list, for example because the node then chooses automatically. It is `nullopt` if the setting was not specified, an empty list after `-nofoo`, and `-foo=` goes back to not specified |
@@ -76,6 +77,7 @@ if (settings::Listen::SoftSet(args, false)) {
 | `std::vector<std::variant<Enabled, T>>` | Lists where each occurrence either names something or just turns the feature on, like `-blockfilterindex` and `-blockfilterindex=<type>` (whose list is also optional, so that `-blockfilterindex=` resets it) |
 | `std::variant<Disabled, T>` | Settings where `-nofoo` is a state of its own, which code has to tell apart from an empty or zero value |
 | `std::variant<Unset, ...>` | Settings without a default value where code has to know that nothing was specified, and the other alternatives have no value that can stand for it |
+| other types | See [Custom types and checks](#custom-types-and-checks) |
 
 The variant and list types are described [below](#lists-and-settings-with-more-than-one-form).
 
@@ -178,3 +180,28 @@ Some advice on choosing:
   variant in which no alternative has such a value, like
   `std::variant<Enabled, Disabled>`, does not compile without a default.
   Outside of variants, `std::optional<T>` does the same job.
+
+## Custom types and checks
+
+A type that is not a built-in setting type can be used as one by specializing
+`common::SettingType`, saying which built-in type its values are specified as
+and how they are converted:
+
+```cpp
+template <>
+struct common::SettingType<OutputType> {
+    using underlying = std::string;
+    static std::string Expected() { return "one of " + FormatAllOutputTypes(); }
+    static std::optional<OutputType> FromUnderlying(const std::string& value) { return ParseOutputType(value); }
+};
+```
+
+A restriction that belongs to one setting, not to a type, is added with the
+`Check` accessor, which returns what is expected if a value is not valid:
+
+```cpp
+    ::Check<[](int value) { return value < 1 ? "It must be at least 1." : ""; }>
+```
+
+Both are applied when settings are parsed, so invalid values are errors at
+startup like invalid values of built-in types.
