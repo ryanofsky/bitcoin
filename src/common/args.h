@@ -83,7 +83,7 @@ struct KeyInfo {
 KeyInfo InterpretKey(std::string key);
 
 //! What ArgsManager knows about a registered argument: the syntax it accepts
-//! on the command line and in configuration files.
+//! on the command line and in configuration files, and how it is treated.
 struct ArgInfo {
     //! Whether the setting is a legacy setting, which accepts any value and
     //! stores it as a string. Settings registered with ArgsManager::AddArg
@@ -106,6 +106,18 @@ struct ArgInfo {
     //! a sentence saying what is expected if the value is not valid. Not
     //! used for legacy settings.
     bool (*check_stored)(const common::SettingsValue& value, std::string& expected){nullptr};
+    //! Whether the setting is only listed in help output when debug help
+    //! is requested.
+    bool debug_only{false};
+    //! Whether a value in the default section of a configuration file is
+    //! only used on mainnet. Some settings would cause cross-contamination
+    //! if values for mainnet were used while running on regtest or testnet
+    //! (or vice-versa). This ensures that sharing a configuration file
+    //! between networks won't cause problems by accident.
+    bool network_only{false};
+    //! Whether the value is sensitive (such as a password) and should not be
+    //! logged.
+    bool sensitive{false};
 };
 
 /**
@@ -141,43 +153,14 @@ std::optional<bool> SettingToBool(const common::SettingsValue&);
 class ArgsManager
 {
 public:
-    /**
-     * Flags controlling how config and command line arguments are validated and
-     * interpreted.
-     *
-     * The flags are an older way of describing an argument than ArgInfo, and
-     * DISALLOW_NEGATION and DISALLOW_ELISION duplicate two of its fields. The
-     * enum and the flags parameter of AddArg() can be removed once all
-     * arguments are registered through Setting declarations.
-     */
-    enum Flags : uint32_t {
-        ALLOW_ANY = 0x01,         //!< disable validation
-        // ALLOW_BOOL = 0x02,     //!< unimplemented, draft implementation in #16545
-        // ALLOW_INT = 0x04,      //!< unimplemented, draft implementation in #16545
-        // ALLOW_STRING = 0x08,   //!< unimplemented, draft implementation in #16545
-        // ALLOW_LIST = 0x10,     //!< unimplemented, draft implementation in #16545
-        DISALLOW_NEGATION = 0x20, //!< disallow -nofoo syntax
-        DISALLOW_ELISION = 0x40,  //!< disallow -foo syntax that doesn't assign any value
-
-        DEBUG_ONLY = 0x100,
-        /* Some options would cause cross-contamination if values for
-         * mainnet were used while running on regtest/testnet (or vice-versa).
-         * Setting them as NETWORK_ONLY ensures that sharing a config file
-         * between mainnet and regtest/testnet won't cause problems due to these
-         * parameters by accident. */
-        NETWORK_ONLY = 0x200,
-        // This argument's value is sensitive (such as a password).
-        SENSITIVE = 0x400,
-        COMMAND = 0x800,
-    };
-
 private:
     struct Arg
     {
         std::string m_help_param;
         std::string m_help_text;
-        unsigned int m_flags;
         ArgInfo m_info{};
+        //! Whether this is a command registered with AddCommand.
+        bool m_command{false};
     };
 
     mutable Mutex cs_args;
@@ -186,7 +169,9 @@ private:
     std::string m_network GUARDED_BY(cs_args);
     std::set<std::string> m_network_only_args GUARDED_BY(cs_args);
     std::map<OptionsCategory, std::map<std::string, Arg>> m_available_args GUARDED_BY(cs_args);
-    std::optional<unsigned int> m_default_flags GUARDED_BY(cs_args){};
+    //! Whether settings that are not registered are accepted, as legacy
+    //! settings.
+    bool m_accept_unknown_args GUARDED_BY(cs_args){false};
     std::map<std::string, std::set<std::string>> m_command_args GUARDED_BY(cs_args);
     bool m_accept_any_command GUARDED_BY(cs_args){true};
     std::list<SectionInfo> m_config_sections GUARDED_BY(cs_args);
@@ -413,7 +398,7 @@ public:
     /**
      * Add argument
      */
-    void AddArg(const std::string& name, const std::string& help, unsigned int flags, const OptionsCategory& cat, std::optional<ArgInfo> info = {}) EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
+    void AddArg(const std::string& name, const std::string& help, const OptionsCategory& cat, const ArgInfo& info = {}) EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
      * Add command
@@ -443,15 +428,16 @@ public:
     std::string GetHelpMessage() const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
-     * Return Flags for known arg.
-     * Return default flags for unknown arg.
+     * Return whether an arg or command is known: registered, or accepted
+     * because unknown args are accepted.
      */
-    std::optional<unsigned int> GetArgFlags(const std::string& name) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
+    bool IsArgKnown(const std::string& name) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
-     * Set default flags to return for an unknown arg.
+     * Set whether args that are not registered are accepted. They are
+     * treated as legacy settings.
      */
-    void SetDefaultFlags(std::optional<unsigned int>) EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
+    void SetAcceptUnknownArgs(bool accept) EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
      * Get settings file path, or return false if read-write settings were
@@ -495,12 +481,11 @@ public:
 private:
     // Internal helpers, for use by callers that already hold `cs_args`.
     common::SettingsValue GetSetting_(const std::string& arg) const EXCLUSIVE_LOCKS_REQUIRED(cs_args);
-    std::optional<unsigned int> GetArgFlags_(const std::string& name) const EXCLUSIVE_LOCKS_REQUIRED(cs_args);
+    //! Return information about the argument with the given name, or null if the
+    //! setting is not registered and unknown args are not accepted.
+    const ArgInfo* GetArgInfo_(const std::string& name) const EXCLUSIVE_LOCKS_REQUIRED(cs_args);
     //! Return registered argument with the given name, or null.
     const Arg* FindArg_(const std::string& name) const EXCLUSIVE_LOCKS_REQUIRED(cs_args);
-    //! Parse a setting value with the syntax the setting was registered with,
-    //! or as a legacy setting if it is not registered.
-    std::optional<common::SettingsValue> ParseValue_(const KeyInfo& key, const std::string* value, unsigned int flags, std::string& error) const EXCLUSIVE_LOCKS_REQUIRED(cs_args);
     //! Return value to store for a setting which is set by code to a string.
     //! Unless the setting is a legacy setting, the string is parsed like a
     //! value from the command line, and it is a bug if it is not valid.

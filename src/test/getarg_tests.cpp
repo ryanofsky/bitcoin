@@ -42,10 +42,10 @@ void ResetArgs(ArgsManager& local_args, const std::string& strArg)
     BOOST_CHECK(local_args.ParseParameters(vecChar.size(), vecChar.data(), error));
 }
 
-void SetupArgs(ArgsManager& local_args, const std::vector<std::pair<std::string, unsigned int>>& args)
+void SetupArgs(ArgsManager& local_args, const std::vector<std::pair<std::string, ArgInfo>>& args)
 {
     for (const auto& arg : args) {
-        local_args.AddArg(arg.first, "", arg.second, OptionsCategory::OPTIONS);
+        local_args.AddArg(arg.first, "", OptionsCategory::OPTIONS, arg.second);
     }
 }
 
@@ -59,7 +59,7 @@ void SetupArgs(ArgsManager& local_args, const std::vector<std::pair<std::string,
 BOOST_AUTO_TEST_CASE(setting_args)
 {
     ArgsManager args;
-    SetupArgs(args, {{"-foo", ArgsManager::ALLOW_ANY}});
+    SetupArgs(args, {{"-foo", ArgInfo{}}});
 
     auto set_foo = [&](const common::SettingsValue& value) {
       args.LockSettings([&](common::Settings& settings) {
@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE(boolarg)
 {
     ArgsManager local_args;
 
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
     SetupArgs(local_args, {foo});
     ResetArgs(local_args, "-foo");
     BOOST_CHECK(settings::Foo2::As<bool>::Get(local_args, false));
@@ -218,8 +218,8 @@ BOOST_AUTO_TEST_CASE(stringarg)
 {
     ArgsManager local_args;
 
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
-    const auto bar = std::make_pair("-bar", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
+    const auto bar = std::make_pair("-bar", ArgInfo{});
     SetupArgs(local_args, {foo, bar});
     ResetArgs(local_args, "");
     BOOST_CHECK_EQUAL(settings::Foo2::Get(local_args, ""), "");
@@ -246,8 +246,8 @@ BOOST_AUTO_TEST_CASE(intarg)
 {
     ArgsManager local_args;
 
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
-    const auto bar = std::make_pair("-bar", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
+    const auto bar = std::make_pair("-bar", ArgInfo{});
     SetupArgs(local_args, {foo, bar});
 
     ResetArgs(local_args, "");
@@ -290,7 +290,7 @@ BOOST_AUTO_TEST_CASE(patharg)
 {
     ArgsManager local_args;
 
-    const auto dir = std::make_pair("-dir", ArgsManager::ALLOW_ANY);
+    const auto dir = std::make_pair("-dir", ArgInfo{});
     SetupArgs(local_args, {dir});
     ResetArgs(local_args, "");
     BOOST_CHECK_EQUAL(settings::Dir::Get(local_args, {}), fs::path{});
@@ -402,8 +402,8 @@ BOOST_AUTO_TEST_CASE(doubledash)
 {
     ArgsManager local_args;
 
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
-    const auto bar = std::make_pair("-bar", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
+    const auto bar = std::make_pair("-bar", ArgInfo{});
     SetupArgs(local_args, {foo, bar});
     ResetArgs(local_args, "--foo");
     BOOST_CHECK_EQUAL(settings::Foo2::As<bool>::Get(local_args, false), true);
@@ -417,8 +417,8 @@ BOOST_AUTO_TEST_CASE(boolargno)
 {
     ArgsManager local_args;
 
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
-    const auto bar = std::make_pair("-bar", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
+    const auto bar = std::make_pair("-bar", ArgInfo{});
     SetupArgs(local_args, {foo, bar});
     ResetArgs(local_args, "-nofoo");
     BOOST_CHECK(!settings::Foo2::As<bool>::Get(local_args, true));
@@ -445,10 +445,10 @@ BOOST_AUTO_TEST_CASE(logargs)
 {
     ArgsManager local_args;
 
-    const auto okaylog_bool = std::make_pair("-okaylog-bool", ArgsManager::ALLOW_ANY);
-    const auto okaylog_negbool = std::make_pair("-okaylog-negbool", ArgsManager::ALLOW_ANY);
-    const auto okaylog = std::make_pair("-okaylog", ArgsManager::ALLOW_ANY);
-    const auto dontlog = std::make_pair("-dontlog", ArgsManager::ALLOW_ANY | ArgsManager::SENSITIVE);
+    const auto okaylog_bool = std::make_pair("-okaylog-bool", ArgInfo{});
+    const auto okaylog_negbool = std::make_pair("-okaylog-negbool", ArgInfo{});
+    const auto okaylog = std::make_pair("-okaylog", ArgInfo{});
+    const auto dontlog = std::make_pair("-dontlog", ArgInfo{.sensitive = true});
     SetupArgs(local_args, {okaylog_bool, okaylog_negbool, okaylog, dontlog});
     ResetArgs(local_args, "-okaylog-bool -nookaylog-negbool -okaylog=public -dontlog=private42");
 

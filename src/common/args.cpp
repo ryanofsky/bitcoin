@@ -93,12 +93,6 @@ KeyInfo InterpretKey(std::string key)
     return result;
 }
 
-//! Syntax of a legacy setting registered with the specified flags.
-static ArgInfo LegacyArgInfo(unsigned int flags)
-{
-    return {.legacy = true, .allow_disabled = !(flags & ArgsManager::DISALLOW_NEGATION), .allow_enabled = !(flags & ArgsManager::DISALLOW_ELISION)};
-}
-
 //! | Syntax       | Result                                                   |
 //! | ------------ | -------------------------------------------------------- |
 //! | -nofoo       | false, if the setting can be disabled                    |
@@ -244,8 +238,8 @@ bool ArgsManager::ParseParameters(int argc, const char* const argv[], std::strin
         if (key[0] != '-') {
             if (!m_accept_any_command && m_command.empty()) {
                 // The first non-dash arg is a registered command
-                std::optional<unsigned int> flags = GetArgFlags_(key);
-                if (!flags || !(*flags & ArgsManager::COMMAND)) {
+                const Arg* command{FindArg_(key)};
+                if (!command || !command->m_command) {
                     error = strprintf("Invalid command '%s'", argv[i]);
                     return false;
                 }
@@ -265,17 +259,17 @@ bool ArgsManager::ParseParameters(int argc, const char* const argv[], std::strin
         // Transform -foo to foo
         key.erase(0, 1);
         KeyInfo keyinfo = InterpretKey(key);
-        std::optional<unsigned int> flags = GetArgFlags_('-' + keyinfo.name);
+        const ArgInfo* info{GetArgInfo_('-' + keyinfo.name)};
 
         // Unknown command line options and command line options with dot
         // characters (which are returned from InterpretKey with nonempty
         // section strings) are not valid.
-        if (!flags || !keyinfo.section.empty()) {
+        if (!info || !keyinfo.section.empty()) {
             error = strprintf("Invalid parameter %s", argv[i]);
             return false;
         }
 
-        std::optional<common::SettingsValue> value = ParseValue_(keyinfo, val ? &*val : nullptr, *flags, error);
+        std::optional<common::SettingsValue> value = ParseSettingValue(keyinfo, val ? &*val : nullptr, *info, error);
         if (!value) return false;
 
         m_settings.command_line_options[keyinfo.name].push_back(*value);
@@ -293,11 +287,12 @@ bool ArgsManager::ParseParameters(int argc, const char* const argv[], std::strin
     return true;
 }
 
-std::optional<unsigned int> ArgsManager::GetArgFlags_(const std::string& name) const
+const ArgInfo* ArgsManager::GetArgInfo_(const std::string& name) const
 {
     AssertLockHeld(cs_args);
-    if (const Arg* arg = FindArg_(name)) return arg->m_flags;
-    return m_default_flags;
+    static const ArgInfo unknown_arg_info{};
+    if (const Arg* arg = FindArg_(name)) return &arg->m_info;
+    return m_accept_unknown_args ? &unknown_arg_info : nullptr;
 }
 
 const ArgsManager::Arg* ArgsManager::FindArg_(const std::string& name) const
@@ -312,23 +307,16 @@ const ArgsManager::Arg* ArgsManager::FindArg_(const std::string& name) const
     return nullptr;
 }
 
-std::optional<common::SettingsValue> ArgsManager::ParseValue_(const KeyInfo& key, const std::string* value, unsigned int flags, std::string& error) const
-{
-    AssertLockHeld(cs_args);
-    const Arg* arg = FindArg_('-' + key.name);
-    return ParseSettingValue(key, value, arg ? arg->m_info : LegacyArgInfo(flags), error);
-}
-
-std::optional<unsigned int> ArgsManager::GetArgFlags(const std::string& name) const
+bool ArgsManager::IsArgKnown(const std::string& name) const
 {
     LOCK(cs_args);
-    return GetArgFlags_(name);
+    return GetArgInfo_(name) != nullptr;
 }
 
-void ArgsManager::SetDefaultFlags(std::optional<unsigned int> flags)
+void ArgsManager::SetAcceptUnknownArgs(bool accept)
 {
     LOCK(cs_args);
-    m_default_flags = flags;
+    m_accept_unknown_args = accept;
 }
 
 fs::path ArgsManager::GetPathArg_(std::string arg, const fs::path& default_value) const
@@ -534,16 +522,16 @@ bool ArgsManager::ReadSettingsFile(std::vector<std::string>* errors)
     bool valid{true};
     for (const auto& setting : m_settings.rw_settings) {
         KeyInfo key = InterpretKey(setting.first); // Split setting key into section and argname
-        const Arg* arg{FindArg_('-' + key.name)};
-        if (!GetArgFlags_('-' + key.name)) {
+        const ArgInfo* info{GetArgInfo_('-' + key.name)};
+        if (!info) {
             LogWarning("Ignoring unknown rw_settings value %s", setting.first);
-        } else if (arg && arg->m_info.check_stored) {
+        } else if (info->check_stored) {
             // Values of checked settings are not parsed like command line
             // and configuration file values, so check them here. An array
             // is a list of values.
             auto check{[&](const common::SettingsValue& value) {
                 std::string expected;
-                if (arg->m_info.check_stored(value, expected)) return;
+                if (info->check_stored(value, expected)) return;
                 read_errors.push_back(strprintf("Invalid value %s for setting %s in settings file %s. %s", value.write(), setting.first, fs::quoted(fs::PathToString(path)), expected));
                 valid = false;
             }};
@@ -713,7 +701,7 @@ void ArgsManager::AddCommand(const std::string& cmd, const std::string& help, st
     LOCK(cs_args);
     m_accept_any_command = false; // latch to false
     std::map<std::string, Arg>& arg_map = m_available_args[OptionsCategory::COMMANDS];
-    auto ret = arg_map.emplace(cmd, Arg{"", help, ArgsManager::COMMAND});
+    auto ret = arg_map.emplace(cmd, Arg{"", help, ArgInfo{}, /*m_command=*/true});
     if (!options.empty()) {
         auto& cmdopts = m_available_args[OptionsCategory::COMMAND_OPTIONS];
         bool command_has_all_options_defined = true;
@@ -729,10 +717,8 @@ void ArgsManager::AddCommand(const std::string& cmd, const std::string& help, st
     Assert(ret.second); // Fail on duplicate commands
 }
 
-void ArgsManager::AddArg(const std::string& name, const std::string& help, unsigned int flags, const OptionsCategory& cat, std::optional<ArgInfo> info)
+void ArgsManager::AddArg(const std::string& name, const std::string& help, const OptionsCategory& cat, const ArgInfo& info)
 {
-    Assert((flags & ArgsManager::COMMAND) == 0); // use AddCommand
-
     // Split arg name from its help param
     size_t eq_index = name.find('=');
     if (eq_index == std::string::npos) {
@@ -750,10 +736,10 @@ void ArgsManager::AddArg(const std::string& name, const std::string& help, unsig
     }
 
     std::map<std::string, Arg>& arg_map = m_available_args[cat];
-    auto ret = arg_map.emplace(arg_name, Arg{name.substr(eq_index, name.size() - eq_index), help, flags, info.value_or(LegacyArgInfo(flags))});
+    auto ret = arg_map.emplace(arg_name, Arg{name.substr(eq_index, name.size() - eq_index), help, info});
     assert(ret.second); // Make sure an insertion actually happened
 
-    if (flags & ArgsManager::NETWORK_ONLY) {
+    if (info.network_only) {
         m_network_only_args.emplace(arg_name);
     }
 }
@@ -761,7 +747,7 @@ void ArgsManager::AddArg(const std::string& name, const std::string& help, unsig
 void ArgsManager::AddHiddenArgs(const std::vector<std::string>& names)
 {
     for (const std::string& name : names) {
-        AddArg(name, "", ArgsManager::ALLOW_ANY, OptionsCategory::HIDDEN);
+        AddArg(name, "", OptionsCategory::HIDDEN);
     }
 }
 
@@ -804,7 +790,7 @@ std::string ArgsManager::GetHelpMessage() const
         if (select.empty()) return;
         if (command_options == m_available_args.end()) return;
         for (const auto& [name, info] : command_options->second) {
-            if (!show_debug && (info.m_flags & ArgsManager::DEBUG_ONLY)) continue;
+            if (!show_debug && (info.m_info.debug_only)) continue;
             if (!select.contains(name)) continue;
             fn(name, info);
         }
@@ -868,7 +854,7 @@ std::string ArgsManager::GetHelpMessage() const
         if (category == OptionsCategory::HIDDEN) break;
 
         for (const auto& [arg_name, arg_info] : category_args) {
-            if (show_debug || !(arg_info.m_flags & ArgsManager::DEBUG_ONLY)) {
+            if (show_debug || !(arg_info.m_info.debug_only)) {
                 usage += HelpMessageOpt(arg_name, arg_info.m_help_param, arg_info.m_help_text);
 
                 if (category == OptionsCategory::COMMANDS) {
@@ -1064,9 +1050,8 @@ void ArgsManager::logArgsPrefix(
     std::string section_str = section.empty() ? "" : "[" + section + "] ";
     for (const auto& arg : args) {
         for (const auto& value : arg.second) {
-            std::optional<unsigned int> flags = GetArgFlags_('-' + arg.first);
-            if (flags) {
-                std::string value_str = (*flags & SENSITIVE) ? "****" : value.write();
+            if (const ArgInfo* info{GetArgInfo_('-' + arg.first)}) {
+                std::string value_str = info->sensitive ? "****" : value.write();
                 LogInfo("%s %s%s=%s\n", prefix, section_str, arg.first, value_str);
             }
         }

@@ -56,10 +56,10 @@ struct TestArgsManager : public ArgsManager
     {
         BOOST_REQUIRE(ArgsManager::ReadConfigString(str_config));
     }
-    void SetupArgs(const std::vector<std::pair<std::string, unsigned int>>& args)
+    void SetupArgs(const std::vector<std::pair<std::string, ArgInfo>>& args)
     {
         for (const auto& arg : args) {
-            AddArg(arg.first, "", arg.second, OptionsCategory::OPTIONS);
+            AddArg(arg.first, "", OptionsCategory::OPTIONS, arg.second);
         }
     }
 
@@ -93,10 +93,10 @@ public:
         Expect& Error(const char* e) { error = e; return *this; }
     };
 
-    void CheckValue(unsigned int flags, const char* arg, const Expect& expect)
+    void CheckValue(const ArgInfo& info, const char* arg, const Expect& expect)
     {
         TestArgsManager test;
-        test.SetupArgs({{"-value", flags}});
+        test.SetupArgs({{"-value", info}});
         const char* argv[] = {"ignored", arg};
         std::string error;
         bool success = test.ParseParameters(arg ? 2 : 1, argv, error);
@@ -155,28 +155,27 @@ public:
 
 BOOST_FIXTURE_TEST_CASE(util_CheckValue, CheckValueTest)
 {
-    using M = ArgsManager;
 
-    CheckValue(M::ALLOW_ANY, nullptr, Expect{{}}.DefaultString().DefaultInt().DefaultBool().List({}));
-    CheckValue(M::ALLOW_ANY, "-novalue", Expect{false}.String("0").Int(0).Bool(false).List({}));
-    CheckValue(M::ALLOW_ANY, "-novalue=", Expect{false}.String("0").Int(0).Bool(false).List({}));
-    CheckValue(M::ALLOW_ANY, "-novalue=0", Expect{true}.String("1").Int(1).Bool(true).List({"1"}));
-    CheckValue(M::ALLOW_ANY, "-novalue=1", Expect{false}.String("0").Int(0).Bool(false).List({}));
-    CheckValue(M::ALLOW_ANY, "-novalue=2", Expect{false}.String("0").Int(0).Bool(false).List({}));
-    CheckValue(M::ALLOW_ANY, "-novalue=abc", Expect{true}.String("1").Int(1).Bool(true).List({"1"}));
-    CheckValue(M::ALLOW_ANY, "-value", Expect{""}.String("").Int(0).Bool(true).List({""}));
-    CheckValue(M::ALLOW_ANY, "-value=", Expect{""}.String("").Int(0).Bool(true).List({""}));
-    CheckValue(M::ALLOW_ANY, "-value=0", Expect{"0"}.String("0").Int(0).Bool(false).List({"0"}));
-    CheckValue(M::ALLOW_ANY, "-value=1", Expect{"1"}.String("1").Int(1).Bool(true).List({"1"}));
-    CheckValue(M::ALLOW_ANY, "-value=2", Expect{"2"}.String("2").Int(2).Bool(true).List({"2"}));
-    CheckValue(M::ALLOW_ANY, "-value=abc", Expect{"abc"}.String("abc").Int(0).Bool(false).List({"abc"}));
+    CheckValue(ArgInfo{}, nullptr, Expect{{}}.DefaultString().DefaultInt().DefaultBool().List({}));
+    CheckValue(ArgInfo{}, "-novalue", Expect{false}.String("0").Int(0).Bool(false).List({}));
+    CheckValue(ArgInfo{}, "-novalue=", Expect{false}.String("0").Int(0).Bool(false).List({}));
+    CheckValue(ArgInfo{}, "-novalue=0", Expect{true}.String("1").Int(1).Bool(true).List({"1"}));
+    CheckValue(ArgInfo{}, "-novalue=1", Expect{false}.String("0").Int(0).Bool(false).List({}));
+    CheckValue(ArgInfo{}, "-novalue=2", Expect{false}.String("0").Int(0).Bool(false).List({}));
+    CheckValue(ArgInfo{}, "-novalue=abc", Expect{true}.String("1").Int(1).Bool(true).List({"1"}));
+    CheckValue(ArgInfo{}, "-value", Expect{""}.String("").Int(0).Bool(true).List({""}));
+    CheckValue(ArgInfo{}, "-value=", Expect{""}.String("").Int(0).Bool(true).List({""}));
+    CheckValue(ArgInfo{}, "-value=0", Expect{"0"}.String("0").Int(0).Bool(false).List({"0"}));
+    CheckValue(ArgInfo{}, "-value=1", Expect{"1"}.String("1").Int(1).Bool(true).List({"1"}));
+    CheckValue(ArgInfo{}, "-value=2", Expect{"2"}.String("2").Int(2).Bool(true).List({"2"}));
+    CheckValue(ArgInfo{}, "-value=abc", Expect{"abc"}.String("abc").Int(0).Bool(false).List({"abc"}));
 }
 
 struct NoIncludeConfTest {
     std::string Parse(const char* arg)
     {
         TestArgsManager test;
-        test.SetupArgs({{"-includeconf", ArgsManager::ALLOW_ANY}});
+        test.SetupArgs({{"-includeconf", ArgInfo{}}});
         std::array argv{"ignored", arg};
         std::string error;
         (void)test.ParseParameters(argv.size(), argv.data(), error);
@@ -194,10 +193,10 @@ BOOST_FIXTURE_TEST_CASE(util_NoIncludeConf, NoIncludeConfTest)
 BOOST_AUTO_TEST_CASE(util_ParseParameters)
 {
     TestArgsManager testArgs;
-    const auto a = std::make_pair("-a", ArgsManager::ALLOW_ANY);
-    const auto b = std::make_pair("-b", ArgsManager::ALLOW_ANY);
-    const auto ccc = std::make_pair("-ccc", ArgsManager::ALLOW_ANY);
-    const auto d = std::make_pair("-d", ArgsManager::ALLOW_ANY);
+    const auto a = std::make_pair("-a", ArgInfo{});
+    const auto b = std::make_pair("-b", ArgInfo{});
+    const auto ccc = std::make_pair("-ccc", ArgInfo{});
+    const auto d = std::make_pair("-d", ArgInfo{});
 
     const char *argv_test[] = {"-ignored", "-a", "-b", "-ccc=argument", "-ccc=multiple", "f", "-d=e"};
 
@@ -245,7 +244,7 @@ BOOST_AUTO_TEST_CASE(util_ParseParameters)
 BOOST_AUTO_TEST_CASE(util_ParseInvalidParameters)
 {
     TestArgsManager test;
-    test.SetupArgs({{"-registered", ArgsManager::ALLOW_ANY}});
+    test.SetupArgs({{"-registered", ArgInfo{}}});
 
     const char* argv[] = {"ignored", "-registered"};
     std::string error;
@@ -266,7 +265,7 @@ BOOST_AUTO_TEST_CASE(util_ParseInvalidParameters)
 static void TestParse(const std::string& str, bool expected_bool, int64_t expected_int)
 {
     TestArgsManager test;
-    test.SetupArgs({{"-value", ArgsManager::ALLOW_ANY}});
+    test.SetupArgs({{"-value", ArgInfo{}}});
     std::string arg = "-value=" + str;
     const char* argv[] = {"ignored", arg.c_str()};
     std::string error;
@@ -320,12 +319,12 @@ BOOST_AUTO_TEST_CASE(util_ArgParsing)
 BOOST_AUTO_TEST_CASE(util_GetBoolArg)
 {
     TestArgsManager testArgs;
-    const auto a = std::make_pair("-a", ArgsManager::ALLOW_ANY);
-    const auto b = std::make_pair("-b", ArgsManager::ALLOW_ANY);
-    const auto c = std::make_pair("-c", ArgsManager::ALLOW_ANY);
-    const auto d = std::make_pair("-d", ArgsManager::ALLOW_ANY);
-    const auto e = std::make_pair("-e", ArgsManager::ALLOW_ANY);
-    const auto f = std::make_pair("-f", ArgsManager::ALLOW_ANY);
+    const auto a = std::make_pair("-a", ArgInfo{});
+    const auto b = std::make_pair("-b", ArgInfo{});
+    const auto c = std::make_pair("-c", ArgInfo{});
+    const auto d = std::make_pair("-d", ArgInfo{});
+    const auto e = std::make_pair("-e", ArgInfo{});
+    const auto f = std::make_pair("-f", ArgInfo{});
 
     const char *argv_test[] = {
         "ignored", "-a", "-nob", "-c=0", "-d=1", "-e=false", "-f=true"};
@@ -365,8 +364,8 @@ BOOST_AUTO_TEST_CASE(util_GetBoolArgEdgeCases)
     TestArgsManager testArgs;
 
     // Params test
-    const auto foo = std::make_pair("-foo", ArgsManager::ALLOW_ANY);
-    const auto bar = std::make_pair("-bar", ArgsManager::ALLOW_ANY);
+    const auto foo = std::make_pair("-foo", ArgInfo{});
+    const auto bar = std::make_pair("-bar", ArgInfo{});
     const char *argv_test[] = {"ignored", "-nofoo", "-foo", "-nobar=0"};
     testArgs.SetupArgs({foo, bar});
     std::string error;
@@ -437,16 +436,16 @@ BOOST_AUTO_TEST_CASE(util_ReadConfigStream)
        "iii=2\n";
 
     TestArgsManager test_args;
-    const auto a = std::make_pair("-a", ArgsManager::ALLOW_ANY);
-    const auto b = std::make_pair("-b", ArgsManager::ALLOW_ANY);
-    const auto ccc = std::make_pair("-ccc", ArgsManager::ALLOW_ANY);
-    const auto d = std::make_pair("-d", ArgsManager::ALLOW_ANY);
-    const auto e = std::make_pair("-e", ArgsManager::ALLOW_ANY);
-    const auto fff = std::make_pair("-fff", ArgsManager::ALLOW_ANY);
-    const auto ggg = std::make_pair("-ggg", ArgsManager::ALLOW_ANY);
-    const auto h = std::make_pair("-h", ArgsManager::ALLOW_ANY);
-    const auto i = std::make_pair("-i", ArgsManager::ALLOW_ANY);
-    const auto iii = std::make_pair("-iii", ArgsManager::ALLOW_ANY);
+    const auto a = std::make_pair("-a", ArgInfo{});
+    const auto b = std::make_pair("-b", ArgInfo{});
+    const auto ccc = std::make_pair("-ccc", ArgInfo{});
+    const auto d = std::make_pair("-d", ArgInfo{});
+    const auto e = std::make_pair("-e", ArgInfo{});
+    const auto fff = std::make_pair("-fff", ArgInfo{});
+    const auto ggg = std::make_pair("-ggg", ArgInfo{});
+    const auto h = std::make_pair("-h", ArgInfo{});
+    const auto i = std::make_pair("-i", ArgInfo{});
+    const auto iii = std::make_pair("-iii", ArgInfo{});
     test_args.SetupArgs({a, b, ccc, d, e, fff, ggg, h, i, iii});
 
     test_args.ReadConfigString(str_config);
@@ -580,9 +579,9 @@ BOOST_AUTO_TEST_CASE(util_ReadConfigStream)
 
     // Test section only options
 
-    const auto ccc2 = std::make_pair("-ccc", ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY);
-    const auto d2 = std::make_pair("-d", ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY);
-    const auto h2 = std::make_pair("-h", ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY);
+    const auto ccc2 = std::make_pair("-ccc", ArgInfo{.network_only = true});
+    const auto d2 = std::make_pair("-d", ArgInfo{.network_only = true});
+    const auto h2 = std::make_pair("-h", ArgInfo{.network_only = true});
     test_args.ClearArgs();
     test_args.SetupArgs({a, b, ccc2, d2, e, fff, ggg, h2, i, iii});
     test_args.ReadConfigString(str_config);
@@ -703,7 +702,7 @@ BOOST_AUTO_TEST_CASE(util_AddCommand)
 BOOST_AUTO_TEST_CASE(util_AddCommand_clearargs_replaces_command_options)
 {
     const auto add_command{[&](TestArgsManager& test_args, const std::string& option) {
-            test_args.AddArg(option, "option", ArgsManager::ALLOW_ANY, OptionsCategory::COMMAND_OPTIONS);
+            test_args.AddArg(option, "option", OptionsCategory::COMMAND_OPTIONS);
             test_args.AddCommand("cmd", "cmd", {option});
     }};
 
@@ -724,9 +723,9 @@ BOOST_AUTO_TEST_CASE(util_AddCommand_clearargs_replaces_command_options)
 BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
 {
     TestArgsManager test_args;
-    const auto testnet = std::make_pair("-testnet", ArgsManager::ALLOW_ANY);
-    const auto testnet4 = std::make_pair("-testnet4", ArgsManager::ALLOW_ANY);
-    const auto regtest = std::make_pair("-regtest", ArgsManager::ALLOW_ANY);
+    const auto testnet = std::make_pair("-testnet", ArgInfo{});
+    const auto testnet4 = std::make_pair("-testnet4", ArgInfo{});
+    const auto regtest = std::make_pair("-regtest", ArgInfo{});
     test_args.SetupArgs({testnet, testnet4, regtest});
 
     const char* argv_testnet4[] = {"cmd", "-testnet4"};
@@ -903,9 +902,7 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
 
         const std::string& name = net_specific ? "wallet" : "server";
         const std::string key = "-" + name;
-        unsigned int flags = ArgsManager::ALLOW_ANY;
-        if (net_specific) flags |= ArgsManager::NETWORK_ONLY;
-        parser.AddArg(key, name, flags, OptionsCategory::OPTIONS);
+        parser.AddArg(key, name, OptionsCategory::OPTIONS, ArgInfo{.network_only = net_specific});
 
         auto args = GetValues(arg_actions, section, name, "a");
         std::vector<const char*> argv = {"ignored"};

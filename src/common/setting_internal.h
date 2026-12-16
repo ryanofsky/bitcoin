@@ -42,17 +42,6 @@ inline std::string_view SettingName(std::string_view summary)
     return summary.substr(0, summary.find_first_of('='));
 }
 
-consteval int SettingFlags(SettingOptions options)
-{
-    int flags = 0;
-    if (options.debug_only) flags |= ArgsManager::DEBUG_ONLY;
-    if (options.network_only) flags |= ArgsManager::NETWORK_ONLY;
-    if (options.sensitive) flags |= ArgsManager::SENSITIVE;
-    if (!options.allow_disabled) flags |= ArgsManager::DISALLOW_NEGATION;
-    if (!options.allow_enabled) flags |= ArgsManager::DISALLOW_ELISION;
-    return flags;
-}
-
 template <typename T, typename DefaultFn>
 T ConstructDefault(DefaultFn default_fn)
 {
@@ -424,13 +413,16 @@ ArgInfo SettingArgInfo()
         info.expected = &SettingExpected<T>;
         info.check_stored = &SettingCheckStored<T>;
     }
+    info.debug_only = options.debug_only;
+    info.network_only = options.network_only;
+    info.sensitive = options.sensitive;
     return info;
 }
 
 template <typename T, SettingOptions options>
 void SettingRegister(ArgsManager& manager, const std::string& summary, const std::string& help, OptionsCategory category)
 {
-    manager.AddArg(summary, help, SettingFlags(options), category, SettingArgInfo<T, options>());
+    manager.AddArg(summary, help, category, SettingArgInfo<T, options>());
 }
 
 //! Retrieve value of a setting of type T.

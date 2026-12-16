@@ -62,14 +62,19 @@ FUZZ_TARGET(system, .init = initialize_system)
             [&] {
                 const OptionsCategory options_category = fuzzed_data_provider.PickValueInArray<OptionsCategory>({OptionsCategory::OPTIONS, OptionsCategory::CONNECTION, OptionsCategory::WALLET, OptionsCategory::WALLET_DEBUG_TEST, OptionsCategory::ZMQ, OptionsCategory::DEBUG_TEST, OptionsCategory::CHAINPARAMS, OptionsCategory::NODE_RELAY, OptionsCategory::BLOCK_CREATION, OptionsCategory::RPC, OptionsCategory::GUI, OptionsCategory::COMMANDS, OptionsCategory::REGISTER_COMMANDS, OptionsCategory::CLI_COMMANDS, OptionsCategory::IPC, OptionsCategory::COMMAND_OPTIONS, OptionsCategory::HIDDEN});
                 // Avoid hitting:
-                // common/args.cpp:563: void ArgsManager::AddArg(const std::string &, const std::string &, unsigned int, const OptionsCategory &): Assertion `ret.second' failed.
+                // common/args.cpp:563: void ArgsManager::AddArg(const std::string &, const std::string &, const OptionsCategory &, const ArgInfo &): Assertion `ret.second' failed.
                 const std::string argument_name = GetArgumentName(fuzzed_data_provider.ConsumeRandomLengthString(16));
-                if (args_manager.GetArgFlags(argument_name) != std::nullopt) {
+                if (args_manager.IsArgKnown(argument_name)) {
                     return;
                 }
                 auto help = fuzzed_data_provider.ConsumeRandomLengthString(16);
-                auto flags = fuzzed_data_provider.ConsumeIntegral<unsigned int>() & ~ArgsManager::COMMAND;
-                args_manager.AddArg(argument_name, help, flags, options_category);
+                ArgInfo info;
+                info.allow_disabled = fuzzed_data_provider.ConsumeBool();
+                info.allow_enabled = fuzzed_data_provider.ConsumeBool();
+                info.debug_only = fuzzed_data_provider.ConsumeBool();
+                info.network_only = fuzzed_data_provider.ConsumeBool();
+                info.sensitive = fuzzed_data_provider.ConsumeBool();
+                args_manager.AddArg(argument_name, help, options_category, info);
                 if (options_category == OptionsCategory::COMMAND_OPTIONS) {
                     command_option_names.push_back(argument_name);
                 }
@@ -77,7 +82,7 @@ FUZZ_TARGET(system, .init = initialize_system)
             [&] {
                 auto cmd = fuzzed_data_provider.ConsumeRandomLengthString(16);
                 if (cmd.empty() || cmd[0] == '-' || cmd.find('=') != std::string::npos) return;
-                if (args_manager.GetArgFlags(cmd) != std::nullopt) return;
+                if (args_manager.IsArgKnown(cmd)) return;
                 auto help = fuzzed_data_provider.ConsumeRandomLengthString(16);
                 std::set<std::string> options;
                 for (const auto& opt : command_option_names) {
@@ -89,12 +94,12 @@ FUZZ_TARGET(system, .init = initialize_system)
             },
             [&] {
                 // Avoid hitting:
-                // common/args.cpp:563: void ArgsManager::AddArg(const std::string &, const std::string &, unsigned int, const OptionsCategory &): Assertion `ret.second' failed.
+                // common/args.cpp:563: void ArgsManager::AddArg(const std::string &, const std::string &, const OptionsCategory &, const ArgInfo &): Assertion `ret.second' failed.
                 const std::vector<std::string> names = ConsumeRandomLengthStringVector(fuzzed_data_provider);
                 std::vector<std::string> hidden_arguments;
                 for (const std::string& name : names) {
                     const std::string hidden_argument = GetArgumentName(name);
-                    if (args_manager.GetArgFlags(hidden_argument) != std::nullopt) {
+                    if (args_manager.IsArgKnown(hidden_argument)) {
                         continue;
                     }
                     if (std::find(hidden_arguments.begin(), hidden_arguments.end(), hidden_argument) != hidden_arguments.end()) {
@@ -130,7 +135,7 @@ FUZZ_TARGET(system, .init = initialize_system)
 
     (void)args_manager.GetIntArg(s1, i64);
     (void)args_manager.GetArg(s1, s2);
-    (void)args_manager.GetArgFlags(s1);
+    (void)args_manager.IsArgKnown(s1);
     (void)args_manager.GetArgs(s1);
     (void)args_manager.GetBoolArg(s1, b);
     try {
