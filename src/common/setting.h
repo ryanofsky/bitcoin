@@ -70,6 +70,44 @@ struct StringLiteral {
 };
 
 StringLiteral(std::nullptr_t) -> StringLiteral<1, std::nullptr_t>;
+
+//! Customization point for using a type as a setting type, by specializing
+//! this struct. A custom type is specified with the syntax of another setting
+//! type (the underlying type) and converted from it. Values that can't be
+//! converted are rejected when the command line and configuration files are
+//! parsed, like values that are invalid for built-in types. For example:
+//!
+//!     template <>
+//!     struct common::SettingType<OutputType> {
+//!         using underlying = std::string;
+//!         static constexpr const char* expected{"legacy, p2sh-segwit, bech32 or bech32m"};
+//!         static std::optional<OutputType> FromUnderlying(const std::string& value) { return ParseOutputType(value); }
+//!         static std::string ToUnderlying(OutputType value) { return FormatOutputType(value); }
+//!     };
+//!
+//! - underlying: setting type the values are specified as.
+//! - expected: description of valid values completing the sentence "It must
+//!   be ...", for error messages. A static Expected() function returning a
+//!   std::string can be declared instead if the description is not a
+//!   constant.
+//! - FromUnderlying(): converts an underlying value, returning nullopt if it
+//!   is not valid.
+//! - ToUnderlying(): optional, converts a value back to the underlying type.
+//!   It is used to show default values in help text.
+//! - accept_disabled: optional bool, whether the setting can be disabled
+//!   (-nofoo). By default a custom type can be disabled if its underlying
+//!   type can, and the disabled setting has the value FromUnderlying()
+//!   returns for the disabled value of the underlying type (0 or an empty
+//!   string). If FromUnderlying() rejects that value, disabling the setting
+//!   is an error. A setting where being disabled should be a state of its
+//!   own can be declared with a type like std::variant<Disabled, T>.
+//!
+//! A type that means something more specific than the type it is stored in
+//! should get a type of its own to specialize this for. For example a block
+//! hash setting should use a block hash type, not uint256, because not every
+//! setting that is a uint256 is a block hash.
+template <typename T>
+struct SettingType;
 } // namespace common
 
 #include <common/setting_internal.h>
@@ -85,10 +123,11 @@ namespace common {
 //!     name of the setting and optional argument information
 //!
 //! @tparam T type of the setting. Accepts simple types like bool, int, and
-//!     std::string, or composite types like std::optional<std::string> or
-//!     std::vector<int>. The type common::Unused
+//!     std::string, std::chrono durations, or composite types like
+//!     std::optional<std::string> or std::vector<int>. The type common::Unused
 //!     is for settings that are registered and not retrieved through the
-//!     declaration.
+//!     declaration. The type can also be any type common::SettingType is
+//!     specialized for.
 //!
 //!     For checked settings (settings without the legacy option), the type
 //!     determines which syntax is accepted on the command line and in
@@ -158,7 +197,7 @@ namespace common {
 //!     setting. It can be a formatted string accepting printf-style % arguments,
 //!     which can be formatted at runtime using HelpFn/HelpArgs or
 //!     DefaultFn/DefaultArgs features (described below).
-template <StringLiteral summary, typename T, SettingOptions options = SettingOptions{}, StringLiteral help_str = nullptr, auto help_fn = nullptr, auto default_fn = nullptr, OptionsCategory category = OptionsCategory::OPTIONS>
+template <StringLiteral summary, typename T, SettingOptions options = SettingOptions{}, StringLiteral help_str = nullptr, auto help_fn = nullptr, auto default_fn = nullptr, OptionsCategory category = OptionsCategory::OPTIONS, auto check_fn = nullptr>
 struct Setting {
     using value_t = internal::RemoveOptional<T>::type;
 
@@ -174,13 +213,13 @@ struct Setting {
     //! Register setting with ArgsManager.
     static void Register(ArgsManager& manager, const auto&... args)
     {
-        internal::SettingRegister<T, options>(manager, summary.value, Help(args...), category);
+        internal::SettingRegister<T, options, check_fn>(manager, summary.value, Help(args...), category);
     }
 
     //! Retrieve setting value from ArgsManager.
     static T Get(const ArgsManager& manager)
     {
-        return internal::SettingGet<T, options>(manager, summary.value, default_fn);
+        return internal::SettingGet<T, options, check_fn>(manager, summary.value, default_fn);
     }
 
     //! Retrieve setting value from ArgsManager, or the specified default value
@@ -192,7 +231,7 @@ struct Setting {
     static value_t Get(const ArgsManager& manager, const value_t& default_value)
         requires(options.legacy)
     {
-        return internal::SettingGet<value_t, options>(manager, summary.value, [&] { return default_value; });
+        return internal::SettingGet<value_t, options, check_fn>(manager, summary.value, [&] { return default_value; });
     }
 
     //! Retrieve dynamically-typed settings value from ArgsManager. Can be used
@@ -227,7 +266,7 @@ struct Setting {
     //! plus any optional register_options passed to the Register method, and
     //! return a formatted std::string.
     template <auto _help_fn>
-    using HelpFn = Setting<summary, T, options, help_str, _help_fn, default_fn, category>;
+    using HelpFn = Setting<summary, T, options, help_str, _help_fn, default_fn, category, check_fn>;
 
     //! HelpArgs accessor which is a simpler alternative to HelpFn and can be
     //! used with the format string does not require any runtime values. It
@@ -242,18 +281,18 @@ struct Setting {
     //! file. The specified value will also be substituted in the help string if
     //! HelpArgs or HelpFn are not specified.
     template <auto _default>
-    using Default = Setting<summary, T, options, help_str, help_fn, internal::Constant<_default>{}, category>;
+    using Default = Setting<summary, T, options, help_str, help_fn, internal::Constant<_default>{}, category, check_fn>;
 
     //! DefaultFn accessor which sets a default value for the Setting. This
     //! provides the same functionality as the Default<> accessor described
     //! above, except it accepts a lambda expression instead of a constexpr
     //! value so the value does not have to be known at compile time.
     template <auto _default_fn>
-    using DefaultFn = Setting<summary, T, options, help_str, help_fn, _default_fn, category>;
+    using DefaultFn = Setting<summary, T, options, help_str, help_fn, _default_fn, category, check_fn>;
 
     //! Category accessor overriding default setting OptionsCategory.
     template <OptionsCategory _category>
-    using Category = Setting<summary, T, options, help_str, help_fn, default_fn, _category>;
+    using Category = Setting<summary, T, options, help_str, help_fn, default_fn, _category, check_fn>;
 
     //! Hidden accessor for registering the setting as a hidden setting, in
     //! OptionsCategory::HIDDEN and without help text. Hidden settings are
@@ -261,7 +300,7 @@ struct Setting {
     //! settings registered with ArgsManager::AddHiddenArgs. This also means
     //! a program can register another program's setting as hidden without
     //! needing the functions and variables its help text is formatted with.
-    using Hidden = Setting<summary, T, options, nullptr, nullptr, default_fn, OptionsCategory::HIDDEN>;
+    using Hidden = Setting<summary, T, options, nullptr, nullptr, default_fn, OptionsCategory::HIDDEN, check_fn>;
 
     //! As accessor for retrieving the setting as a different type than the one
     //! it was declared with. It only exists to support legacy code that
@@ -276,6 +315,24 @@ struct Setting {
     //! declared type.
     template <typename U>
     using As = Setting<summary, std::conditional_t<options.legacy, U, internal::AsAccessorRequiresLegacySetting>, options, help_str, help_fn, nullptr, category>;
+
+    //! Check accessor adding a check of values specified for the setting,
+    //! for restrictions that are specific to the setting, like a minimum
+    //! value. The function is called with each value when the command line
+    //! and configuration files are parsed, and returns an empty string if
+    //! the value is valid, or a sentence saying what is expected, which is
+    //! added to the error message:
+    //!
+    //!     ::Check<[](int value) { return value < 1 ? "It must be at least 1." : ""; }>
+    //!
+    //! For list settings the function is called with each element. It is
+    //! not called when the setting is disabled or enabled without a value.
+    //! Values that were not parsed, like values from the settings.json file,
+    //! are checked when the setting is retrieved, and are an error then.
+    //! Restrictions that apply to every setting of a type are better
+    //! expressed as a type, see common::SettingType.
+    template <auto _check_fn>
+    using Check = Setting<summary, T, options, help_str, help_fn, default_fn, category, _check_fn>;
 };
 } // namespace common
 

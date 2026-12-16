@@ -131,6 +131,14 @@ std::optional<common::SettingsValue> ParseSettingValue(const KeyInfo& key, const
             error = strprintf("Cannot negate -%s at the same time as setting a value ('%s').", key.name, *value);
             return std::nullopt;
         }
+        // A disabled setting has the false, zero or empty value of its
+        // type. If the type does not accept that value, the setting can't
+        // be disabled. Disabling a list clears it, which is always valid.
+        std::string expected;
+        if (!info.list.value_or(false) && info.check_stored && !info.check_stored(false, expected)) {
+            error = strprintf("Negating of -%s is meaningless and therefore forbidden", key.name);
+            return std::nullopt;
+        }
         return false;
     }
     if (!value) {
