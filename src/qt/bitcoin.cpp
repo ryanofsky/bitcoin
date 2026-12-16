@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <bitcoin-build-config.h>
+#include <init/common_settings.h>
 #include <init_settings.h>
 #include <qt/bitcoin_settings.h>
 
@@ -312,7 +313,7 @@ void BitcoinApplication::parameterSetup()
 {
     // Default printtoconsole to false for the GUI. GUI programs should not
     // print to the console unnecessarily.
-    gArgs.SoftSetBoolArg("-printtoconsole", false);
+    settings::PrintToConsole::SoftSet(gArgs, false);
 
     InitLogging(gArgs);
     InitParameterInteraction(gArgs);

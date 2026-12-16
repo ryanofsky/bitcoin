@@ -184,7 +184,7 @@ static bool AppInit(NodeContext& node)
     try
     {
         // -server defaults to true for bitcoind but not for the GUI so do this here
-        args.SoftSetBoolArg("-server", true);
+        settings::Server::SoftSet(args, true);
         // Set this early so that parameter interactions go to console
         InitLogging(args);
         InitParameterInteraction(args);

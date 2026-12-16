@@ -743,70 +743,70 @@ void InitParameterInteraction(ArgsManager& args)
     // when specifying an explicit binding address, you want to listen on it
     // even when -connect or -proxy is specified
     if (!settings::Bind::Get(args).empty()) {
-        if (args.SoftSetBoolArg("-listen", true))
+        if (settings::Listen::SoftSet(args, true))
             LogInfo("parameter interaction: -bind set -> setting -listen=1\n");
     }
     if (!settings::WhiteBind::Get(args).empty()) {
-        if (args.SoftSetBoolArg("-listen", true))
+        if (settings::Listen::SoftSet(args, true))
             LogInfo("parameter interaction: -whitebind set -> setting -listen=1\n");
     }
 
     if (!settings::Connect::Get(args).empty() || settings::Connect::Value(args).isFalse() || settings::MaxConnections::Get(args) <= 0) {
         // when only connecting to trusted nodes, do not seed via DNS, or listen by default
         // do the same when connections are disabled
-        if (args.SoftSetBoolArg("-dnsseed", false))
+        if (settings::DnsSeed::SoftSet(args, false))
             LogInfo("parameter interaction: -connect or -maxconnections=0 set -> setting -dnsseed=0\n");
-        if (args.SoftSetBoolArg("-listen", false))
+        if (settings::Listen::SoftSet(args, false))
             LogInfo("parameter interaction: -connect or -maxconnections=0 set -> setting -listen=0\n");
     }
 
     std::string proxy_arg = settings::Proxy::As<std::string>::Get(args, "");
     if (proxy_arg != "" && proxy_arg != "0") {
         // to protect privacy, do not listen by default if a default proxy server is specified
-        if (args.SoftSetBoolArg("-listen", false))
+        if (settings::Listen::SoftSet(args, false))
             LogInfo("parameter interaction: -proxy set -> setting -listen=0\n");
         // to protect privacy, do not map ports when a proxy is set. The user may still specify -listen=1
         // to listen locally, so don't rely on this happening through -listen below.
-        if (args.SoftSetBoolArg("-natpmp", false)) {
+        if (settings::NatPmp::SoftSet(args, false)) {
             LogInfo("parameter interaction: -proxy set -> setting -natpmp=0\n");
         }
         // to protect privacy, do not discover addresses by default
-        if (args.SoftSetBoolArg("-discover", false))
+        if (settings::Discover::SoftSet(args, false))
             LogInfo("parameter interaction: -proxy set -> setting -discover=0\n");
     }
 
     if (!settings::Listen::Get(args)) {
         // do not map ports or try to retrieve public IP when not listening (pointless)
-        if (args.SoftSetBoolArg("-natpmp", false)) {
+        if (settings::NatPmp::SoftSet(args, false)) {
             LogInfo("parameter interaction: -listen=0 -> setting -natpmp=0\n");
         }
-        if (args.SoftSetBoolArg("-discover", false))
+        if (settings::Discover::SoftSet(args, false))
             LogInfo("parameter interaction: -listen=0 -> setting -discover=0\n");
-        if (args.SoftSetBoolArg("-listenonion", false))
+        if (settings::ListenOnion::SoftSet(args, false))
             LogInfo("parameter interaction: -listen=0 -> setting -listenonion=0\n");
-        if (args.SoftSetBoolArg("-i2pacceptincoming", false)) {
+        if (settings::I2pAcceptIncoming::SoftSet(args, false)) {
             LogInfo("parameter interaction: -listen=0 -> setting -i2pacceptincoming=0\n");
         }
     }
 
     if (!settings::ExternalIp::Get(args).empty()) {
         // if an explicit public IP is specified, do not try to find others
-        if (args.SoftSetBoolArg("-discover", false))
+        if (settings::Discover::SoftSet(args, false))
             LogInfo("parameter interaction: -externalip set -> setting -discover=0\n");
     }
 
     if (settings::BlocksOnly::Get(args, DEFAULT_BLOCKSONLY)) {
         // disable whitelistrelay in blocksonly mode
-        if (args.SoftSetBoolArg("-whitelistrelay", false))
+        if (settings::WhiteListRelay::SoftSet(args, false))
             LogInfo("parameter interaction: -blocksonly=1 -> setting -whitelistrelay=0\n");
         // Reduce default mempool size in blocksonly mode to avoid unexpected resource usage
-        if (args.SoftSetArg("-maxmempool", ToString(DEFAULT_BLOCKSONLY_MAX_MEMPOOL_SIZE_MB)))
+        if (settings::MaxMemPool::SoftSet(args, DEFAULT_BLOCKSONLY_MAX_MEMPOOL_SIZE_MB))
             LogInfo("parameter interaction: -blocksonly=1 -> setting -maxmempool=%d\n", DEFAULT_BLOCKSONLY_MAX_MEMPOOL_SIZE_MB);
     }
 
     // Forcing relay from whitelisted hosts implies we will accept relays from them in the first place.
     if (settings::WhiteListForceRelay::Get(args)) {
-        if (args.SoftSetBoolArg("-whitelistrelay", true))
+        if (settings::WhiteListRelay::SoftSet(args, true))
             LogInfo("parameter interaction: -whitelistforcerelay=1 -> setting -whitelistrelay=1\n");
     }
     const auto onlynets = settings::OnlyNet::Get(args);
@@ -815,7 +815,7 @@ void InitParameterInteraction(ArgsManager& args)
             const auto n = ParseNetwork(net);
             return n == NET_IPV4 || n == NET_IPV6;
         });
-        if (!clearnet_reachable && args.SoftSetBoolArg("-dnsseed", false)) {
+        if (!clearnet_reachable && settings::DnsSeed::SoftSet(args, false)) {
             LogInfo("parameter interaction: -onlynet excludes IPv4 and IPv6 -> setting -dnsseed=0\n");
         }
     }
