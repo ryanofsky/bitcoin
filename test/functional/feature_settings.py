@@ -31,11 +31,19 @@ class SettingsTest(BitcoinTestFramework):
         self.stop_node(0)
 
         # Verify wallet settings can only be strings. Either names or paths. Not booleans, nums nor anything else.
-        for wallets_data in [[10], [True], [[]], [{}], ["w1", 10], ["w1", False]]:
+        # These are reported when the settings file is read.
+        for wallets_data in [[10], [True], [[]], [{}], ["w1", 10]]:
             with settings_path.open("w") as fp:
                 json.dump({"wallet": wallets_data}, fp)
-            node.assert_start_raises_init_error(expected_msg="Error: Invalid value detected for '-wallet' or '-nowallet'. '-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets",
+            node.assert_start_raises_init_error(expected_msg=r"Invalid value .* for setting wallet in settings file .*\. It must be set to a string\.",
+                                                match=ErrorMatch.PARTIAL_REGEX,
                                                 extra_args=[f'-settings={settings_path}'])
+        # false is how a disabled setting is stored, so it is a valid value
+        # for the setting, and is reported by the wallet loading code.
+        with settings_path.open("w") as fp:
+            json.dump({"wallet": ["w1", False]}, fp)
+        node.assert_start_raises_init_error(expected_msg="Error: Invalid value detected for '-wallet' or '-nowallet'. '-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets",
+                                            extra_args=[f'-settings={settings_path}'])
 
     def run_test(self):
         node, = self.nodes
