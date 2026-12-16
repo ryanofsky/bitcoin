@@ -157,7 +157,7 @@ bool UseMultiprocess(const CommandLine& cmd)
     if (cmd.use_multiprocess) return *cmd.use_multiprocess;
 
     ArgsManager args;
-    args.SetDefaultFlags(ArgsManager::ALLOW_ANY);
+    args.SetAcceptUnknownArgs(true);
     std::string error_message;
     auto argv{cmd.args};
     argv.insert(argv.begin(), nullptr);

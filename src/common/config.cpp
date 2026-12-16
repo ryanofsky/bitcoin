@@ -98,10 +98,10 @@ bool ArgsManager::ReadConfigStream(std::istream& stream, const std::string& file
     }
     for (const std::pair<std::string, std::string>& option : options) {
         KeyInfo key = InterpretKey(option.first);
-        std::optional<unsigned int> flags = GetArgFlags_('-' + key.name);
+        const ArgInfo* info{GetArgInfo_('-' + key.name)};
         if (!IsConfSupported(key, error)) return false;
-        if (flags) {
-            std::optional<common::SettingsValue> value = ParseValue_(key, &option.second, *flags, error);
+        if (info) {
+            std::optional<common::SettingsValue> value = ParseSettingValue(key, &option.second, *info, error);
             if (!value) {
                 return false;
             }

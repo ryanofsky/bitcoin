@@ -43,17 +43,16 @@ struct SettingOptions {
     //! option is removed from their declarations. New settings should not
     //! use it.
     bool legacy{false};
-    //! Enable ArgsManager::DEBUG_ONLY flag.
+    //! Only list the setting in help output when debug help is requested.
     bool debug_only{false};
-    //! Enable ArgsManager::NETWORK_ONLY flag.
+    //! Only use a value from the default section of a configuration file on
+    //! mainnet, for settings that should not be shared between networks.
     bool network_only{false};
-    //! Enable ArgsManager::SENSITIVE flag.
+    //! The value is sensitive (such as a password) and should not be logged.
     bool sensitive{false};
-    //! Whether the setting can be disabled (-nofoo). False enables the
-    //! ArgsManager::DISALLOW_NEGATION flag.
+    //! Whether the setting can be disabled (-nofoo).
     bool allow_disabled{true};
-    //! Whether the setting can be enabled without a value (-foo). False
-    //! enables the ArgsManager::DISALLOW_ELISION flag.
+    //! Whether the setting can be enabled without a value (-foo).
     bool allow_enabled{true};
 };
 
