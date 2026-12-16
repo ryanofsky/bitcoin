@@ -698,4 +698,97 @@ BOOST_AUTO_TEST_CASE(LegacyNotChecked)
     BOOST_CHECK_EQUAL(ParseAndGet<Legacy<std::optional<std::string>>>({"-s="}), "\"\"");
 }
 
+//! Register setting S and parse one command line argument, then return a
+//! string with the JSON value that was stored for the setting and the value
+//! that S::Get() returns, or the parse error.
+template <typename S>
+std::string StoreAndGet(const char* arg)
+{
+    ArgsManager args;
+    S::Register(args);
+    std::vector<const char*> argv{"unused"};
+    if (arg) argv.push_back(arg);
+    std::string error;
+    if (!args.ParseParameters(argv.size(), argv.data(), error)) return "error(" + error + ")";
+    return S::Value(args).write() + " " + Retrieve([&] { return S::Get(args); });
+}
+
+//! Check what a legacy setting and a checked setting of type T store and
+//! return for a command line argument.
+template <typename T>
+void CheckRow(const char* arg, const std::string& legacy, const std::string& checked)
+{
+    BOOST_TEST_CONTEXT("argument " << (arg ? arg : "(none)")) {
+        BOOST_CHECK_EQUAL(StoreAndGet<Legacy<T>>(arg), legacy);
+        BOOST_CHECK_EQUAL(StoreAndGet<Checked<T>>(arg), checked);
+    }
+}
+
+// Table of the same command line arguments applied to each basic setting
+// type, showing the JSON value stored and the value retrieved for a legacy
+// setting (first string) and for a checked setting (second string). This lists
+// every difference between legacy and checked parsing of a single argument.
+BOOST_AUTO_TEST_CASE(SyntaxTable)
+{
+    // bool settings
+    CheckRow<bool>(nullptr, "null false", "null false");
+    CheckRow<bool>("-nos", "false false", "false false");
+    CheckRow<bool>("-nos=", "false false", "error(Cannot negate -s at the same time as setting a value ('').)");
+    CheckRow<bool>("-nos=0", "true true", "error(Cannot negate -s at the same time as setting a value ('0').)");
+    CheckRow<bool>("-nos=1", "false false", "false false");
+    CheckRow<bool>("-nos=2", "false false", "error(Cannot negate -s at the same time as setting a value ('2').)");
+    CheckRow<bool>("-nos=abc", "true true", "error(Cannot negate -s at the same time as setting a value ('abc').)");
+    CheckRow<bool>("-s", "\"\" true", "true true");
+    CheckRow<bool>("-s=", "\"\" true", "null false");
+    CheckRow<bool>("-s=0", "\"0\" false", "false false");
+    CheckRow<bool>("-s=1", "\"1\" true", "true true");
+    CheckRow<bool>("-s=2", "\"2\" true", "error(Cannot set -s value to '2'. It must be set to 0 or 1.)");
+    CheckRow<bool>("-s=abc", "\"abc\" false", "error(Cannot set -s value to 'abc'. It must be set to 0 or 1.)");
+
+    // integer settings
+    CheckRow<int64_t>(nullptr, "null 0", "null 0");
+    CheckRow<int64_t>("-nos", "false 0", "false 0");
+    CheckRow<int64_t>("-nos=", "false 0", "error(Cannot negate -s at the same time as setting a value ('').)");
+    CheckRow<int64_t>("-nos=0", "true 1", "error(Cannot negate -s at the same time as setting a value ('0').)");
+    CheckRow<int64_t>("-nos=1", "false 0", "false 0");
+    CheckRow<int64_t>("-nos=2", "false 0", "error(Cannot negate -s at the same time as setting a value ('2').)");
+    CheckRow<int64_t>("-nos=abc", "true 1", "error(Cannot negate -s at the same time as setting a value ('abc').)");
+    CheckRow<int64_t>("-s", "\"\" 0", "error(Cannot set -s with no value. Please specify value with -s=value. It must be set to an integer.)");
+    CheckRow<int64_t>("-s=", "\"\" 0", "null 0");
+    CheckRow<int64_t>("-s=0", "\"0\" 0", "0 0");
+    CheckRow<int64_t>("-s=1", "\"1\" 1", "1 1");
+    CheckRow<int64_t>("-s=2", "\"2\" 2", "2 2");
+    CheckRow<int64_t>("-s=abc", "\"abc\" 0", "error(Cannot set -s value to 'abc'. It must be set to an integer.)");
+
+    // string settings
+    CheckRow<std::string>(nullptr, "null \"\"", "null \"\"");
+    CheckRow<std::string>("-nos", "false \"0\"", "false \"\"");
+    CheckRow<std::string>("-nos=", "false \"0\"", "error(Cannot negate -s at the same time as setting a value ('').)");
+    CheckRow<std::string>("-nos=0", "true \"1\"", "error(Cannot negate -s at the same time as setting a value ('0').)");
+    CheckRow<std::string>("-nos=1", "false \"0\"", "false \"\"");
+    CheckRow<std::string>("-nos=2", "false \"0\"", "error(Cannot negate -s at the same time as setting a value ('2').)");
+    CheckRow<std::string>("-nos=abc", "true \"1\"", "error(Cannot negate -s at the same time as setting a value ('abc').)");
+    CheckRow<std::string>("-s", "\"\" \"\"", "error(Cannot set -s with no value. Please specify value with -s=value. It must be set to a string.)");
+    CheckRow<std::string>("-s=", "\"\" \"\"", "null \"\"");
+    CheckRow<std::string>("-s=0", "\"0\" \"0\"", "\"0\" \"0\"");
+    CheckRow<std::string>("-s=1", "\"1\" \"1\"", "\"1\" \"1\"");
+    CheckRow<std::string>("-s=2", "\"2\" \"2\"", "\"2\" \"2\"");
+    CheckRow<std::string>("-s=abc", "\"abc\" \"abc\"", "\"abc\" \"abc\"");
+
+    // string list settings
+    CheckRow<std::vector<std::string>>(nullptr, "null []", "null []");
+    CheckRow<std::vector<std::string>>("-nos", "false []", "false []");
+    CheckRow<std::vector<std::string>>("-nos=", "false []", "error(Cannot negate -s at the same time as setting a value ('').)");
+    CheckRow<std::vector<std::string>>("-nos=0", "true [\"1\",]", "error(Cannot negate -s at the same time as setting a value ('0').)");
+    CheckRow<std::vector<std::string>>("-nos=1", "false []", "false []");
+    CheckRow<std::vector<std::string>>("-nos=2", "false []", "error(Cannot negate -s at the same time as setting a value ('2').)");
+    CheckRow<std::vector<std::string>>("-nos=abc", "true [\"1\",]", "error(Cannot negate -s at the same time as setting a value ('abc').)");
+    CheckRow<std::vector<std::string>>("-s", "\"\" [\"\",]", "error(Cannot set -s with no value. Please specify value with -s=value. It must be set to a string.)");
+    CheckRow<std::vector<std::string>>("-s=", "\"\" [\"\",]", "null [\"\",]");
+    CheckRow<std::vector<std::string>>("-s=0", "\"0\" [\"0\",]", "\"0\" [\"0\",]");
+    CheckRow<std::vector<std::string>>("-s=1", "\"1\" [\"1\",]", "\"1\" [\"1\",]");
+    CheckRow<std::vector<std::string>>("-s=2", "\"2\" [\"2\",]", "\"2\" [\"2\",]");
+    CheckRow<std::vector<std::string>>("-s=abc", "\"abc\" [\"abc\",]", "\"abc\" [\"abc\",]");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
