@@ -110,7 +110,7 @@ using MinTxFee = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using Signer = common::Setting<
-    "-signer=<cmd>", std::string, common::SettingOptions{.legacy = true},
+    "-signer=<cmd>", std::string, common::SettingOptions{},
     "External signing tool, see doc/external-signer.md">
     ::Category<OptionsCategory::WALLET>;
 

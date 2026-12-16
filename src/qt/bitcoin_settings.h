@@ -10,6 +10,7 @@
 #include <qt/guiconstants.h>
 #include <qt/intro.h>
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -22,7 +23,7 @@ using ChooseDataDir = common::Setting<
     ::Category<OptionsCategory::GUI>;
 
 using Lang = common::Setting<
-    "-lang=<lang>", std::string, common::SettingOptions{.legacy = true},
+    "-lang=<lang>", std::optional<std::string>, common::SettingOptions{},
     "Set language, for example \"de_DE\" (default: system locale)">
     ::Category<OptionsCategory::GUI>;
 
