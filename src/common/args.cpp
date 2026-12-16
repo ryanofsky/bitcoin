@@ -335,12 +335,6 @@ std::optional<fs::path> SettingToPath(const common::SettingsValue& value)
     return result.has_filename() ? result : result.parent_path();
 }
 
-fs::path ArgsManager::GetPathArg(std::string arg, const fs::path& default_value) const
-{
-    LOCK(cs_args);
-    return GetPathArg_(std::move(arg), default_value);
-}
-
 fs::path ArgsManager::GetBlocksDirPath() const
 {
     LOCK(cs_args);
@@ -465,15 +459,6 @@ bool ArgsManager::CheckCommandOptions(const std::string& command, std::vector<st
     return ok;
 }
 
-std::vector<std::string> ArgsManager::GetArgs(const std::string& strArg) const
-{
-    std::vector<std::string> result;
-    for (const common::SettingsValue& value : GetSettingsList(strArg)) {
-        result.push_back(value.isFalse() ? "0" : value.isTrue() ? "1" : value.get_str());
-    }
-    return result;
-}
-
 bool ArgsManager::IsArgSet(const std::string& strArg) const
 {
     return !GetSetting(strArg).isNull();
@@ -581,17 +566,6 @@ bool ArgsManager::IsArgNegated(const std::string& strArg) const
     return GetSetting(strArg).isFalse();
 }
 
-std::string ArgsManager::GetArg(const std::string& strArg, const std::string& strDefault) const
-{
-    return GetArg(strArg).value_or(strDefault);
-}
-
-std::optional<std::string> ArgsManager::GetArg(const std::string& strArg) const
-{
-    const common::SettingsValue value = GetSetting(strArg);
-    return SettingToString(value);
-}
-
 std::optional<std::string> SettingToString(const common::SettingsValue& value)
 {
     if (value.isNull()) return std::nullopt;
@@ -599,19 +573,6 @@ std::optional<std::string> SettingToString(const common::SettingsValue& value)
     if (value.isTrue()) return "1";
     if (value.isNum()) return value.getValStr();
     return value.get_str();
-}
-
-template <std::integral Int>
-Int ArgsManager::GetArg(const std::string& strArg, Int nDefault) const
-{
-    return GetArg<Int>(strArg).value_or(nDefault);
-}
-
-template <std::integral Int>
-std::optional<Int> ArgsManager::GetArg(const std::string& strArg) const
-{
-    const common::SettingsValue value = GetSetting(strArg);
-    return SettingTo<Int>(value);
 }
 
 template <std::integral Int>
@@ -624,17 +585,6 @@ std::optional<Int> SettingTo(const common::SettingsValue& value)
     return LocaleIndependentAtoi<Int>(value.get_str());
 }
 
-bool ArgsManager::GetBoolArg(const std::string& strArg, bool fDefault) const
-{
-    return GetBoolArg(strArg).value_or(fDefault);
-}
-
-std::optional<bool> ArgsManager::GetBoolArg(const std::string& strArg) const
-{
-    const common::SettingsValue value = GetSetting(strArg);
-    return SettingToBool(value);
-}
-
 std::optional<bool> SettingToBool(const common::SettingsValue& value)
 {
     if (value.isNull()) return std::nullopt;
@@ -642,9 +592,7 @@ std::optional<bool> SettingToBool(const common::SettingsValue& value)
     return InterpretBool(value.get_str());
 }
 
-#define INSTANTIATE_INT_TYPE(Type)                                                    \
-    template Type ArgsManager::GetArg<Type>(const std::string&, Type) const;          \
-    template std::optional<Type> ArgsManager::GetArg<Type>(const std::string&) const; \
+#define INSTANTIATE_INT_TYPE(Type) \
     template std::optional<Type> SettingTo<Type>(const common::SettingsValue&)
 
 INSTANTIATE_INT_TYPE(int8_t);
@@ -664,14 +612,6 @@ bool ArgsManager::SoftSetArg(const std::string& strArg, const std::string& strVa
     if (!GetSetting_(strArg).isNull()) return false;
     m_settings.forced_settings[SettingName(strArg)] = ParseForcedValue_(strArg, strValue);
     return true;
-}
-
-bool ArgsManager::SoftSetBoolArg(const std::string& strArg, bool fValue)
-{
-    if (fValue)
-        return SoftSetArg(strArg, std::string("1"));
-    else
-        return SoftSetArg(strArg, std::string("0"));
 }
 
 void ArgsManager::ForceSetArg(const std::string& strArg, const std::string& strValue)

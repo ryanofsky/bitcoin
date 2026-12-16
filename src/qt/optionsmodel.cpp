@@ -154,7 +154,7 @@ OptionsModel::OptionsModel(interfaces::Node& node, QObject *parent) :
 
 void OptionsModel::addOverriddenOption(const std::string &option)
 {
-    strOverriddenByCommandLine += QString::fromStdString(option) + "=" + QString::fromStdString(gArgs.GetArg(option, "")) + " ";
+    strOverriddenByCommandLine += QString::fromStdString(option) + "=" + QString::fromStdString(SettingToString(gArgs.GetSetting(option)).value_or("")) + " ";
 }
 
 // Writes all missing QSettings with their default values

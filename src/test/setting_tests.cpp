@@ -155,56 +155,56 @@ template <typename T>
 using Legacy = Setting<"-s", T, SettingOptions{.legacy = true}>;
 
 //! Check that retrieving a legacy setting through the Setting class gives the
-//! same result as retrieving it through the corresponding ArgsManager method,
-//! for every type and every form of retrieval.
-void CheckSameAsArgsManager(const ArgsManager& args, const std::string& desc)
+//! same result as converting the stored value with the corresponding
+//! conversion function, for every type and every form of retrieval.
+void CheckLegacyConversions(const ArgsManager& args, const std::string& desc)
 {
-    auto check{[&](const char* what, const std::string& setting, const std::string& argsman) {
-        BOOST_CHECK_MESSAGE(setting == argsman, strprintf("%s: %s: Setting returned %s, ArgsManager returned %s", desc, what, setting, argsman));
+    auto check{[&](const char* what, const std::string& setting, const std::string& converted) {
+        BOOST_CHECK_MESSAGE(setting == converted, strprintf("%s: %s: Setting returned %s, conversion function returned %s", desc, what, setting, converted));
     }};
-#define CHECK_SAME(setting_expr, argsman_expr) \
-    check(#argsman_expr, Retrieve([&] { return setting_expr; }), Retrieve([&] { return argsman_expr; }))
+#define CHECK_SAME(setting_expr, converted_expr) \
+    check(#converted_expr, Retrieve([&] { return setting_expr; }), Retrieve([&] { return converted_expr; }))
 
-    CHECK_SAME(Legacy<std::string>::Get(args), args.GetArg("-s", ""));
-    CHECK_SAME(Legacy<std::string>::Get(args, "default"), args.GetArg("-s", "default"));
-    CHECK_SAME(Legacy<std::optional<std::string>>::Get(args), args.GetArg("-s"));
-    CHECK_SAME(Legacy<std::optional<std::string>>::Get(args, "default"), args.GetArg("-s", "default"));
+    const SettingsValue value{args.GetSetting("-s")};
 
-    CHECK_SAME(Legacy<int64_t>::Get(args), args.GetIntArg("-s", 0));
-    CHECK_SAME(Legacy<int64_t>::Get(args, 7), args.GetIntArg("-s", 7));
-    CHECK_SAME(Legacy<std::optional<int64_t>>::Get(args), args.GetIntArg("-s"));
-    CHECK_SAME(Legacy<std::optional<int64_t>>::Get(args, 7), args.GetIntArg("-s", 7));
+    CHECK_SAME(Legacy<std::string>::Get(args), SettingToString(value).value_or(""));
+    CHECK_SAME(Legacy<std::string>::Get(args, "default"), SettingToString(value).value_or("default"));
+    CHECK_SAME(Legacy<std::optional<std::string>>::Get(args), SettingToString(value));
+    CHECK_SAME(Legacy<std::optional<std::string>>::Get(args, "default"), SettingToString(value).value_or("default"));
 
-    CHECK_SAME(Legacy<int>::Get(args), args.GetArg<int>("-s", 0));
-    CHECK_SAME(Legacy<std::optional<int>>::Get(args), args.GetArg<int>("-s"));
-    CHECK_SAME(Legacy<uint8_t>::Get(args, uint8_t{7}), args.GetArg<uint8_t>("-s", uint8_t{7}));
-    CHECK_SAME(Legacy<std::optional<uint16_t>>::Get(args), args.GetArg<uint16_t>("-s"));
+    CHECK_SAME(Legacy<int64_t>::Get(args), SettingTo<int64_t>(value).value_or(0));
+    CHECK_SAME(Legacy<int64_t>::Get(args, 7), SettingTo<int64_t>(value).value_or(7));
+    CHECK_SAME(Legacy<std::optional<int64_t>>::Get(args), SettingTo<int64_t>(value));
+    CHECK_SAME(Legacy<std::optional<int64_t>>::Get(args, 7), SettingTo<int64_t>(value).value_or(7));
 
-    CHECK_SAME(Legacy<bool>::Get(args), args.GetBoolArg("-s", false));
-    CHECK_SAME(Legacy<bool>::Get(args, true), args.GetBoolArg("-s", true));
-    CHECK_SAME(Legacy<std::optional<bool>>::Get(args), args.GetBoolArg("-s"));
-    CHECK_SAME(Legacy<std::optional<bool>>::Get(args, true), args.GetBoolArg("-s", true));
+    CHECK_SAME(Legacy<int>::Get(args), SettingTo<int>(value).value_or(0));
+    CHECK_SAME(Legacy<std::optional<int>>::Get(args), SettingTo<int>(value));
+    CHECK_SAME(Legacy<uint8_t>::Get(args, uint8_t{7}), SettingTo<uint8_t>(value).value_or(uint8_t{7}));
+    CHECK_SAME(Legacy<std::optional<uint16_t>>::Get(args), SettingTo<uint16_t>(value));
 
-    CHECK_SAME(Legacy<fs::path>::Get(args), args.GetPathArg("-s"));
-    CHECK_SAME(Legacy<fs::path>::Get(args, fs::path{"default"}), args.GetPathArg("-s", "default"));
+    CHECK_SAME(Legacy<bool>::Get(args), SettingToBool(value).value_or(false));
+    CHECK_SAME(Legacy<bool>::Get(args, true), SettingToBool(value).value_or(true));
+    CHECK_SAME(Legacy<std::optional<bool>>::Get(args), SettingToBool(value));
+    CHECK_SAME(Legacy<std::optional<bool>>::Get(args, true), SettingToBool(value).value_or(true));
 
-    CHECK_SAME(Legacy<std::vector<std::string>>::Get(args), args.GetArgs("-s"));
+    CHECK_SAME(Legacy<fs::path>::Get(args), SettingToPath(value).value_or(fs::path{}));
+    CHECK_SAME(Legacy<fs::path>::Get(args, fs::path{"default"}), SettingToPath(value).value_or(fs::path{"default"}));
 
     CHECK_SAME(!Legacy<Unset>::Value(args).isNull(), args.IsArgSet("-s"));
     CHECK_SAME(Legacy<Unset>::Value(args).isFalse(), args.IsArgNegated("-s"));
 
     // The As<> accessor retrieves the same values as a setting declared with
     // the type.
-    CHECK_SAME(Legacy<std::vector<std::string>>::As<std::string>::Get(args, "default"), args.GetArg("-s", "default"));
-    CHECK_SAME(Legacy<std::string>::As<bool>::Get(args), args.GetBoolArg("-s", false));
-    CHECK_SAME(Legacy<std::string>::As<std::optional<int64_t>>::Get(args), args.GetIntArg("-s"));
+    CHECK_SAME(Legacy<std::vector<std::string>>::As<std::string>::Get(args, "default"), SettingToString(value).value_or("default"));
+    CHECK_SAME(Legacy<std::string>::As<bool>::Get(args), SettingToBool(value).value_or(false));
+    CHECK_SAME(Legacy<std::string>::As<std::optional<int64_t>>::Get(args), SettingTo<int64_t>(value));
 #undef CHECK_SAME
 }
 
-// Check that legacy settings are retrieved identically through the Setting
-// class and through ArgsManager methods, so replacing ArgsManager calls with
-// Setting calls does not change behavior.
-BOOST_AUTO_TEST_CASE(LegacySameAsArgsManager)
+// Check that legacy settings are retrieved with the conversions that the
+// ArgsManager GetArg(), GetIntArg(), GetBoolArg() and GetPathArg() methods
+// applied before they were replaced by the Setting class.
+BOOST_AUTO_TEST_CASE(LegacyConversions)
 {
     // Command line arguments.
     const std::vector<std::vector<std::string>> command_lines{
@@ -239,7 +239,7 @@ BOOST_AUTO_TEST_CASE(LegacySameAsArgsManager)
         for (const auto& arg : command_line) argv.push_back(arg.c_str());
         std::string error;
         BOOST_REQUIRE(args.ParseParameters(argv.size(), argv.data(), error));
-        CheckSameAsArgsManager(args, "command line " + util::Join(command_line, " "));
+        CheckLegacyConversions(args, "command line " + util::Join(command_line, " "));
     }
 
     // Values of every JSON type, which can be present in settings.json files.
@@ -253,7 +253,7 @@ BOOST_AUTO_TEST_CASE(LegacySameAsArgsManager)
         ArgsManager args;
         Legacy<std::string>::Register(args);
         args.LockSettings([&](common::Settings& settings) { settings.rw_settings["s"] = value; });
-        CheckSameAsArgsManager(args, strprintf("settings.json value %s", json));
+        CheckLegacyConversions(args, strprintf("settings.json value %s", json));
     }
 }
 
@@ -534,9 +534,9 @@ BOOST_AUTO_TEST_CASE(CheckedStoredValues)
     {
         ArgsManager args;
         Checked<bool>::Register(args);
-        BOOST_CHECK(args.SoftSetBoolArg("-s", true));
+        BOOST_CHECK(args.SoftSetArg("-s", "1"));
         BOOST_CHECK_EQUAL(Checked<bool>::Get(args), true);
-        BOOST_CHECK(!args.SoftSetBoolArg("-s", false));
+        BOOST_CHECK(!args.SoftSetArg("-s", "0"));
         BOOST_CHECK_EQUAL(Checked<bool>::Get(args), true);
     }
     {
@@ -546,17 +546,15 @@ BOOST_AUTO_TEST_CASE(CheckedStoredValues)
         BOOST_CHECK_EQUAL(Checked<int64_t>::Get(args), 5);
     }
 
-    // ArgsManager methods can be called for checked settings, and convert
-    // the stored values like they convert values of legacy settings.
+    // ArgsManager methods can be called for checked settings.
     {
         ArgsManager args;
         Checked<bool>::Register(args);
         const char* argv[]{"unused", "-s"};
         std::string error;
         BOOST_REQUIRE(args.ParseParameters(2, argv, error));
-        BOOST_CHECK_EQUAL(args.GetBoolArg("-s", false), true);
-        BOOST_CHECK_EQUAL(args.GetArg("-s", ""), "1");
         BOOST_CHECK(args.IsArgSet("-s"));
+        BOOST_CHECK(!args.IsArgNegated("-s"));
     }
 }
 

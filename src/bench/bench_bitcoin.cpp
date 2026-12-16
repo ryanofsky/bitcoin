@@ -51,7 +51,7 @@ static std::vector<std::string> parseTestSetupArgs(const ArgsManager& argsman)
     std::vector<std::string> args;
     static std::vector<std::string> AVAILABLE_ARGS = {"-testdatadir"};
     for (const std::string& arg_name : AVAILABLE_ARGS) {
-        auto op_arg = argsman.GetArg(arg_name);
+        auto op_arg = SettingToString(argsman.GetSetting(arg_name));
         if (op_arg) args.emplace_back(strprintf("%s=%s", arg_name, *op_arg));
     }
     return args;
