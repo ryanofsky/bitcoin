@@ -39,6 +39,95 @@ struct RemoveOptional<std::optional<U>> {
 //! compile, with an error naming this struct.
 struct AsAccessorRequiresLegacySetting;
 
+//! Struct and member types of a pointer to member.
+template <typename T>
+struct MemberTraits;
+template <typename M, typename S>
+struct MemberTraits<M S::*> {
+    using member_t = M;
+    using struct_t = S;
+};
+
+//! Type of the value a Field convert function accepts, which is the type of
+//! its second parameter. The function can be a function pointer or a lambda
+//! that is not generic.
+template <typename F>
+struct ConvertTraits : ConvertTraits<decltype(&F::operator())> {
+};
+template <typename M, typename A>
+struct ConvertTraits<void (*)(M&, A)> {
+    using arg_t = std::remove_cvref_t<A>;
+};
+template <typename C, typename M, typename A>
+struct ConvertTraits<void (C::*)(M&, A) const> {
+    using arg_t = std::remove_cvref_t<A>;
+};
+
+template <auto member, auto convert>
+struct FieldSettingTypeImpl {
+    using type = ConvertTraits<decltype(convert)>::arg_t;
+};
+template <auto member>
+struct FieldSettingTypeImpl<member, nullptr> {
+    using type = MemberTraits<decltype(member)>::member_t;
+};
+//! Default setting type of a Field.
+template <auto member, auto convert>
+using FieldSettingType = FieldSettingTypeImpl<member, convert>::type;
+
+//! Traits of a Setting type parameter, which is either the type of the
+//! setting or a Field binding it to a struct member.
+template <typename T>
+struct FieldTraits {
+    using setting_t = T;
+    //! Update() can't be called on settings that are not bound to a struct.
+    struct struct_t;
+    static constexpr bool is_field{false};
+};
+template <auto _member, auto _convert, typename T>
+struct FieldTraits<Field<_member, _convert, T>> {
+    using setting_t = T;
+    using member_t = MemberTraits<decltype(_member)>::member_t;
+    using struct_t = MemberTraits<decltype(_member)>::struct_t;
+    static constexpr bool is_field{true};
+    static constexpr auto member{_member};
+    static constexpr auto convert{_convert};
+};
+
+//! Default value of a Field setting declared without one: the value the
+//! member has in a default-constructed struct.
+template <auto member>
+struct FieldDefault {
+    auto operator()() const { return typename MemberTraits<decltype(member)>::struct_t{}.*member; }
+};
+template <typename T>
+constexpr bool IsFieldDefault{false};
+template <auto member>
+constexpr bool IsFieldDefault<FieldDefault<member>>{true};
+
+//! Default value function to use for formatting the help string.
+template <typename T, typename DefaultFn>
+auto HelpDefault(DefaultFn default_fn)
+{
+    if constexpr (FieldTraits<T>::is_field && std::is_same_v<DefaultFn, std::nullptr_t>) {
+        return FieldDefault<FieldTraits<T>::member>{};
+    } else {
+        return default_fn;
+    }
+}
+
+//! Whether a format string has format specifiers.
+constexpr bool HasFormatSpecifier(const char* str)
+{
+    for (; *str; ++str) {
+        if (*str != '%') continue;
+        if (str[1] != '%') return true;
+        ++str;
+    }
+    return false;
+}
+constexpr bool HasFormatSpecifier(std::nullptr_t) { return false; }
+
 inline std::string_view SettingName(std::string_view summary)
 {
     return summary.substr(0, summary.find_first_of('='));
@@ -66,7 +155,14 @@ struct HelpArg {
     DefaultFn default_fn;
 
     HelpArg(DefaultFn default_fn) : default_fn{std::move(default_fn)} {}
-    T DefaultValue() const { return ConstructDefault<T>(default_fn); }
+    auto DefaultValue() const
+    {
+        if constexpr (std::is_same_v<DefaultFn, std::nullptr_t>) {
+            return T{};
+        } else {
+            return default_fn();
+        }
+    }
     std::string Format(const auto&... args) const
     {
         constexpr util::ConstevalFormatString<sizeof...(args)> fmt{help_str.value};
@@ -101,6 +197,10 @@ std::string SettingHelp(HelpFn help_fn, DefaultFn default_fn, const auto&... arg
         // has a default value.
     } else if constexpr (!std::is_same_v<HelpFn, std::nullptr_t>) {
         ret = help_fn(HelpArg<T, help_str, DefaultFn>{default_fn}, args...);
+    } else if constexpr (IsFieldDefault<DefaultFn> && !HasFormatSpecifier(help_str.value)) {
+        // The default value is a struct member initializer and the help
+        // string does not mention it.
+        ret = help_str.value;
     } else if constexpr (!std::is_same_v<DefaultFn, std::nullptr_t>) {
         ret = strprintf(util::ConstevalFormatString<1>{help_str.value}, HelpValue(default_fn()));
     } else if constexpr (!std::is_same_v<decltype(help_str.value), std::nullptr_t>) {
@@ -731,6 +831,57 @@ T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn def
         if (!Traits::Get(setting, ret)) throw invalid(setting);
         check(setting);
         return ret;
+    }
+}
+
+//! Whether a setting was specified, so it has a value to assign to an options
+//! struct member. A setting that was unset with an empty value (-foo=) counts
+//! as not specified.
+template <typename T, SettingOptions options>
+bool SettingSpecified(const ArgsManager& manager, const std::string& name)
+{
+    if constexpr (ListSetting<T>) {
+        // A disabled list (-nofoo) is specified to be empty, except for
+        // legacy settings, where it is the same as an unspecified list. A
+        // list that was reset with an empty value is not specified.
+        const bool null_resets{!options.legacy && SettingTraits<T, options.legacy>::unset_resets};
+        return !manager.GetSettingsList(name, null_resets).empty() || (!options.legacy && manager.IsArgNegated(name));
+    }
+    return !manager.GetSetting(name).isNull();
+}
+
+//! Default value function for retrieving a setting that is known to be
+//! specified.
+template <typename T>
+struct NoUnsetValue {
+    [[noreturn]] T operator()() const { throw std::logic_error("Specified setting has no value."); }
+};
+
+//! Assign the struct member a Field setting is bound to, if the setting was
+//! specified.
+template <typename F, SettingOptions options, auto check_fn, typename DefaultFn>
+void SettingUpdate(const ArgsManager& manager, std::string_view summary, DefaultFn default_fn, typename FieldTraits<F>::struct_t& out)
+{
+    using Traits = FieldTraits<F>;
+    using T = Traits::setting_t;
+    if (!SettingSpecified<T, options>(manager, std::string{SettingName(summary)})) return;
+    T value{[&]() -> T {
+        if constexpr (options.legacy) {
+            return SettingGet<T, options, check_fn>(manager, summary, default_fn);
+        } else {
+            // The setting was specified, so its unset value is not needed,
+            // and the type does not need to have one.
+            return SettingGet<T, options, check_fn>(manager, summary, NoUnsetValue<T>{});
+        }
+    }()};
+    auto& member{out.*Traits::member};
+    if constexpr (!std::is_same_v<decltype(Traits::convert), const std::nullptr_t>) {
+        Traits::convert(member, value);
+    } else if constexpr (std::is_assignable_v<typename Traits::member_t&, T>) {
+        member = std::move(value);
+    } else {
+        // Setting type is a std::optional wrapping the member type.
+        if (value) member = std::move(*value);
     }
 }
 } // namespace internal
