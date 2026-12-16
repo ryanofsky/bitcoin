@@ -792,4 +792,48 @@ BOOST_AUTO_TEST_CASE(SyntaxTable)
     CheckRow<std::vector<std::string>>("-s=abc", "\"abc\" [\"abc\",]", "\"abc\" [\"abc\",]");
 }
 
+//! Check that if arguments for a checked setting of type T are accepted when
+//! they are parsed, retrieving the setting does not throw. Retrieval can only
+//! throw for values that were not parsed, like values from settings.json.
+template <typename T>
+void CheckParsedValuesRetrieved()
+{
+    const std::vector<std::string> args{"-s", "-s=", "-s=0", "-s=1", "-s=2", "-s=-1", "-s=abc", "-s=99999999999999999999", "-nos", "-nos=1"};
+    auto check{[](const std::vector<std::string>& command_line) {
+        const std::string result{ParseAndGet<Checked<T>>(command_line)};
+        BOOST_CHECK_MESSAGE(!result.starts_with("exception("), util::Join(command_line, " ") << ": " << result);
+    }};
+    check({});
+    for (const auto& first : args) {
+        check({first});
+        for (const auto& second : args) check({first, second});
+    }
+}
+
+BOOST_AUTO_TEST_CASE(ParsedValuesRetrieved)
+{
+    CheckParsedValuesRetrieved<bool>();
+    CheckParsedValuesRetrieved<int64_t>();
+    CheckParsedValuesRetrieved<uint8_t>();
+    CheckParsedValuesRetrieved<std::string>();
+    CheckParsedValuesRetrieved<fs::path>();
+    CheckParsedValuesRetrieved<std::optional<bool>>();
+    CheckParsedValuesRetrieved<std::optional<int>>();
+    CheckParsedValuesRetrieved<std::optional<std::string>>();
+    CheckParsedValuesRetrieved<std::vector<std::string>>();
+    CheckParsedValuesRetrieved<std::vector<int>>();
+    CheckParsedValuesRetrieved<std::vector<bool>>();
+    CheckParsedValuesRetrieved<std::optional<std::vector<std::string>>>();
+    CheckParsedValuesRetrieved<std::optional<std::vector<int>>>();
+    CheckParsedValuesRetrieved<std::variant<Enabled, std::string>>();
+    CheckParsedValuesRetrieved<std::variant<Disabled, std::string>>();
+    CheckParsedValuesRetrieved<std::variant<Enabled, Disabled, int>>();
+    CheckParsedValuesRetrieved<std::variant<Unset, Enabled, Disabled, std::string>>();
+    CheckParsedValuesRetrieved<std::variant<Unset, int, std::string>>();
+    CheckParsedValuesRetrieved<std::variant<Unset, Enabled, uint8_t>>();
+    CheckParsedValuesRetrieved<std::optional<std::variant<Enabled, int>>>();
+    CheckParsedValuesRetrieved<std::vector<std::variant<Enabled, std::string>>>();
+    CheckParsedValuesRetrieved<std::vector<std::variant<Unset, Enabled, int>>>();
+}
+
 BOOST_AUTO_TEST_SUITE_END()
