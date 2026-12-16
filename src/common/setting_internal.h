@@ -331,7 +331,7 @@ struct SettingTraits<std::vector<T>, legacy> {
     {
         if constexpr (std::is_same_v<T, std::string>) {
             // Legacy: elements of string lists are converted the way
-            // ArgsManager::GetArgs() does, which unlike the conversion of
+            // ArgsManager::GetArgs() did, which unlike the conversion of
             // single strings throws if an element is null or a number.
             // Those can only come from a settings.json file.
             out.emplace_back(setting.isFalse() ? "0" : setting.isTrue() ? "1" : setting.get_str());

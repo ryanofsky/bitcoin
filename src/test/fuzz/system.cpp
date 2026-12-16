@@ -7,6 +7,7 @@
 #include <test/fuzz/fuzz.h>
 #include <test/fuzz/util.h>
 #include <test/util/setup_common.h>
+#include <univalue.h>
 
 #include <cstdint>
 #include <set>
@@ -57,7 +58,7 @@ FUZZ_TARGET(system, .init = initialize_system)
             [&] {
                 auto str_arg = fuzzed_data_provider.ConsumeRandomLengthString(16);
                 auto f_value = fuzzed_data_provider.ConsumeBool();
-                args_manager.SoftSetBoolArg(str_arg, f_value);
+                args_manager.SoftSetArg(str_arg, f_value ? "1" : "0");
             },
             [&] {
                 const OptionsCategory options_category = fuzzed_data_provider.PickValueInArray<OptionsCategory>({OptionsCategory::OPTIONS, OptionsCategory::CONNECTION, OptionsCategory::WALLET, OptionsCategory::WALLET_DEBUG_TEST, OptionsCategory::ZMQ, OptionsCategory::DEBUG_TEST, OptionsCategory::CHAINPARAMS, OptionsCategory::NODE_RELAY, OptionsCategory::BLOCK_CREATION, OptionsCategory::RPC, OptionsCategory::GUI, OptionsCategory::COMMANDS, OptionsCategory::REGISTER_COMMANDS, OptionsCategory::CLI_COMMANDS, OptionsCategory::IPC, OptionsCategory::COMMAND_OPTIONS, OptionsCategory::HIDDEN});
@@ -129,15 +130,13 @@ FUZZ_TARGET(system, .init = initialize_system)
     }
 
     const std::string s1 = fuzzed_data_provider.ConsumeRandomLengthString(16);
-    const std::string s2 = fuzzed_data_provider.ConsumeRandomLengthString(16);
-    const int64_t i64 = fuzzed_data_provider.ConsumeIntegral<int64_t>();
-    const bool b = fuzzed_data_provider.ConsumeBool();
 
-    (void)args_manager.GetIntArg(s1, i64);
-    (void)args_manager.GetArg(s1, s2);
+    const common::SettingsValue setting{args_manager.GetSetting(s1)};
+    (void)SettingTo<int64_t>(setting);
+    (void)SettingToString(setting);
+    (void)SettingToBool(setting);
     (void)args_manager.IsArgKnown(s1);
-    (void)args_manager.GetArgs(s1);
-    (void)args_manager.GetBoolArg(s1, b);
+    (void)args_manager.GetSettingsList(s1);
     try {
         (void)args_manager.GetChainTypeString();
     } catch (const std::runtime_error&) {
