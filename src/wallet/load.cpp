@@ -48,7 +48,7 @@ bool VerifyWallets(WalletContext& context)
             chain.initError(strprintf(_("Specified -walletdir \"%s\" is a relative path"), fs::PathToString(wallet_dir)));
             return false;
         }
-        args.ForceSetArg("-walletdir", fs::PathToString(canonical_wallet_dir));
+        settings::WalletDir::ForceSet(args, canonical_wallet_dir);
     }
 
     LogInfo("Using wallet directory %s", fs::PathToString(GetWalletDir()));

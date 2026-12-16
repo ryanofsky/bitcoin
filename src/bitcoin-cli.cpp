@@ -1556,7 +1556,7 @@ static int CommandLineRPC(int argc, char *argv[])
             if (StdinTerminal()) {
                 fputc('\n', stdout);
             }
-            gArgs.ForceSetArg("-rpcpassword", rpcPass);
+            settings::RpcPassword::ForceSet(gArgs, rpcPass);
         }
         std::vector<std::string> args = std::vector<std::string>(&argv[1], &argv[argc]);
         if (settings::StdinWalletPassphrase::Get(gArgs)) {

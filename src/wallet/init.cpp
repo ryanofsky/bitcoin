@@ -87,7 +87,7 @@ bool WalletInit::ParameterInteraction() const
         return true;
     }
 
-    if (::settings::BlocksOnly::Get(gArgs, DEFAULT_BLOCKSONLY) && gArgs.SoftSetBoolArg("-walletbroadcast", false)) {
+    if (::settings::BlocksOnly::Get(gArgs, DEFAULT_BLOCKSONLY) && settings::WalletBroadcast::SoftSet(gArgs, false)) {
         LogInfo("Parameter interaction: -blocksonly=1 -> setting -walletbroadcast=0");
     }
 
