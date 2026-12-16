@@ -109,7 +109,7 @@ static QString GetLangTerritory()
     if(!lang_territory_qsettings.isEmpty())
         lang_territory = lang_territory_qsettings;
     // 3) -lang command line argument
-    lang_territory = QString::fromStdString(settings::Lang::Get(gArgs, lang_territory.toStdString()));
+    if (const auto lang{settings::Lang::Get(gArgs)}) lang_territory = QString::fromStdString(*lang);
     return lang_territory;
 }
 
