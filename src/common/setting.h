@@ -168,8 +168,13 @@ struct Setting {
     }
 
     //! Retrieve setting value from ArgsManager, or the specified default value
-    //! if the setting is unset.
+    //! if the setting is unset. This is only available for legacy settings,
+    //! where it replaces ArgsManager calls that passed a default value. A
+    //! default value passed by the caller can differ from one call to the
+    //! next, so a checked setting declares its default once, with Default or
+    //! DefaultFn, or is declared as std::optional.
     static value_t Get(const ArgsManager& manager, const value_t& default_value)
+        requires(options.legacy)
     {
         return internal::SettingGet<value_t, options>(manager, summary.value, [&] { return default_value; });
     }
