@@ -5,13 +5,18 @@
 #include <common/args.h>
 #include <common/setting.h>
 #include <test/util/common.h>
+#include <test/util/setting_types.h>
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
+#include <uint256.h>
 #include <univalue.h>
 #include <util/fs.h>
+#include <util/strencodings.h>
 #include <util/string.h>
 
 #include <boost/test/unit_test.hpp>
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <optional>
@@ -841,6 +846,65 @@ BOOST_AUTO_TEST_CASE(ParsedValuesRetrieved)
     CheckParsedValuesRetrieved<std::optional<std::variant<Enabled, int>>>();
     CheckParsedValuesRetrieved<std::vector<std::variant<Enabled, std::string>>>();
     CheckParsedValuesRetrieved<std::vector<std::variant<Unset, Enabled, int>>>();
+}
+
+// Check that values which are not parsed, like values from settings.json, are
+// converted and checked when a setting is retrieved, the same way values are
+// when they are parsed.
+BOOST_AUTO_TEST_CASE(CustomStoredValues)
+{
+    using AtLeastOne = Setting<"-s", int>::Check<[](int value) { return value < 1 ? "It must be at least 1." : ""; }>;
+    using Hash = Setting<"-s", std::optional<example_types::BlockHash>>;
+    using List = Setting<"-s", std::vector<int>>::Check<[](int value) { return value < 1 ? "It must be at least 1." : ""; }>;
+    auto get_json{[](const char* json, const auto& get) {
+        SettingsValue value;
+        BOOST_REQUIRE(value.read(json));
+        ArgsManager args;
+        args.LockSettings([&](common::Settings& settings) { settings.rw_settings["s"] = value; });
+        return Retrieve([&] { return get(args); });
+    }};
+    auto at_least_one{[](const ArgsManager& args) { return AtLeastOne::Get(args); }};
+    auto hash{[](const ArgsManager& args) { return Hash::Get(args).has_value(); }};
+    auto list{[](const ArgsManager& args) { return List::Get(args); }};
+    BOOST_CHECK_EQUAL(get_json("5", at_least_one), "5");
+    BOOST_CHECK_EQUAL(get_json("0", at_least_one), "exception(Invalid value 0 for setting -s. It must be at least 1.)");
+    BOOST_CHECK_EQUAL(get_json(R"("0")", at_least_one), "exception(Invalid value \"0\" for setting -s. It must be at least 1.)");
+    // A disabled setting is checked with the value it stands for, 0 here.
+    BOOST_CHECK_EQUAL(get_json("false", at_least_one), "exception(Invalid value false for setting -s. It must be at least 1.)");
+    BOOST_CHECK_EQUAL(get_json("[5, 0]", list), "exception(Invalid value 0 for setting -s. It must be at least 1.)");
+    BOOST_CHECK_EQUAL(get_json("[5, 6]", list), "[5,6,]");
+    BOOST_CHECK_EQUAL(get_json(R"("0000111122223333444455556666777788889999aaaabbbbccccddddeeeeffff")", hash), "true");
+    BOOST_CHECK_EQUAL(get_json(R"("abc")", hash), "exception(Invalid value \"abc\" for setting -s. It must be set to a block hash.)");
+
+    // A custom type can be disabled if its underlying type can, and
+    // FromUnderlying() accepts the disabled value of the underlying type.
+    // Otherwise disabling the setting is an error.
+    {
+        using Percent = Setting<"-s", example_types::Percent>;
+        ArgsManager args;
+        Percent::Register(args);
+        const char* argv[]{"unused", "-nos"};
+        std::string error;
+        BOOST_CHECK(args.ParseParameters(2, argv, error));
+        BOOST_CHECK_EQUAL(Percent::Get(args).value, 0);
+    }
+    {
+        ArgsManager args;
+        Hash::Register(args);
+        const char* argv[]{"unused", "-nos"};
+        std::string error;
+        BOOST_CHECK(!args.ParseParameters(2, argv, error));
+        BOOST_CHECK_EQUAL(error, "Negating of -s is meaningless and therefore forbidden");
+    }
+    // Disabling a list clears it, whatever its element type accepts.
+    BOOST_CHECK_EQUAL(ParseAndGet<List>({"-s=5", "-nos"}), "[]");
+
+    // The same values are rejected when they are parsed, including -nos,
+    // which stands for 0.
+    BOOST_CHECK_EQUAL(ParseAndGet<AtLeastOne>({"-s=0"}), "error(Cannot set -s value to '0'. It must be at least 1.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<AtLeastOne>({"-nos"}), "error(Negating of -s is meaningless and therefore forbidden)");
+    BOOST_CHECK_EQUAL(ParseAndGet<List>({"-s=5", "-s=0"}), "error(Cannot set -s value to '0'. It must be at least 1.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<List>({"-s=5", "-s=6"}), "[5,6,]");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
