@@ -93,6 +93,11 @@ struct ArgInfo {
     bool allow_disabled{true};
     //! Whether the setting can be enabled without a value (-foo).
     bool allow_enabled{true};
+    //! Whether the setting is a list setting, which can be assigned more
+    //! than once, if that is known. It is known for settings registered
+    //! through a Setting declaration with a type, and not for settings
+    //! registered by calling AddArg directly.
+    std::optional<bool> list{};
     //! Function converting a value (-foo=value) to the JSON value to store,
     //! returning nullopt if it is not valid. It can set an error saying
     //! what is expected, to use in place of the description from expected.
@@ -202,9 +207,11 @@ public:
     common::SettingsValue GetSetting(const std::string& arg) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
-     * Get list of setting values.
+     * Get list of setting values. If null_resets is true, a null value
+     * discards values specified before it and values from lower priority
+     * sources, see common::GetSettingsList().
      */
-    std::vector<common::SettingsValue> GetSettingsList(const std::string& arg) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
+    std::vector<common::SettingsValue> GetSettingsList(const std::string& arg, bool null_resets = false) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     ArgsManager();
     ~ArgsManager();

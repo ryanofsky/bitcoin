@@ -963,10 +963,10 @@ common::SettingsValue ArgsManager::GetSetting(const std::string& arg) const
     return GetSetting_(arg);
 }
 
-std::vector<common::SettingsValue> ArgsManager::GetSettingsList(const std::string& arg) const
+std::vector<common::SettingsValue> ArgsManager::GetSettingsList(const std::string& arg, bool null_resets) const
 {
     LOCK(cs_args);
-    return common::GetSettingsList(m_settings, m_network, SettingName(arg), !UseDefaultSection(arg));
+    return common::GetSettingsList(m_settings, m_network, SettingName(arg), !UseDefaultSection(arg), null_resets);
 }
 
 void ArgsManager::logArgsPrefix(

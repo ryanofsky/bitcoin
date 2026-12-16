@@ -19,6 +19,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <variant>
 #include <vector>
 
 namespace common {
@@ -316,25 +317,121 @@ std::string SettingExpected()
 template <typename T>
 T SettingUnset()
 {
-    return T{};
+    if constexpr (requires { SettingTraits<T, false>::Unset(); }) {
+        return SettingTraits<T, false>::Unset();
+    } else {
+        return T{};
+    }
 }
 
+//! std::variant accepts the syntax that any of its alternative types accept.
+//! Each kind of input goes to the first alternative that accepts it:
+//!
+//! - A setting enabled without a value (-foo) is retrieved as the first
+//!   alternative that can be enabled without a value, like Enabled.
+//! - A disabled setting (-nofoo) is retrieved as the first alternative that
+//!   can be disabled, like Disabled, or a string, which will be empty.
+//! - A value (-foo=value) is retrieved as the first alternative that can
+//!   parse it.
+//! - A setting that was not specified is retrieved as the first alternative
+//!   that has a value for unset settings, like Unset or std::optional.
+//!
+//! So std::variant<Enabled, std::string> can distinguish -foo from -foo=abc,
+//! and std::variant<Enabled, Disabled, std::string> can also distinguish
+//! -nofoo from an empty string.
+//!
+//! bool is not allowed as an alternative, because it would accept the values
+//! 0 and 1 and make them ambiguous with number and string alternatives. Use
+//! Enabled and Disabled instead.
+template <typename... Ts, bool legacy>
+struct SettingTraits<std::variant<Ts...>, legacy> {
+    static_assert((!std::is_same_v<Ts, bool> && ...), "bool is not allowed in a std::variant setting type, use common::Enabled and common::Disabled instead.");
+    static_assert(!legacy, "std::variant setting types are not supported for legacy settings, because legacy settings do not store which kind of value was specified.");
+    using variant_t = std::variant<Ts...>;
+    static constexpr bool accept_disabled{(SettingTraits<Ts, legacy>::accept_disabled || ...)};
+    static constexpr bool accept_enabled{(SettingTraits<Ts, legacy>::accept_enabled || ...)};
+    static constexpr bool accept_unset{(SettingTraits<Ts, legacy>::accept_unset || ...)};
+    static std::string Expected()
+    {
+        // List what the alternatives expect, without repeats.
+        std::vector<std::string> expected;
+        for (const std::string& alt : {SettingExpected<Ts>()...}) {
+            if (std::find(expected.begin(), expected.end(), alt) == expected.end()) expected.push_back(alt);
+        }
+        return util::Join(expected, " or ");
+    }
+    static std::optional<SettingsValue> Parse(std::string_view value)
+    {
+        std::optional<SettingsValue> parsed;
+        ((parsed = SettingTraits<Ts, legacy>::Parse(value)) || ...);
+        return parsed;
+    }
+    static bool Get(const SettingsValue& setting, variant_t& out)
+    {
+        return (GetAlternative<Ts>(setting, out) || ...);
+    }
+    static variant_t Unset()
+    {
+        std::optional<variant_t> ret;
+        (UnsetAlternative<Ts>(ret) || ...);
+        return *ret;
+    }
+
+private:
+    template <typename T>
+    static bool GetAlternative(const SettingsValue& setting, variant_t& out)
+    {
+        T value{};
+        // Only use an alternative for the kind of input it accepts: a disabled
+        // setting is stored as false and a setting without a value as true.
+        if (setting.isFalse() && !SettingTraits<T, legacy>::accept_disabled) return false;
+        if (setting.isTrue() && !SettingTraits<T, legacy>::accept_enabled) return false;
+        if (!SettingTraits<T, legacy>::Get(setting, value)) return false;
+        out = std::move(value);
+        return true;
+    }
+    template <typename T>
+    static bool UnsetAlternative(std::optional<variant_t>& out)
+    {
+        if constexpr (SettingTraits<T, legacy>::accept_unset) {
+            out = variant_t{SettingUnset<T>()};
+            return true;
+        } else {
+            return false;
+        }
+    }
+};
+
 //! std::vector is a list setting, which can be specified more than once.
-//! Lists are only supported for legacy settings so far, so there is no
-//! Parse() function.
+//! Each value has to be valid for the element type, and disabling the setting
+//! (-nofoo) clears the values specified before it.
 template <typename T, bool legacy>
 struct SettingTraits<std::vector<T>, legacy> {
     static constexpr bool is_list{true};
-    static constexpr const char* expected{"a list"};
+    static constexpr bool unset_resets{false};
+    static constexpr bool accept_disabled{true};
+    static constexpr bool accept_enabled{SettingTraits<T, legacy>::accept_enabled};
+    static constexpr bool accept_unset{true};
+    static std::string Expected() { return SettingExpected<T>(); }
+    static std::optional<SettingsValue> Parse(std::string_view value) { return SettingTraits<T, legacy>::Parse(value); }
+    //! Clear the list when the setting is disabled.
+    static void Disable(std::vector<T>& out) { out.clear(); }
     //! Add one stored value to the list.
     static bool Append(const SettingsValue& setting, std::vector<T>& out)
     {
-        if constexpr (std::is_same_v<T, std::string>) {
+        if constexpr (legacy && std::is_same_v<T, std::string>) {
             // Legacy: elements of string lists are converted the way
             // ArgsManager::GetArgs() did, which unlike the conversion of
             // single strings throws if an element is null or a number.
             // Those can only come from a settings.json file.
             out.emplace_back(setting.isFalse() ? "0" : setting.isTrue() ? "1" : setting.get_str());
+            return true;
+        }
+        if (!legacy && setting.isNull()) {
+            // An empty value (-foo=) adds an element with the unset value
+            // of the element type, like nullopt or an empty string.
+            static_assert(legacy || SettingTraits<T, legacy>::accept_unset, "List element type has no value representing an empty element.");
+            out.push_back(SettingUnset<T>());
             return true;
         }
         T value{};
@@ -344,13 +441,25 @@ struct SettingTraits<std::vector<T>, legacy> {
     }
 };
 
-//! An optional list is nullopt if the setting was not specified.
+//! An optional list is nullopt if the setting was not specified, and an empty
+//! list if it was disabled. An empty value (-foo=) unsets the list, discarding
+//! values specified before it and values from lower priority sources.
 template <typename T, bool legacy>
 struct SettingTraits<std::optional<std::vector<T>>, legacy> {
     static constexpr bool is_list{true};
-    static constexpr const char* expected{"a list"};
+    static constexpr bool unset_resets{true};
+    static constexpr bool accept_disabled{true};
+    static constexpr bool accept_enabled{SettingTraits<T, legacy>::accept_enabled};
+    static constexpr bool accept_unset{true};
+    static std::string Expected() { return SettingExpected<T>(); }
+    static std::optional<SettingsValue> Parse(std::string_view value) { return SettingTraits<T, legacy>::Parse(value); }
+    static void Disable(std::optional<std::vector<T>>& out) { out.emplace(); }
     static bool Append(const SettingsValue& setting, std::optional<std::vector<T>>& out)
     {
+        if (!legacy && setting.isNull()) {
+            out.reset();
+            return true;
+        }
         const bool empty{!out};
         if (empty) out.emplace();
         const bool appended{SettingTraits<std::vector<T>, legacy>::Append(setting, *out)};
@@ -361,7 +470,7 @@ struct SettingTraits<std::optional<std::vector<T>>, legacy> {
 
 //! Whether a setting type is a list.
 template <typename T>
-concept ListSetting = requires { SettingTraits<T, true>::is_list; };
+concept ListSetting = requires { SettingTraits<T, false>::is_list; };
 
 //! Type of one value of a setting: the element type of a list, and the
 //! wrapped type of an optional.
@@ -405,6 +514,13 @@ template <typename T, SettingOptions options>
 ArgInfo SettingArgInfo()
 {
     ArgInfo info{.legacy = options.legacy, .allow_disabled = options.allow_disabled, .allow_enabled = options.allow_enabled};
+    // Whether the setting is a list is known from its type, unless it is
+    // declared as unused.
+    if constexpr (std::is_same_v<T, Unused>) {
+        static_assert(options.legacy, "A setting declared with common::Unused has to be a legacy setting.");
+    } else {
+        info.list = ListSetting<T>;
+    }
     if constexpr (!options.legacy) {
         using Traits = SettingTraits<T, false>;
         info.allow_disabled = info.allow_disabled && Traits::accept_disabled;
@@ -469,11 +585,26 @@ T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn def
         return std::runtime_error(strprintf("Invalid value %s for setting %s. It must be %s.", setting.write(), name, SettingExpected<T>()));
     }};
     if constexpr (ListSetting<T>) {
-        // Legacy: values are added to the default value, and values that
-        // can't be converted are skipped. Lists are only supported for
-        // legacy settings so far.
-        T ret{unset_value()};
-        for (const SettingsValue& setting : manager.GetSettingsList(name)) Traits::Append(setting, ret);
+        // If an empty value resets the list, values before it and values
+        // from lower priority sources are not returned.
+        const std::vector<SettingsValue> settings{manager.GetSettingsList(name, /*null_resets=*/!legacy && Traits::unset_resets)};
+        if constexpr (legacy) {
+            // Legacy: values are added to the default value instead of
+            // replacing it, values that can't be converted are skipped, and
+            // a disabled list is the default value instead of an empty list.
+            T ret{unset_value()};
+            for (const SettingsValue& setting : settings) Traits::Append(setting, ret);
+            return ret;
+        }
+        // List values from all sources, after the last time the setting was
+        // disabled.
+        const bool negated{manager.GetSetting(name).isFalse()};
+        if (settings.empty() && !negated) return unset_value();
+        T ret{};
+        if (negated) Traits::Disable(ret);
+        for (const SettingsValue& setting : settings) {
+            if (!Traits::Append(setting, ret)) throw invalid(setting);
+        }
         return ret;
     } else {
         const SettingsValue setting{manager.GetSetting(name)};

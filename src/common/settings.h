@@ -74,10 +74,16 @@ SettingsValue GetSetting(const Settings& settings,
 
 //! Get combined setting value similar to GetSetting(), except if setting was
 //! specified multiple times, return a list of all the values specified.
+//!
+//! @param null_resets  Treat a null value as resetting the setting: values
+//!                     before it in the same source, and values from sources
+//!                     with lower priority, are not returned, and neither is
+//!                     the null value.
 std::vector<SettingsValue> GetSettingsList(const Settings& settings,
     const std::string& section,
     const std::string& name,
-    bool ignore_default_section_config);
+    bool ignore_default_section_config,
+    bool null_resets = false);
 
 //! Return true if a setting is set in the default config file section, and not
 //! overridden by a higher priority command-line or network section value.
