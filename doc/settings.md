@@ -11,9 +11,7 @@ settings is in [bitcoin-conf.md](bitcoin-conf.md).
 New settings should be [checked settings](#checked-settings), whose values
 are validated when they are parsed. Settings that existed before the
 `Setting` class are [legacy settings](#legacy-settings), declared with
-`SettingOptions{.legacy = true}`, and behave as they did. Not every setting is declared with
-the class yet, and [#31260](https://github.com/bitcoin/bitcoin/pull/31260) declares the rest. Checked list settings are
-implemented in [#17580](https://github.com/bitcoin/bitcoin/pull/17580).
+`SettingOptions{.legacy = true}`, and behave as they did.
 
 ## Declaring a setting
 
@@ -73,6 +71,13 @@ if (settings::Listen::SoftSet(args, false)) {
 | `std::string`, `fs::path` | Text and paths |
 | `std::optional<T>` | Settings without a simple default, or where code needs to know whether the setting was specified. It is `nullopt` if it was not |
 | `std::vector<T>` | List settings, which can be specified more than once |
+| `std::optional<std::vector<T>>` | Lists where not specifying the setting does not mean the same as an empty list, for example because the node then chooses automatically. It is `nullopt` if the setting was not specified, an empty list after `-nofoo`, and `-foo=` goes back to not specified |
+| `std::variant<Enabled, T>` | Settings that do something when specified without a value, and can also be given one: `-foo` or `-foo=<value>`. A `-rescan` setting that takes an optional start height would be `std::variant<Enabled, int64_t>` |
+| `std::vector<std::variant<Enabled, T>>` | Lists where each occurrence either names something or just turns the feature on, like `-blockfilterindex` and `-blockfilterindex=<type>` (whose list is also optional, so that `-blockfilterindex=` resets it) |
+| `std::variant<Disabled, T>` | Settings where `-nofoo` is a state of its own, which code has to tell apart from an empty or zero value |
+| `std::variant<Unset, ...>` | Settings without a default value where code has to know that nothing was specified, and the other alternatives have no value that can stand for it |
+
+The variant and list types are described [below](#lists-and-settings-with-more-than-one-form).
 
 ## Legacy settings
 
@@ -122,3 +127,54 @@ Values in the `settings.json` file are checked when the file is read.
 
 Removing `.legacy = true` from an existing declaration changes which values
 the setting accepts, so it is a behavior change that needs a release note.
+
+## Lists and settings with more than one form
+
+A `std::vector<T>` setting is a list. Each value has to be valid for `T`, and
+disabling the setting (`-nofoo`) clears the values specified before it. An
+empty value (`-foo=`) is an element: an empty string, or `nullopt` in a
+`std::vector<std::optional<T>>`.
+
+With a plain list, code can't tell a setting that was not specified from one
+that was disabled: both are empty lists. Use `std::optional<std::vector<T>>`
+when they mean different things, like "connect automatically" and "make no
+connections". It is `nullopt` when the setting was not specified, and an
+empty value resets it to that, discarding values specified before it and
+values from the configuration file.
+
+A setting that can be specified in ways that mean different things is
+declared with `std::variant`, using the marker types `common::Enabled`,
+`common::Disabled` and `common::Unset` for the forms that have no value:
+
+| Type | `-foo` | `-nofoo` | `-foo=abc` | not specified, or `-foo=` |
+|------|--------|----------|------------|---------------------------|
+| `std::variant<Enabled, std::string>` | `Enabled` | `""` | `"abc"` | `""` |
+| `std::variant<Disabled, std::string>` | error | `Disabled` | `"abc"` | `""` |
+| `std::variant<Unset, Enabled, Disabled, std::string>` | `Enabled` | `Disabled` | `"abc"` | `Unset` |
+
+Each form is retrieved as the first alternative that accepts it, so the order
+of alternatives matters: a marker type has to come before a type like
+`std::string` that accepts the same form, and in
+`std::variant<std::string, int64_t>` the integer is never used. `bool` is not
+allowed as an alternative; use `Enabled` and `Disabled`.
+
+Some advice on choosing:
+
+- **`Enabled`** is for settings that read as a command, where the value is an
+  optional detail. If the setting is only on or off, use `bool`.
+- **`Disabled`** is rarely needed, because every basic type already gives
+  `-nofoo` a value: false, 0 or empty. Add it when that value is also a
+  legitimate value of the setting and code has to tell them apart.
+- **Disabling a setting always means none, false, zero or empty.** Don't use
+  `Disabled` to give `-nofoo` another meaning, like "use the default" or "no
+  limit". For a maximum, limit or timeout, where `-nofoo` reads as "no limit"
+  but 0 means the opposite, forbid disabling with
+  `SettingOptions{.allow_disabled = false}`, and add an explicit value if
+  "unlimited" is needed.
+- **`Unset`** and defaults: a setting that is not specified is retrieved as
+  its `::Default` value if it has one. Otherwise it is the first alternative
+  that has a value for an unset setting: `Unset`, or an empty string or 0. So
+  `Unset` is only ever retrieved from a setting without a default, and a
+  variant in which no alternative has such a value, like
+  `std::variant<Enabled, Disabled>`, does not compile without a default.
+  Outside of variants, `std::optional<T>` does the same job.
