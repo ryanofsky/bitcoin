@@ -70,7 +70,7 @@ using FallbackFee = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using KeyPool = common::Setting<
-    "-keypool=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-keypool=<n>", int64_t, common::SettingOptions{},
     "Set key pool size to <n> (default: %u). Warning: Smaller sizes may increase the risk of losing funds when restoring from an old backup, if none of the addresses in the original keypool have been used.">
     ::Default<DEFAULT_KEYPOOL_SIZE>
     ::Category<OptionsCategory::WALLET>;
@@ -111,7 +111,7 @@ using SpendZeroConfChange = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using TxConfirmTarget = common::Setting<
-    "-txconfirmtarget=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-txconfirmtarget=<n>", int64_t, common::SettingOptions{},
     "Include enough fee so transactions begin confirmation on average within n blocks (default: %u)">
     ::Default<DEFAULT_TX_CONFIRM_TARGET>
     ::Category<OptionsCategory::WALLET>;
