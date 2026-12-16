@@ -54,6 +54,16 @@ types in different places by accident, and a misspelled setting name is a
 compile error. It returns the declared default if the setting was not
 specified, or otherwise a default-constructed value.
 
+Code can also set a setting, for example to change what one setting defaults
+to when another one is specified. `SoftSet()` sets a value only if none was
+specified, and `ForceSet()` overrides a value that was:
+
+```cpp
+if (settings::Listen::SoftSet(args, false)) {
+    LogInfo("parameter interaction: -connect or -maxconnections=0 set -> setting -listen=0");
+}
+```
+
 ## Choosing a type
 
 | Type | Use for |
@@ -68,15 +78,19 @@ specified, or otherwise a default-constructed value.
 
 A setting declared with `SettingOptions{.legacy = true}` accepts any value on
 the command line, and the value is converted to the declared type when it is
-retrieved, the way `ArgsManager::GetArg()`, `GetIntArg()`, `GetBoolArg()` and
-`GetArgs()` convert values. For example `-foo=abc` is 0 if `-foo` is an
+retrieved, the way the `ArgsManager` methods `GetArg()`, `GetIntArg()`,
+`GetBoolArg()` and `GetArgs()` converted values before the `Setting` class
+replaced them. For example `-foo=abc` is 0 if `-foo` is an
 integer setting and false if it is a bool setting. Settings that existed
 before the `Setting` class are legacy settings, so their behavior is
 unchanged.
 
 Code that used to retrieve one setting as different types can use the
-`As<T>` accessor of a legacy setting, and `Value()` returns the stored JSON
-value. These mark places to clean up, and should not be used in new code.
+`As<T>` accessor of a legacy setting, code that passed a default value when
+retrieving a setting can pass it to `Get()`, and `Value()` returns the stored
+JSON value. These mark places to clean up, and should not be used in new
+code. The `As<T>` accessor and `Get()` with a default value are not available
+for checked settings, which have one type and declare their default.
 
 ## Checked settings
 
