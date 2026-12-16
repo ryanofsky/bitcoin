@@ -2754,23 +2754,8 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     interfaces::Chain* chain = context.chain;
     const ArgsManager& args = *Assert(context.args);
 
-    if (!settings::AddressType::Get(args).empty()) {
-        std::optional<OutputType> parsed = ParseOutputType(settings::AddressType::Get(args));
-        if (!parsed) {
-            error = strprintf(_("Unknown address type '%s'"), settings::AddressType::Get(args));
-            return false;
-        }
-        wallet->m_default_address_type = parsed.value();
-    }
-
-    if (!settings::ChangeType::Get(args).empty()) {
-        std::optional<OutputType> parsed = ParseOutputType(settings::ChangeType::Get(args));
-        if (!parsed) {
-            error = strprintf(_("Unknown change type '%s'"), settings::ChangeType::Get(args));
-            return false;
-        }
-        wallet->m_default_change_type = parsed.value();
-    }
+    if (const auto type{settings::AddressType::Get(args)}) wallet->m_default_address_type = *type;
+    if (const auto type{settings::ChangeType::Get(args)}) wallet->m_default_change_type = *type;
 
     if (const auto arg{settings::MinTxFee::Get(args)}) {
         std::optional<CAmount> min_tx_fee = ParseMoney(*arg);

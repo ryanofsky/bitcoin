@@ -12,8 +12,18 @@
 #include <wallet/coincontrol.h>
 #include <wallet/wallet.h>
 
+#include <optional>
 #include <string>
 #include <vector>
+
+//! Output types are specified by name in settings.
+template <>
+struct common::SettingType<OutputType> {
+    using underlying = std::string;
+    static std::string Expected() { return "one of " + FormatAllOutputTypes(); }
+    static std::optional<OutputType> FromUnderlying(const std::string& value) { return ParseOutputType(value); }
+    static std::string ToUnderlying(OutputType value) { return FormatOutputType(value); }
+};
 
 namespace wallet {
 
@@ -32,7 +42,7 @@ using Wallet = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using AddressType = common::Setting<
-    "-addresstype", std::string, common::SettingOptions{.allow_disabled = false},
+    "-addresstype", std::optional<OutputType>, common::SettingOptions{},
     "What type of addresses to use (%s, default: \"%s\")">
     ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes(), FormatOutputType(DEFAULT_ADDRESS_TYPE)); }>
     ::Category<OptionsCategory::WALLET>;
@@ -44,7 +54,7 @@ using AvoidPartialSpends = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using ChangeType = common::Setting<
-    "-changetype", std::string, common::SettingOptions{.allow_disabled = false},
+    "-changetype", std::optional<OutputType>, common::SettingOptions{},
     "What type of change to use (%s). Default is \"legacy\" when "
                    "-addresstype=legacy, else it is an implementation detail.">
     ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes()); }>
