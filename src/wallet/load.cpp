@@ -59,7 +59,9 @@ bool VerifyWallets(WalletContext& context)
 
     // For backwards compatibility if an unnamed top level wallet exists in the
     // wallets directory, include it in the default list of wallets to load.
-    if (settings::Wallet::Value(args).isNull()) {
+    // An empty -wallet= value has a null value, but specifies the default
+    // wallet, so it is in the list.
+    if (settings::Wallet::Value(args).isNull() && chain.getSettingsList("wallet").empty()) {
         DatabaseOptions options;
         DatabaseStatus status;
         ReadDatabaseArgs(args, options);
@@ -80,12 +82,14 @@ bool VerifyWallets(WalletContext& context)
     std::set<fs::path> wallet_paths;
 
     for (const auto& wallet : chain.getSettingsList("wallet")) {
-        if (!wallet.isStr()) {
+        // An empty -wallet= value is stored as null and is the default
+        // wallet, which has an empty name.
+        if (!wallet.isStr() && !wallet.isNull()) {
             chain.initError(_("Invalid value detected for '-wallet' or '-nowallet'. "
                               "'-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets"));
             return false;
         }
-        const auto& wallet_file = wallet.get_str();
+        const std::string wallet_file{wallet.isNull() ? "" : wallet.get_str()};
         const fs::path path = fsbridge::AbsPathJoin(GetWalletDir(), fs::PathFromString(wallet_file));
 
         if (!wallet_paths.insert(path).second) {
@@ -122,12 +126,12 @@ bool LoadWallets(WalletContext& context)
     try {
         std::set<fs::path> wallet_paths;
         for (const auto& wallet : chain.getSettingsList("wallet")) {
-            if (!wallet.isStr()) {
+            if (!wallet.isStr() && !wallet.isNull()) {
                 chain.initError(_("Invalid value detected for '-wallet' or '-nowallet'. "
                                   "'-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets"));
                 return false;
             }
-            const auto& name = wallet.get_str();
+            const std::string name{wallet.isNull() ? "" : wallet.get_str()};
             if (!wallet_paths.insert(fs::PathFromString(name)).second) {
                 continue;
             }

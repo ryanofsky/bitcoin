@@ -224,7 +224,7 @@ class ConfArgsTest(BitcoinTestFramework):
         if self.is_wallet_compiled():
             for value in [0, 'not_a_boolean']:
                 self.nodes[0].assert_start_raises_init_error(
-                    expected_msg="Error: Invalid value detected for '-wallet' or '-nowallet'. '-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets",
+                    expected_msg=f"Error: Error parsing command line arguments: Cannot negate -wallet at the same time as setting a value ('{value}').",
                     extra_args=[f'-nowallet={value}'],
                 )
 
