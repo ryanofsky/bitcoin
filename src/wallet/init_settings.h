@@ -32,7 +32,7 @@ using Wallet = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using AddressType = common::Setting<
-    "-addresstype", std::string, common::SettingOptions{.legacy = true},
+    "-addresstype", std::string, common::SettingOptions{.allow_disabled = false},
     "What type of addresses to use (%s, default: \"%s\")">
     ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes(), FormatOutputType(DEFAULT_ADDRESS_TYPE)); }>
     ::Category<OptionsCategory::WALLET>;
@@ -44,7 +44,7 @@ using AvoidPartialSpends = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using ChangeType = common::Setting<
-    "-changetype", std::string, common::SettingOptions{.legacy = true},
+    "-changetype", std::string, common::SettingOptions{.allow_disabled = false},
     "What type of change to use (%s). Default is \"legacy\" when "
                    "-addresstype=legacy, else it is an implementation detail.">
     ::HelpFn<[](const auto& help) { return help.Format(FormatAllOutputTypes()); }>
@@ -128,7 +128,7 @@ using WalletDir = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using WalletNotify = common::Setting<
-    "-walletnotify=<cmd>", std::string, common::SettingOptions{.legacy = true},
+    "-walletnotify=<cmd>", std::string, common::SettingOptions{},
     "Execute command when a wallet transaction changes. %s in cmd is replaced by TxID, %w is replaced by wallet name, %b is replaced by the hash of the block including the transaction (set to 'unconfirmed' if the transaction is not included) and %h is replaced by the block height (-1 if not included). %w is not currently implemented on windows. On systems where %w is supported, it should NOT be quoted because this would break shell escaping used to invoke the command.">
     ::Category<OptionsCategory::WALLET>;
 
