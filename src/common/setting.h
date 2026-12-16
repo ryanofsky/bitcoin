@@ -152,6 +152,9 @@ struct Setting {
         return internal::SettingHelp<T, help_str>(help_fn, default_fn, args...);
     }
 
+    //! Return name of the setting, like "-foo".
+    static std::string Name() { return std::string{internal::SettingName(summary.value)}; }
+
     //! Register setting with ArgsManager.
     static void Register(ArgsManager& manager, const auto&... args)
     {
@@ -181,6 +184,21 @@ struct Setting {
     static SettingsValue Value(const ArgsManager& manager)
     {
         return internal::SettingGet<SettingsValue, options>(manager, summary.value, nullptr);
+    }
+
+    //! Set the setting to a value if no value was specified for it, and
+    //! return whether it was set. This is used to change the default value of
+    //! one setting depending on the value of another one.
+    static bool SoftSet(ArgsManager& manager, const value_t& value)
+    {
+        return manager.SoftSetArg(Name(), internal::SettingArgString(value));
+    }
+
+    //! Set the setting to a value, overriding values that were specified for
+    //! it.
+    static void ForceSet(ArgsManager& manager, const value_t& value)
+    {
+        manager.ForceSetArg(Name(), internal::SettingArgString(value));
     }
 
     //! HelpFn accessor specifying a lambda or callback function that can format the

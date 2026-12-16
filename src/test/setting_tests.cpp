@@ -376,6 +376,36 @@ BOOST_AUTO_TEST_CASE(CheckedUnset)
     BOOST_CHECK_EQUAL(ParseAndGet<Checked<std::optional<int64_t>>>({}, "s=\n"), "nullopt");
 }
 
+// Check that code can set values of settings through their declarations.
+BOOST_AUTO_TEST_CASE(SoftSetAndForceSet)
+{
+    ArgsManager args;
+    Legacy<bool>::Register(args);
+    // A soft set only has an effect if the setting has no value.
+    BOOST_CHECK(Legacy<bool>::SoftSet(args, true));
+    BOOST_CHECK_EQUAL(Legacy<bool>::Get(args), true);
+    BOOST_CHECK(!Legacy<bool>::SoftSet(args, false));
+    BOOST_CHECK_EQUAL(Legacy<bool>::Get(args), true);
+    // A forced set overrides the value, and values are stored the way they
+    // would be written on the command line.
+    Legacy<bool>::ForceSet(args, false);
+    BOOST_CHECK_EQUAL(Legacy<bool>::Get(args), false);
+    BOOST_CHECK_EQUAL(Legacy<bool>::Value(args).write(), "\"0\"");
+    Legacy<std::optional<int64_t>>::ForceSet(args, 5);
+    BOOST_CHECK_EQUAL(Legacy<std::optional<int64_t>>::Get(args), 5);
+    Legacy<std::string>::ForceSet(args, "str");
+    BOOST_CHECK_EQUAL(Legacy<std::string>::Get(args), "str");
+    Legacy<fs::path>::ForceSet(args, fs::path{"dir"} / "file");
+    BOOST_CHECK(Legacy<fs::path>::Get(args) == fs::path{"dir"} / "file");
+
+    // Values of checked settings are parsed when they are set.
+    ArgsManager checked_args;
+    Checked<int64_t>::Register(checked_args);
+    BOOST_CHECK(Checked<int64_t>::SoftSet(checked_args, 5));
+    BOOST_CHECK_EQUAL(Checked<int64_t>::Value(checked_args).write(), "5");
+    BOOST_CHECK_EQUAL(Checked<int64_t>::Get(checked_args), 5);
+}
+
 // Check that values of checked settings in configuration files are checked
 // like command line values.
 BOOST_AUTO_TEST_CASE(CheckedConfig)
