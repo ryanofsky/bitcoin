@@ -20,7 +20,7 @@ namespace wallet {
 namespace settings {
 
 using DisableWallet = common::Setting<
-    "-disablewallet", bool, common::SettingOptions{.legacy = true},
+    "-disablewallet", bool, common::SettingOptions{},
     "Do not load the wallet and disable wallet RPC calls">
     ::Default<DEFAULT_DISABLE_WALLET>
     ::HelpArgs<>
@@ -38,7 +38,7 @@ using AddressType = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using AvoidPartialSpends = common::Setting<
-    "-avoidpartialspends", bool, common::SettingOptions{.legacy = true},
+    "-avoidpartialspends", bool, common::SettingOptions{},
     "Group outputs by address, selecting many (possibly all) or none, instead of selecting on a per-output basis. Privacy is improved as addresses are mostly swept with fewer transactions and outputs are aggregated in clean change addresses. It may result in higher fees due to less optimal coin selection caused by this added limitation and possibly a larger-than-necessary number of inputs being used. Always enabled for wallets with \"avoid_reuse\" enabled, otherwise default: %u.">
     ::DefaultFn<[] { return DEFAULT_AVOIDPARTIALSPENDS; }>
     ::Category<OptionsCategory::WALLET>;
@@ -105,7 +105,7 @@ using Signer = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using SpendZeroConfChange = common::Setting<
-    "-spendzeroconfchange", bool, common::SettingOptions{.legacy = true},
+    "-spendzeroconfchange", bool, common::SettingOptions{},
     "Spend unconfirmed change when sending transactions (default: %u)">
     ::Default<DEFAULT_SPEND_ZEROCONF_CHANGE>
     ::Category<OptionsCategory::WALLET>;
@@ -117,7 +117,7 @@ using TxConfirmTarget = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using WalletBroadcast = common::Setting<
-    "-walletbroadcast", bool, common::SettingOptions{.legacy = true},
+    "-walletbroadcast", bool, common::SettingOptions{},
     "Make the wallet broadcast transactions (default: %u)">
     ::Default<DEFAULT_WALLETBROADCAST>
     ::Category<OptionsCategory::WALLET>;
@@ -133,25 +133,25 @@ using WalletNotify = common::Setting<
     ::Category<OptionsCategory::WALLET>;
 
 using WalletRbf = common::Setting<
-    "-walletrbf", std::optional<bool>, common::SettingOptions{.legacy = true},
+    "-walletrbf", std::optional<bool>, common::SettingOptions{},
     "(DEPRECATED) Send transactions with full-RBF opt-in enabled (default: %u)">
     ::HelpArgs<DEFAULT_WALLET_RBF>
     ::Category<OptionsCategory::WALLET>;
 
 using WalletRejectLongChains = common::Setting<
-    "-walletrejectlongchains", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-walletrejectlongchains", bool, common::SettingOptions{.debug_only = true},
     "Wallet will not create transactions that violate mempool chain limits (default: %u)">
     ::Default<DEFAULT_WALLET_REJECT_LONG_CHAINS>
     ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
 
 using WalletCrossChain = common::Setting<
-    "-walletcrosschain", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-walletcrosschain", bool, common::SettingOptions{.debug_only = true},
     "Allow reusing wallet files across chains (default: %u)">
     ::Default<DEFAULT_WALLETCROSSCHAIN>
     ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
 
 using UnsafeSqliteSync = common::Setting<
-    "-unsafesqlitesync", bool, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-unsafesqlitesync", std::optional<bool>, common::SettingOptions{.debug_only = true},
     "Set SQLite synchronous=OFF to disable waiting for the database to sync to disk. This is unsafe and can cause data loss and corruption. This option is only used by tests to improve their performance (default: false)">
     ::Category<OptionsCategory::WALLET_DEBUG_TEST>;
 

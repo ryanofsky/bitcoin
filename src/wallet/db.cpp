@@ -175,7 +175,7 @@ bool IsSQLiteFile(const fs::path& path)
 void ReadDatabaseArgs(const ArgsManager& args, DatabaseOptions& options)
 {
     // Override current options with args values, if any were specified
-    options.use_unsafe_sync = settings::UnsafeSqliteSync::Get(args, options.use_unsafe_sync);
+    if (const auto value{settings::UnsafeSqliteSync::Get(args)}) options.use_unsafe_sync = *value;
 }
 
 util::Result<void> MoveDatabase(std::unique_ptr<WalletDatabase>& db, const fs::path& dst_path, DatabaseOptions& opts)
