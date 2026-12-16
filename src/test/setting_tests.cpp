@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <variant>
 #include <vector>
 
 using common::Disabled;
@@ -130,8 +131,16 @@ std::string FormatValue(const T& value)
         return "\"" + value + "\"";
     } else if constexpr (std::is_same_v<T, fs::path>) {
         return "path(" + fs::PathToString(value) + ")";
+    } else if constexpr (std::is_same_v<T, Enabled>) {
+        return "Enabled";
+    } else if constexpr (std::is_same_v<T, Disabled>) {
+        return "Disabled";
+    } else if constexpr (std::is_same_v<T, Unset>) {
+        return "Unset";
     } else if constexpr (requires { value.has_value(); }) {
         return value ? FormatValue(*value) : "nullopt";
+    } else if constexpr (requires { value.valueless_by_exception(); }) {
+        return std::visit([](const auto& alt) { return FormatValue(alt); }, value);
     } else {
         std::string result{"["};
         for (const auto& elem : value) result += FormatValue(elem) + ",";
@@ -556,6 +565,127 @@ BOOST_AUTO_TEST_CASE(CheckedStoredValues)
         BOOST_CHECK(args.IsArgSet("-s"));
         BOOST_CHECK(!args.IsArgNegated("-s"));
     }
+}
+
+// Check syntax accepted by checked list settings.
+BOOST_AUTO_TEST_CASE(CheckedList)
+{
+    using StringList = Checked<std::vector<std::string>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({}), "[]");
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a"}), "[\"a\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a", "-s=b"}), "[\"a\",\"b\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s"}), "error(Cannot set -s with no value. Please specify value with -s=value. It must be set to a string.)");
+    // Negating a list clears values specified before.
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a", "-nos"}), "[]");
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a", "-nos", "-s=b"}), "[\"b\",]");
+    // An empty value is an empty element.
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a", "-s=", "-s=b"}), "[\"a\",\"\",\"b\",]");
+    // Command line values are listed before configuration file values, and
+    // negating on the command line discards configuration file values.
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-s=a"}, "s=b\ns=c\n"), "[\"a\",\"b\",\"c\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<StringList>({"-nos"}, "s=b\n"), "[]");
+
+    // Each value has to be valid for the element type.
+    using IntList = Checked<std::vector<int64_t>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<IntList>({"-s=1", "-s=2"}), "[1,2,]");
+    BOOST_CHECK_EQUAL(ParseAndGet<IntList>({"-s=1", "-s=abc"}), "error(Cannot set -s value to 'abc'. It must be set to an integer.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<IntList>({}, "s=1\ns=abc\n"), "error(Cannot set -s value to 'abc'. It must be set to an integer.)");
+    // A list setting can be assigned more than once in a configuration file.
+    BOOST_CHECK_EQUAL(ParseAndGet<IntList>({}, "s=1\ns=2\n"), "[1,2,]");
+
+    // An optional list is nullopt when not specified, and empty when negated.
+    // An empty value unsets it.
+    using OptionalList = Checked<std::optional<std::vector<std::string>>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({}), "nullopt");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-nos"}), "[]");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=a"}), "[\"a\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=a", "-s="}), "nullopt");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=a", "-s=", "-s=b"}), "[\"b\",]");
+    // An empty value also discards values from lower priority sources, and
+    // not values from higher priority ones.
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s="}, "s=b\n"), "nullopt");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=", "-s=a"}, "s=b\n"), "[\"a\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=a"}, "s=\ns=b\n"), "[\"a\",\"b\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-s=a"}, "s=b\ns=\n"), "[\"a\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalList>({"-nos", "-s="}, "s=b\n"), "nullopt");
+
+    // A list of optional elements gets a nullopt element for an empty value.
+    using ListOfOptional = Checked<std::vector<std::optional<std::string>>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<ListOfOptional>({"-s=a", "-s=", "-s=b"}), "[\"a\",nullopt,\"b\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<ListOfOptional>({"-s=a", "-nos"}), "[]");
+
+    // The default value is returned if the list is not specified.
+    using WithDefault = Setting<"-s", std::vector<std::string>>::DefaultFn<[] { return std::vector<std::string>{"x"}; }>;
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({}), "[\"x\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({"-s=a"}), "[\"a\",]");
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({"-nos"}), "[]");
+}
+
+// Check syntax accepted by checked std::variant settings.
+BOOST_AUTO_TEST_CASE(CheckedVariant)
+{
+    // Setting that can be specified with or without a value.
+    using EnabledOrString = Checked<std::variant<Enabled, std::string>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({}), "\"\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({"-s"}), "Enabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({"-s=abc"}), "\"abc\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({"-s=1"}), "\"1\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({"-s="}), "\"\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrString>({"-nos"}), "\"\"");
+
+    // Setting that also distinguishes negation and being unset.
+    using AllStates = Checked<std::variant<Unset, Enabled, Disabled, std::string>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({}), "Unset");
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({"-s"}), "Enabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({"-nos"}), "Disabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({"-s=abc"}), "\"abc\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({"-s=abc", "-s="}), "Unset");
+    BOOST_CHECK_EQUAL(ParseAndGet<AllStates>({"-s="}, "s=abc\n"), "Unset");
+
+    // Setting that can be specified without a value, or with a number.
+    using EnabledOrInt = Checked<std::variant<Enabled, int64_t>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrInt>({}), "0");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrInt>({"-s"}), "Enabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrInt>({"-s=1"}), "1");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrInt>({"-nos"}), "0");
+    BOOST_CHECK_EQUAL(ParseAndGet<EnabledOrInt>({"-s=abc"}), "error(Cannot set -s value to 'abc'. It must be specified without a value or set to an integer.)");
+
+    // Values go to the first alternative that can parse them.
+    using IntOrString = Checked<std::variant<int64_t, std::string>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<IntOrString>({"-s=5"}), "5");
+    BOOST_CHECK_EQUAL(ParseAndGet<IntOrString>({"-s=abc"}), "\"abc\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<IntOrString>({"-s"}), "error(Cannot set -s with no value. Please specify value with -s=value. It must be set to an integer or set to a string.)");
+
+    // A variant that can only be negated needs negation, and can't be given
+    // a value.
+    using DisabledOrUnset = Checked<std::variant<Unset, Disabled>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrUnset>({}), "Unset");
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrUnset>({"-nos"}), "Disabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrUnset>({"-s=abc"}), "error(Cannot set -s value to 'abc'. It must be left unset or negated.)");
+
+    // Setting where negation is a state of its own, different from an empty
+    // string.
+    using DisabledOrString = Checked<std::variant<Disabled, std::string>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrString>({}), "\"\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrString>({"-nos"}), "Disabled");
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrString>({"-s=abc"}), "\"abc\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<DisabledOrString>({"-s="}), "\"\"");
+
+    // A default value is returned for a setting that is not specified, so
+    // the Unset alternative is only retrieved from settings without one.
+    using UnsetOrString = std::variant<Unset, Enabled, std::string>;
+    using WithDefault = Setting<"-s", UnsetOrString>::DefaultFn<[] { return UnsetOrString{std::string{"default"}}; }>;
+    BOOST_CHECK_EQUAL(ParseAndGet<Checked<UnsetOrString>>({}), "Unset");
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({}), "\"default\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({"-s=abc", "-s="}), "\"default\"");
+    BOOST_CHECK_EQUAL(ParseAndGet<WithDefault>({"-s"}), "Enabled");
+
+    // Variants can be list elements and optional.
+    using VariantList = Checked<std::vector<std::variant<Enabled, std::string>>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<VariantList>({"-s", "-s=abc"}), "[Enabled,\"abc\",]");
+    using OptionalVariant = Checked<std::optional<std::variant<Enabled, std::string>>>;
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalVariant>({}), "nullopt");
+    BOOST_CHECK_EQUAL(ParseAndGet<OptionalVariant>({"-s"}), "Enabled");
 }
 
 // Check that a legacy setting is not affected by checks, and accepts the same

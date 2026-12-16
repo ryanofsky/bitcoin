@@ -129,8 +129,24 @@ namespace common {
 //!     std::optional<T> accepts the same syntax as T, and is retrieved as
 //!     nullopt when the setting is unset. Use it when there is no simple
 //!     default value, or when an unset setting needs to be distinguished
-//!     from one that was specified. Checked list settings (std::vector) are
-//!     not supported yet.
+//!     from one that was specified.
+//!
+//!     std::vector<T> is a list setting which can be specified more than
+//!     once. Each value has to be valid for T, -nofoo clears the values
+//!     specified before it, and command line values are listed before
+//!     configuration file values. std::optional<std::vector<T>> is nullopt
+//!     when the setting is not specified and an empty list when it is
+//!     disabled, for settings that need to tell these apart.
+//!
+//!     std::variant accepts what any of its alternative types accept, and
+//!     can be used with the common::Enabled, common::Disabled and
+//!     common::Unset types to give states of a setting their own values. For
+//!     example std::variant<Enabled, std::string> is a setting that can be
+//!     specified with or without a value (-foo or -foo=abc), and
+//!     std::variant<Unset, Enabled, Disabled, std::string> also tells an
+//!     unset setting and -nofoo apart from an empty string. Each kind of
+//!     input is retrieved as the first alternative that accepts it. bool is
+//!     not allowed as an alternative.
 //!
 //!     Whether a setting can be disabled is also determined by the type, and
 //!     disabling can be disallowed with SettingOptions::allow_disabled.

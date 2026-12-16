@@ -210,11 +210,13 @@ SettingsValue GetSetting(const Settings& settings,
 std::vector<SettingsValue> GetSettingsList(const Settings& settings,
     const std::string& section,
     const std::string& name,
-    bool ignore_default_section_config)
+    bool ignore_default_section_config,
+    bool null_resets)
 {
     std::vector<SettingsValue> result;
     bool done = false; // Done merging any more settings sources.
     bool prev_negated_empty = false;
+    bool prev_reset = false;
     MergeSettings(settings, section, name, [&](SettingsSpan span, Source source) {
         // Weird behavior preserved for backwards compatibility: Apply config
         // file settings even if negated on command line. Negating a setting on
@@ -225,29 +227,43 @@ std::vector<SettingsValue> GetSettingsList(const Settings& settings,
         // line settings will still be ignored).
         const bool add_zombie_config_values =
             (source == Source::CONFIG_FILE_NETWORK_SECTION || source == Source::CONFIG_FILE_DEFAULT_SECTION) &&
-            !prev_negated_empty;
+            !prev_negated_empty && !prev_reset;
 
         // Ignore settings in default config section if requested.
         if (ignore_default_section_config && source == Source::CONFIG_FILE_DEFAULT_SECTION) return;
 
-        // Add new settings to the result if isn't already complete, or if the
-        // values are zombies.
-        if (!done || add_zombie_config_values) {
-            for (const auto& value : span) {
-                if (value.isArray()) {
-                    result.insert(result.end(), value.getValues().begin(), value.getValues().end());
-                } else {
-                    result.push_back(value);
+        // If null values reset the setting, skip the last null value in this
+        // source and the values before it.
+        const SettingsValue* begin{span.begin()};
+        bool reset{false};
+        if (null_resets) {
+            for (const SettingsValue* it{span.begin()}; it != span.end(); ++it) {
+                if (it->isNull()) {
+                    begin = it + 1;
+                    reset = true;
                 }
             }
         }
 
-        // If a setting was negated, or if a setting was forced, set
-        // done to true to ignore any later lower priority settings.
-        done |= span.negated() > 0 || source == Source::FORCED;
+        // Add new settings to the result if isn't already complete, or if the
+        // values are zombies.
+        if (!done || add_zombie_config_values) {
+            for (const SettingsValue* it{begin}; it != span.end(); ++it) {
+                if (it->isArray()) {
+                    result.insert(result.end(), it->getValues().begin(), it->getValues().end());
+                } else {
+                    result.push_back(*it);
+                }
+            }
+        }
+
+        // If a setting was negated, reset, or forced, set done to true to
+        // ignore any later lower priority settings.
+        done |= span.negated() > 0 || reset || source == Source::FORCED;
 
         // Update the negated and empty state used for the zombie values check.
         prev_negated_empty |= span.last_negated() && result.empty();
+        prev_reset |= reset;
     });
     return result;
 }
