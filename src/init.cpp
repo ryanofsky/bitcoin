@@ -962,7 +962,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         g_local_services = ServiceFlags(g_local_services | NODE_COMPACT_FILTERS);
     }
 
-    if (settings::Prune::Get(args, 0)) {
+    if (settings::Prune::Get(args).value_or(0)) {
         if (settings::TxIndex::Get(args))
             return InitError(_("Prune mode is incompatible with -txindex."));
         if (settings::TxoSpenderIndex::Get(args))
@@ -1895,7 +1895,7 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         bool do_retry{HasTestOption(args, "reindex_after_failure_noninteractive_yes") ||
             uiInterface.ThreadSafeQuestion(
             error + Untranslated(".\n\n") + _("Do you want to rebuild the databases now?"),
-            error.original + (settings::Prune::Get(args, 0) ? ".\nPlease restart with -reindex to recover." : ".\nPlease restart with -reindex or -reindex-chainstate to recover."),
+            error.original + (settings::Prune::Get(args).value_or(0) ? ".\nPlease restart with -reindex to recover." : ".\nPlease restart with -reindex or -reindex-chainstate to recover."),
             CClientUIInterface::MSG_ERROR | CClientUIInterface::BTN_ABORT)};
         if (!do_retry) {
             return false;

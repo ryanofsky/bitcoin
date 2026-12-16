@@ -236,7 +236,7 @@ using DbBatchSize = common::Setting<
     ::HelpArgs<DEFAULT_DB_CACHE_BATCH>;
 
 using DbCache = common::Setting<
-    "-dbcache=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "-dbcache=<n>", std::optional<int64_t>, common::SettingOptions{.allow_disabled = false},
     "Maximum database cache size <n> MiB (minimum %d, default: %d). Make sure you have enough RAM. In addition, unused memory allocated to the mempool is shared with this cache (see -maxmempool).">
     ::HelpFn<[](const auto& help) { return help.Format(MIN_DBCACHE_BYTES / 1_MiB, node::GetDefaultDBCache() / 1_MiB); }>;
 
@@ -264,7 +264,7 @@ using MinimumChainWork = common::Setting<
     ::HelpFn<[](const auto& help, const auto& defaultChainParams, const auto& testnetChainParams, const auto& testnet4ChainParams, const auto& signetChainParams) { return help.Format(defaultChainParams->GetConsensus().nMinimumChainWork.GetHex(), testnetChainParams->GetConsensus().nMinimumChainWork.GetHex(), testnet4ChainParams->GetConsensus().nMinimumChainWork.GetHex(), signetChainParams->GetConsensus().nMinimumChainWork.GetHex()); }>;
 
 using Par = common::Setting<
-    "-par=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-par=<n>", int64_t, common::SettingOptions{.allow_disabled = false},
     "Set the number of script verification threads (0 = auto, up to %d, <0 = leave that many cores free, default: %d)">
     ::Default<DEFAULT_SCRIPTCHECK_THREADS>
     ::HelpArgs<MAX_SCRIPTCHECK_THREADS, DEFAULT_SCRIPTCHECK_THREADS>;
@@ -285,7 +285,7 @@ using Pid = common::Setting<
     ::DefaultFn<[] { return BITCOIN_PID_FILENAME; }>;
 
 using Prune = common::Setting<
-    "-prune=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "-prune=<n>", std::optional<int64_t>, common::SettingOptions{},
     "Reduce storage requirements by enabling pruning (deleting) of old blocks. This allows the pruneblockchain RPC to be called to delete specific blocks and enables automatic pruning of old blocks if a target size in MiB is provided. This mode is incompatible with -txindex. "
             "Warning: Reverting this setting requires re-downloading the entire blockchain. Wallets and indexes should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets or indexes that fall behind pruned data may require a reindex. "
             "(default: 0 = disable pruning blocks, 1 = allow manual pruning via RPC, >=%u = automatically prune block files to stay under the specified target size in MiB)">
