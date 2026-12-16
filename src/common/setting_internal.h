@@ -14,6 +14,7 @@
 #include <util/string.h>
 
 #include <algorithm>
+#include <chrono>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -78,6 +79,19 @@ struct HelpFormat {
     auto operator()(const auto& help) const { return help.Format(args...); };
 };
 
+//! Default value in a form that can be formatted in a help string.
+template <typename V>
+auto HelpValue(const V& value)
+{
+    if constexpr (requires { SettingType<V>::ToUnderlying(value); }) {
+        return SettingType<V>::ToUnderlying(value);
+    } else if constexpr (requires { value.count(); }) {
+        return value.count();
+    } else {
+        return value;
+    }
+}
+
 template <typename T, auto help_str, typename HelpFn, typename DefaultFn>
 std::string SettingHelp(HelpFn help_fn, DefaultFn default_fn, const auto&... args)
 {
@@ -88,7 +102,7 @@ std::string SettingHelp(HelpFn help_fn, DefaultFn default_fn, const auto&... arg
     } else if constexpr (!std::is_same_v<HelpFn, std::nullptr_t>) {
         ret = help_fn(HelpArg<T, help_str, DefaultFn>{default_fn}, args...);
     } else if constexpr (!std::is_same_v<DefaultFn, std::nullptr_t>) {
-        ret = strprintf(util::ConstevalFormatString<1>{help_str.value}, default_fn());
+        ret = strprintf(util::ConstevalFormatString<1>{help_str.value}, HelpValue(default_fn()));
     } else if constexpr (!std::is_same_v<decltype(help_str.value), std::nullptr_t>) {
         ret = help_str.value;
     }
@@ -239,6 +253,26 @@ struct SettingTraits<fs::path, legacy> {
     }
 };
 
+//! std::chrono durations are specified as an integer number of the
+//! duration's units.
+template <typename Rep, typename Period, bool legacy>
+struct SettingTraits<std::chrono::duration<Rep, Period>, legacy> {
+    using duration_t = std::chrono::duration<Rep, Period>;
+    using Count = SettingTraits<Rep, legacy>;
+    static constexpr bool accept_disabled{Count::accept_disabled};
+    static constexpr bool accept_enabled{Count::accept_enabled};
+    static constexpr bool accept_unset{Count::accept_unset};
+    static constexpr const char* expected{Count::expected};
+    static std::optional<SettingsValue> Parse(std::string_view value) { return Count::Parse(value); }
+    static bool Get(const SettingsValue& setting, duration_t& out)
+    {
+        Rep count{};
+        if (!Count::Get(setting, count)) return false;
+        out = duration_t{count};
+        return true;
+    }
+};
+
 //! Type for a setting which does not accept any value.
 template <bool legacy>
 struct SettingTraits<Unset, legacy> {
@@ -297,6 +331,54 @@ struct SettingTraits<std::optional<T>, legacy> {
         T value{};
         if (!SettingTraits<T, legacy>::Get(setting, value)) return false;
         out = std::move(value);
+        return true;
+    }
+};
+
+//! Whether a setting type is a custom type, declared by specializing
+//! SettingType.
+template <typename T>
+concept CustomSetting = requires { typename SettingType<T>::underlying; };
+
+//! Whether a custom type can be disabled: like its underlying type, unless
+//! it says otherwise.
+template <typename T>
+constexpr bool CustomAcceptDisabled{SettingTraits<typename SettingType<T>::underlying, false>::accept_disabled};
+template <typename T>
+    requires requires { SettingType<T>::accept_disabled; }
+constexpr bool CustomAcceptDisabled<T>{SettingType<T>::accept_disabled};
+
+//! Custom types accept the syntax of their underlying type, and values that
+//! SettingType<T>::FromUnderlying() accepts.
+template <CustomSetting T, bool legacy>
+struct SettingTraits<T, legacy> {
+    using underlying_t = typename SettingType<T>::underlying;
+    using Underlying = SettingTraits<underlying_t, legacy>;
+    static constexpr bool accept_disabled{CustomAcceptDisabled<T>};
+    static constexpr bool accept_enabled{false};
+    static constexpr bool accept_unset{std::is_default_constructible_v<T>};
+    static std::string Expected()
+    {
+        if constexpr (requires { SettingType<T>::Expected(); }) {
+            return SettingType<T>::Expected();
+        } else {
+            return SettingType<T>::expected;
+        }
+    }
+    static std::optional<SettingsValue> Parse(std::string_view value)
+    {
+        std::optional<SettingsValue> parsed{Underlying::Parse(value)};
+        underlying_t converted{};
+        if (parsed && !(Underlying::Get(*parsed, converted) && SettingType<T>::FromUnderlying(converted))) parsed.reset();
+        return parsed;
+    }
+    static bool Get(const SettingsValue& setting, T& out)
+    {
+        underlying_t value{};
+        if (!Underlying::Get(setting, value)) return false;
+        auto converted{SettingType<T>::FromUnderlying(value)};
+        if (!converted) return false;
+        out = std::move(*converted);
         return true;
     }
 };
@@ -485,17 +567,27 @@ template <typename T>
 struct ValueType<std::vector<T>> : ValueType<T> {
 };
 
-//! Parse a value specified for a setting of type T.
-template <typename T>
+//! Parse a value specified for a setting of type T, and check it with the
+//! setting's check function if it has one.
+template <typename T, auto check_fn>
 std::optional<SettingsValue> SettingParseValue(std::string_view value, std::string& error)
 {
-    return SettingTraits<T, false>::Parse(value);
+    std::optional<SettingsValue> parsed{SettingTraits<T, false>::Parse(value)};
+    if constexpr (!std::is_same_v<decltype(check_fn), std::nullptr_t>) {
+        using V = typename ValueType<T>::type;
+        V checked{};
+        if (parsed && SettingTraits<V, false>::Get(*parsed, checked)) {
+            error = check_fn(checked);
+            if (!error.empty()) parsed.reset();
+        }
+    }
+    return parsed;
 }
 
 //! Check a stored JSON value of a setting of type T that was not parsed from
 //! a string, like a value from the settings.json file. For a list setting
 //! the value is one element.
-template <typename T>
+template <typename T, auto check_fn>
 bool SettingCheckStored(const SettingsValue& value, std::string& expected)
 {
     if (value.isNull()) return true;
@@ -505,12 +597,18 @@ bool SettingCheckStored(const SettingsValue& value, std::string& expected)
         expected = strprintf("It must be %s.", SettingExpected<T>());
         return false;
     }
-    return true;
+    if constexpr (!std::is_same_v<decltype(check_fn), std::nullptr_t>) {
+        // A disabled setting is checked with the false, zero or empty value it
+        // is retrieved as, so a check rejecting that value also rejects -nofoo.
+        // A setting enabled without a value has no value to check.
+        if (!value.isTrue()) expected = check_fn(converted);
+    }
+    return expected.empty();
 }
 
 //! Information ArgsManager needs about a setting of type T, including the
 //! syntax it accepts, for ParseSettingValue().
-template <typename T, SettingOptions options>
+template <typename T, SettingOptions options, auto check_fn>
 ArgInfo SettingArgInfo()
 {
     ArgInfo info{.legacy = options.legacy, .allow_disabled = options.allow_disabled, .allow_enabled = options.allow_enabled};
@@ -525,9 +623,9 @@ ArgInfo SettingArgInfo()
         using Traits = SettingTraits<T, false>;
         info.allow_disabled = info.allow_disabled && Traits::accept_disabled;
         info.allow_enabled = info.allow_enabled && Traits::accept_enabled;
-        info.parse = &SettingParseValue<T>;
+        info.parse = &SettingParseValue<T, check_fn>;
         info.expected = &SettingExpected<T>;
-        info.check_stored = &SettingCheckStored<T>;
+        info.check_stored = &SettingCheckStored<T, check_fn>;
     }
     info.debug_only = options.debug_only;
     info.network_only = options.network_only;
@@ -535,10 +633,10 @@ ArgInfo SettingArgInfo()
     return info;
 }
 
-template <typename T, SettingOptions options>
+template <typename T, SettingOptions options, auto check_fn>
 void SettingRegister(ArgsManager& manager, const std::string& summary, const std::string& help, OptionsCategory category)
 {
-    manager.AddArg(summary, help, category, SettingArgInfo<T, options>());
+    manager.AddArg(summary, help, category, SettingArgInfo<T, options, check_fn>());
 }
 
 //! Format a value the way it would be written on the command line, which is
@@ -559,7 +657,7 @@ std::string SettingArgString(const T& value)
 }
 
 //! Retrieve value of a setting of type T.
-template <typename T, SettingOptions options, typename DefaultFn>
+template <typename T, SettingOptions options, auto check_fn = nullptr, typename DefaultFn = std::nullptr_t>
 T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn default_fn)
 {
     // Raw JSON values are retrieved the same way for all settings.
@@ -584,6 +682,19 @@ T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn def
     auto invalid{[&](const SettingsValue& setting) {
         return std::runtime_error(strprintf("Invalid value %s for setting %s. It must be %s.", setting.write(), name, SettingExpected<T>()));
     }};
+    // Call the setting's check function on a stored value. Values from the
+    // command line and configuration files were already checked, so like
+    // the error above this only happens for values that were not parsed.
+    // Settings enabled without a value are not checked.
+    auto check{[&](const SettingsValue& setting) {
+        if constexpr (!legacy && !std::is_same_v<decltype(check_fn), std::nullptr_t>) {
+            using V = typename ValueType<T>::type;
+            V value{};
+            if (setting.isNull() || setting.isTrue() || !SettingTraits<V, false>::Get(setting, value)) return;
+            const std::string expected{check_fn(value)};
+            if (!expected.empty()) throw std::runtime_error(strprintf("Invalid value %s for setting %s. %s", setting.write(), name, expected));
+        }
+    }};
     if constexpr (ListSetting<T>) {
         // If an empty value resets the list, values before it and values
         // from lower priority sources are not returned.
@@ -604,6 +715,7 @@ T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn def
         if (negated) Traits::Disable(ret);
         for (const SettingsValue& setting : settings) {
             if (!Traits::Append(setting, ret)) throw invalid(setting);
+            check(setting);
         }
         return ret;
     } else {
@@ -619,6 +731,7 @@ T SettingGet(const ArgsManager& manager, std::string_view summary, DefaultFn def
         if (setting.isNull()) return unset_value();
         T ret{};
         if (!Traits::Get(setting, ret)) throw invalid(setting);
+        check(setting);
         return ret;
     }
 }
