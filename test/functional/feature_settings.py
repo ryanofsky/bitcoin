@@ -78,6 +78,18 @@ class SettingsTest(BitcoinTestFramework):
         with settings.open() as fp:
             assert_equal(json.load(fp), {**default_settings, **{"string": "string", "num": 5, "bool": True, "null": None, "list": [6, 7]}})
 
+        # Test values of checked settings are checked when the file is read
+        for value in ["abc", 2]:
+            with settings.open("w") as fp:
+                json.dump({"listen": value}, fp)
+            node.assert_start_raises_init_error(expected_msg=r"Invalid value .* for setting listen in settings file .*\. It must be set to 0 or 1\.", match=ErrorMatch.PARTIAL_REGEX)
+        # Booleans, which the GUI writes, and the strings 0 and 1 are valid
+        for value in [True, "1"]:
+            with settings.open("w") as fp:
+                json.dump({"listen": value}, fp)
+            self.start_node(0)
+            self.stop_node(0)
+
         # Test invalid json
         with settings.open("w") as fp:
             fp.write("invalid json")

@@ -229,8 +229,9 @@ class ConfArgsTest(BitcoinTestFramework):
                 )
 
     def test_log_buffer(self):
-        with self.nodes[0].assert_debug_log(expected_msgs=["[warning] Parsed potentially confusing double-negative -listen=0\n"]):
-            self.start_node(0, extra_args=['-nolisten=0'])
+        # Use a legacy setting, because a double negative is an error for checked settings.
+        with self.nodes[0].assert_debug_log(expected_msgs=["[warning] Parsed potentially confusing double-negative -dnsseed=0\n"]):
+            self.start_node(0, extra_args=['-nodnsseed=0'])
         self.stop_node(0)
 
     def test_args_log(self):
@@ -243,7 +244,7 @@ class ConfArgsTest(BitcoinTestFramework):
                     'Command-line arg: rpcuser=****',
                     'Command-line arg: torpassword=****',
                     f'Config file arg: {self.chain}="1"',
-                    f'Config file arg: [{self.chain}] server="1"',
+                    f'Config file arg: [{self.chain}] server=true',
                 ],
                 unexpected_msgs=[
                     'alice:f7efda5c189b999524f151318c0c86$d5b51b3beffbc0',

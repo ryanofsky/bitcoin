@@ -126,7 +126,7 @@ void OptionTests::parametersInteraction()
     const bool expected{false};
 
     QVERIFY(!settings::Listen::Value(gArgs).isNull());
-    QCOMPARE(settings::Listen::Get(gArgs, !expected), expected);
+    QCOMPARE(settings::Listen::Get(gArgs), expected);
 
     QVERIFY(!settings::ListenOnion::Value(gArgs).isNull());
     QCOMPARE(settings::ListenOnion::Get(gArgs, !expected), expected);
