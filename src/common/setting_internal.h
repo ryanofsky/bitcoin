@@ -20,6 +20,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -566,6 +567,69 @@ struct ValueType<std::optional<T>> : ValueType<T> {
 template <typename T>
 struct ValueType<std::vector<T>> : ValueType<T> {
 };
+
+//! Return the number a range check compares: the value itself, or the count
+//! of a std::chrono duration, in the duration's units.
+constexpr auto RangeCount(const auto& value)
+{
+    if constexpr (requires { value.count(); }) {
+        return value.count();
+    } else {
+        return value;
+    }
+}
+
+//! Whether a < b, comparing integers of different types by value.
+constexpr bool RangeLess(const auto& a, const auto& b)
+{
+    if constexpr (std::integral<std::remove_cvref_t<decltype(a)>> && std::integral<std::remove_cvref_t<decltype(b)>>) {
+        return std::cmp_less(a, b);
+    } else {
+        return a < b;
+    }
+}
+
+//! Check function for the Range, Min and Max accessors, rejecting values
+//! below min or above max. A bound of nullptr is not checked.
+template <auto min, auto max>
+struct RangeCheck {
+    std::string operator()(const auto& value) const
+    {
+        constexpr bool has_min{!std::is_same_v<decltype(min), std::nullptr_t>};
+        constexpr bool has_max{!std::is_same_v<decltype(max), std::nullptr_t>};
+        const auto count{RangeCount(value)};
+        bool below{false}, above{false};
+        if constexpr (has_min) below = RangeLess(count, min);
+        if constexpr (has_max) above = RangeLess(max, count);
+        if (!below && !above) return {};
+        if constexpr (has_min && has_max) return strprintf("It must be between %d and %d.", min, max);
+        if constexpr (has_min) return strprintf("It must be at least %d.", min);
+        if constexpr (has_max) return strprintf("It must be at most %d.", max);
+        return {};
+    }
+};
+
+//! Check function running two check functions, returning the first error.
+template <auto first, auto second>
+struct ChainedCheck {
+    std::string operator()(const auto& value) const
+    {
+        std::string error{first(value)};
+        return error.empty() ? second(value) : error;
+    }
+};
+
+//! Check function of a setting after adding check function add to its
+//! current one.
+template <auto current, auto add>
+constexpr auto AddCheck()
+{
+    if constexpr (std::is_same_v<decltype(current), std::nullptr_t>) {
+        return add;
+    } else {
+        return ChainedCheck<current, add>{};
+    }
+}
 
 //! Parse a value specified for a setting of type T, and check it with the
 //! setting's check function if it has one.

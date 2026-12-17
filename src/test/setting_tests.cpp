@@ -907,4 +907,51 @@ BOOST_AUTO_TEST_CASE(CustomStoredValues)
     BOOST_CHECK_EQUAL(ParseAndGet<List>({"-s=5", "-s=6"}), "[5,6,]");
 }
 
+// Check the Range, Min and Max accessors, and that checks apply to -nofoo.
+BOOST_AUTO_TEST_CASE(RangeChecks)
+{
+    using Count = Setting<"-s", int64_t>::Range<1, 64>;
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({"-s=1"}), "1");
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({"-s=64"}), "64");
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({"-s=0"}), "error(Cannot set -s value to '0'. It must be between 1 and 64.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({"-s=65"}), "error(Cannot set -s value to '65'. It must be between 1 and 64.)");
+    // -nofoo is 0, which the range excludes.
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({"-nos"}), "error(Negating of -s is meaningless and therefore forbidden)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Count>({}, "s=100\n"), "error(Cannot set -s value to '100'. It must be between 1 and 64.)");
+
+    using AtLeast = Setting<"-s", std::optional<int64_t>>::Min<1>;
+    BOOST_CHECK_EQUAL(ParseAndGet<AtLeast>({"-s=99999"}), "99999");
+    BOOST_CHECK_EQUAL(ParseAndGet<AtLeast>({"-s=0"}), "error(Cannot set -s value to '0'. It must be at least 1.)");
+    using AtMost = Setting<"-s", uint32_t>::Max<1000>;
+    BOOST_CHECK_EQUAL(ParseAndGet<AtMost>({"-s=0"}), "0");
+    BOOST_CHECK_EQUAL(ParseAndGet<AtMost>({"-nos"}), "0");
+    BOOST_CHECK_EQUAL(ParseAndGet<AtMost>({"-s=1001"}), "error(Cannot set -s value to '1001'. It must be at most 1000.)");
+    // The type's own range is checked first.
+    BOOST_CHECK_EQUAL(ParseAndGet<AtMost>({"-s=-1"}), "error(Cannot set -s value to '-1'. It must be set to an integer.)");
+
+    // Durations are compared by count.
+    using Hours = Setting<"-s", std::chrono::hours>::Range<0, 8760>;
+    for (const auto& [arg, result] : std::vector<std::pair<const char*, std::string>>{
+             {"-s=8760", ""}, {"-s=8761", "Cannot set -s value to '8761'. It must be between 0 and 8760."}}) {
+        ArgsManager args;
+        Hours::Register(args);
+        const char* argv[]{"unused", arg};
+        std::string error;
+        BOOST_CHECK_EQUAL(args.ParseParameters(2, argv, error), result.empty());
+        BOOST_CHECK_EQUAL(error, result);
+        if (result.empty()) BOOST_CHECK_EQUAL(Hours::Get(args).count(), 8760);
+    }
+
+    // Checks combine, and the first error is reported.
+    using Even = Setting<"-s", int64_t>::Range<0, 10>::Check<[](int64_t value) { return value % 2 ? "It must be even." : ""; }>;
+    BOOST_CHECK_EQUAL(ParseAndGet<Even>({"-s=4"}), "4");
+    BOOST_CHECK_EQUAL(ParseAndGet<Even>({"-s=3"}), "error(Cannot set -s value to '3'. It must be even.)");
+    BOOST_CHECK_EQUAL(ParseAndGet<Even>({"-s=12"}), "error(Cannot set -s value to '12'. It must be between 0 and 10.)");
+
+    // Values that were not parsed are checked when they are retrieved.
+    ArgsManager args;
+    args.LockSettings([&](common::Settings& settings) { settings.rw_settings["s"] = 100; });
+    BOOST_CHECK_EXCEPTION(Count::Get(args), std::runtime_error, HasReason("Invalid value 100 for setting -s. It must be between 1 and 64."));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

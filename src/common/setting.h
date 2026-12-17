@@ -333,8 +333,29 @@ struct Setting {
     //! are checked when the setting is retrieved, and are an error then.
     //! Restrictions that apply to every setting of a type are better
     //! expressed as a type, see common::SettingType.
+    //!
+    //! A setting can have more than one check, including the ones the Range,
+    //! Min and Max accessors add. They are applied in order, and the first
+    //! error is reported.
     template <auto _check_fn>
-    using Check = Setting<summary, T, options, help_str, help_fn, default_fn, category, _check_fn>;
+    using Check = Setting<summary, T, options, help_str, help_fn, default_fn, category, internal::AddCheck<check_fn, _check_fn>()>;
+
+    //! Range accessor adding a check that a numeric value is in [min, max],
+    //! with an error like "It must be between 1 and 64.". For a std::chrono
+    //! duration the bounds are counts of its units. Like any check, it also
+    //! applies to -nofoo, which is 0, so a range that excludes 0 rejects it.
+    //!
+    //!     ::Range<1, MAX_CLUSTER_COUNT_LIMIT>
+    template <auto min, auto max>
+    using Range = Check<internal::RangeCheck<min, max>{}>;
+
+    //! Min accessor, like Range with only a lower bound.
+    template <auto min>
+    using Min = Check<internal::RangeCheck<min, nullptr>{}>;
+
+    //! Max accessor, like Range with only an upper bound.
+    template <auto max>
+    using Max = Check<internal::RangeCheck<nullptr, max>{}>;
 };
 } // namespace common
 
