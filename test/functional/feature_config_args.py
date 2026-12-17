@@ -531,6 +531,42 @@ class ConfArgsTest(BitcoinTestFramework):
         self.nodes[0].chain = 'regtest'
         self.nodes[0].replace_in_config([('testnet4=', 'regtest='), ('[testnet4]', '[regtest]')])
 
+    # Settings with a range of accepted values, the range, and whether -nofoo
+    # is an error.
+    NUMERIC_RANGES = [
+        ("-mempoolexpiry", 0, 8760, True),
+        ("-limitclustercount", 1, 64, True),
+        ("-limitclustersize", 1, 1000, True),
+        ("-limitancestorcount", 0, 1000, True),
+        ("-limitdescendantcount", 0, 1000, True),
+        ("-datacarriersize", 0, 1000000, True),
+        ("-bytespersigop", 0, 100000, False),
+    ]
+
+    def test_numeric_ranges(self):
+        self.log.info("Test that numeric settings reject values outside their range")
+        if self.nodes[0].running:
+            self.stop_node(0)
+        prefix = "Error: Error parsing command line arguments: "
+        for name, low, high, negation_error in self.NUMERIC_RANGES:
+            expected = f"It must be between {low} and {high}."
+            for value in [low - 1, high + 1]:
+                self.nodes[0].assert_start_raises_init_error(
+                    extra_args=[f"{name}={value}"],
+                    expected_msg=f"{prefix}Cannot set {name} value to '{value}'. {expected}",
+                )
+            negated = "-no" + name[1:]
+            if negation_error:
+                self.nodes[0].assert_start_raises_init_error(
+                    extra_args=[negated],
+                    expected_msg=f"{prefix}Negating of {name} is meaningless and therefore forbidden",
+                )
+        # Values at the ends of each range are accepted.
+        self.start_node(0, extra_args=[f"{name}={high}" for name, _, high, _ in self.NUMERIC_RANGES])
+        self.stop_node(0)
+        self.start_node(0, extra_args=[f"{name}={low}" for name, low, _, _ in self.NUMERIC_RANGES])
+        self.stop_node(0)
+
     def run_test(self):
         self.test_log_buffer()
         self.test_args_log()
@@ -549,6 +585,7 @@ class ConfArgsTest(BitcoinTestFramework):
         self.test_ignored_default_conf()
         self.test_acceptstalefeeestimates_arg_support()
         self.test_testnet3_deprecation_msg()
+        self.test_numeric_ranges()
 
         # Remove the -datadir argument so it doesn't override the config file
         self.nodes[0].args = [arg for arg in self.nodes[0].args if not arg.startswith("-datadir")]

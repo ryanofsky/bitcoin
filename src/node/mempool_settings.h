@@ -6,6 +6,7 @@
 #define BITCOIN_NODE_MEMPOOL_SETTINGS_H
 
 #include <common/setting.h>
+#include <consensus/consensus.h>
 #include <kernel/mempool_options.h>
 #include <policy/feerate.h>
 #include <txgraph.h>
@@ -22,9 +23,10 @@ using MaxMemPool = common::Setting<
     ::HelpArgs<DEFAULT_MAX_MEMPOOL_SIZE_MB>;
 
 using MempoolExpiry = common::Setting<
-    "-mempoolexpiry=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true},
+    "-mempoolexpiry=<n>", std::optional<int64_t>, common::SettingOptions{.allow_disabled = false},
     "Do not keep transactions in the mempool longer than <n> hours (default: %u)">
-    ::HelpArgs<DEFAULT_MEMPOOL_EXPIRY_HOURS>;
+    ::HelpArgs<DEFAULT_MEMPOOL_EXPIRY_HOURS>
+    ::Range<0, 24 * 365>;
 
 using CheckMempool = common::Setting<
     "-checkmempool=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
@@ -33,28 +35,33 @@ using CheckMempool = common::Setting<
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 using LimitAncestorCount = common::Setting<
-    "-limitancestorcount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-limitancestorcount=<n>", std::optional<int64_t>, common::SettingOptions{.debug_only = true, .allow_disabled = false},
     "Deprecated setting to not accept transactions if number of in-mempool ancestors is <n> or more (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection">
     ::HelpArgs<DEFAULT_ANCESTOR_LIMIT>
-    ::Category<OptionsCategory::DEBUG_TEST>;
+    ::Category<OptionsCategory::DEBUG_TEST>
+    ::Range<0, 1000>;
 
 using LimitDescendantCount = common::Setting<
-    "-limitdescendantcount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-limitdescendantcount=<n>", std::optional<int64_t>, common::SettingOptions{.debug_only = true, .allow_disabled = false},
     "Deprecated setting to not accept transactions if any ancestor would have <n> or more in-mempool descendants (default: %u); replaced by cluster limits (see -limitclustercount) and only used by wallet for coin selection">
     ::HelpArgs<DEFAULT_DESCENDANT_LIMIT>
-    ::Category<OptionsCategory::DEBUG_TEST>;
+    ::Category<OptionsCategory::DEBUG_TEST>
+    ::Range<0, 1000>;
 
 using LimitClusterCount = common::Setting<
-    "-limitclustercount=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-limitclustercount=<n>", std::optional<int64_t>, common::SettingOptions{.debug_only = true},
     "Do not accept transactions into mempool which are directly or indirectly connected to <n> or more other unconfirmed transactions (default: %u, maximum: %u)">
     ::HelpArgs<DEFAULT_CLUSTER_LIMIT, MAX_CLUSTER_COUNT_LIMIT>
-    ::Category<OptionsCategory::DEBUG_TEST>;
+    ::Category<OptionsCategory::DEBUG_TEST>
+    ::Range<1, MAX_CLUSTER_COUNT_LIMIT>;
 
 using LimitClusterSize = common::Setting<
-    "-limitclustersize=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-limitclustersize=<n>", std::optional<int64_t>, common::SettingOptions{.debug_only = true},
     "Do not accept transactions whose virtual size with all in-mempool connected transactions exceeds <n> kilobytes (default: %u)">
     ::HelpArgs<DEFAULT_CLUSTER_SIZE_LIMIT_KVB>
-    ::Category<OptionsCategory::DEBUG_TEST>;
+    ::Category<OptionsCategory::DEBUG_TEST>
+    // A cluster larger than a block can't be mined.
+    ::Range<1, MAX_BLOCK_WEIGHT / WITNESS_SCALE_FACTOR / 1'000>;
 
 using AcceptNonstdTxn = common::Setting<
     "-acceptnonstdtxn", bool, common::SettingOptions{.legacy = true, .debug_only = true},
@@ -81,10 +88,12 @@ using DataCarrier = common::Setting<
     ::Category<OptionsCategory::NODE_RELAY>;
 
 using DataCarrierSize = common::Setting<
-    "-datacarriersize", int64_t, common::SettingOptions{.legacy = true},
+    "-datacarriersize", int64_t, common::SettingOptions{.allow_disabled = false},
     "Relay and mine transactions whose data-carrying raw scriptPubKeys in aggregate are of this size or less, allowing multiple outputs (default: %u)">
     ::Default<MAX_OP_RETURN_RELAY>
-    ::Category<OptionsCategory::NODE_RELAY>;
+    ::Category<OptionsCategory::NODE_RELAY>
+    // Data larger than a block can't be mined.
+    ::Range<0, MAX_BLOCK_WEIGHT / WITNESS_SCALE_FACTOR>;
 
 using PermitBareMultiSig = common::Setting<
     "-permitbaremultisig", bool, common::SettingOptions{.legacy = true},

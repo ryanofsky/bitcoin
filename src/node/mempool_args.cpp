@@ -33,13 +33,13 @@ static constexpr int MAX_32BIT_MEMPOOL_MB{500};
 namespace {
 void ApplyArgsManOptions(const ArgsManager& argsman, MemPoolLimits& mempool_limits)
 {
-    mempool_limits.cluster_count = settings::LimitClusterCount::Get(argsman, mempool_limits.cluster_count);
+    if (auto count = settings::LimitClusterCount::Get(argsman)) mempool_limits.cluster_count = *count;
 
     if (auto vkb = settings::LimitClusterSize::Get(argsman)) mempool_limits.cluster_size_vbytes = *vkb * 1'000;
 
-    mempool_limits.ancestor_count = settings::LimitAncestorCount::Get(argsman, mempool_limits.ancestor_count);
+    if (auto count = settings::LimitAncestorCount::Get(argsman)) mempool_limits.ancestor_count = *count;
 
-    mempool_limits.descendant_count = settings::LimitDescendantCount::Get(argsman, mempool_limits.descendant_count);
+    if (auto count = settings::LimitDescendantCount::Get(argsman)) mempool_limits.descendant_count = *count;
 }
 }
 

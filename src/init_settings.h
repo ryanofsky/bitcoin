@@ -10,6 +10,7 @@
 #include <blockfilter.h>
 #include <common/args.h>
 #include <common/setting.h>
+#include <consensus/consensus.h>
 #include <httpserver.h>
 #include <index/blockfilterindex.h>
 #include <index/coinstatsindex.h>
@@ -456,11 +457,13 @@ using AcceptStaleFeeEstimates = common::Setting<
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 using BytesPerSigOp = common::Setting<
-    "-bytespersigop", int64_t, common::SettingOptions{.legacy = true},
+    "-bytespersigop", int64_t, common::SettingOptions{},
     "Equivalent bytes per sigop in transactions for relay and mining (default: %u)">
     ::DefaultFn<[] { return nBytesPerSigOp; }>
     ::HelpArgs<DEFAULT_BYTES_PER_SIGOP>
-    ::Category<OptionsCategory::NODE_RELAY>;
+    ::Category<OptionsCategory::NODE_RELAY>
+    // Above this, a single sigop makes a transaction too large to be standard.
+    ::Range<0, MAX_STANDARD_TX_WEIGHT / WITNESS_SCALE_FACTOR>;
 
 using PrivateBroadcast = common::Setting<
     "-privatebroadcast", std::optional<bool>, common::SettingOptions{.legacy = true},
