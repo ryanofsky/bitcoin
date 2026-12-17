@@ -14,13 +14,16 @@
 namespace settings {
 
 using DbBatchSize = common::Setting<
-    "-dbbatchsize", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-dbbatchsize", std::optional<int64_t>, common::SettingOptions{.debug_only = true, .allow_disabled = false},
     "Maximum database write batch size in bytes (default: %u)">
-    ::HelpArgs<DEFAULT_DB_CACHE_BATCH>;
+    ::HelpArgs<DEFAULT_DB_CACHE_BATCH>
+    // Up to 1 GiB.
+    ::Range<0, int64_t{1} << 30>;
 
 using DbCrashRatio = common::Setting<
-    "-dbcrashratio", std::optional<int64_t>, common::SettingOptions{.legacy = true}>
-    ::Category<OptionsCategory::HIDDEN>;
+    "-dbcrashratio", std::optional<int>, common::SettingOptions{}>
+    ::Category<OptionsCategory::HIDDEN>
+    ::Min<0>;
 
 } // namespace settings
 

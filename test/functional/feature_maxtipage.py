@@ -56,9 +56,12 @@ class MaxTipAgeTest(BitcoinTestFramework):
             self.log.info(f"Test IBD with maximum tip age of {hours} hours (-maxtipage={maxtipage}).")
             self.test_maxtipage(maxtipage)
 
-        max_long_val = 9223372036854775807
-        self.log.info(f"Test IBD with highest allowable maximum tip age ({max_long_val}).")
-        self.test_maxtipage(max_long_val, test_deltas=False)
+        max_tip_age = 10 * 365 * 24 * 60 * 60
+        self.log.info(f"Test IBD with highest allowable maximum tip age ({max_tip_age}).")
+        self.restart_node(1, [f'-maxtipage={max_tip_age}'])
+        self.connect_nodes(0, 1)
+        self.generate(self.nodes[0], 1)
+        assert_equal(self.nodes[1].getblockchaininfo()['initialblockdownload'], False)
 
 
 if __name__ == '__main__':

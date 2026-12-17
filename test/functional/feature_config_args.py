@@ -545,6 +545,8 @@ class ConfArgsTest(BitcoinTestFramework):
         ("-maxreceivebuffer", 0, 1000000, True),
         ("-bantime", 1, 315360000, True),
         ("-timeout", 1, 3600000, True),
+        ("-maxtipage", 0, 315360000, True),
+        ("-dbbatchsize", 0, 1073741824, True),
     ]
 
     def test_numeric_ranges(self):

@@ -49,10 +49,12 @@ using MaxSigCacheSize = common::Setting<
     ::Category<OptionsCategory::DEBUG_TEST>;
 
 using MaxTipAge = common::Setting<
-    "-maxtipage=<n>", std::optional<int64_t>, common::SettingOptions{.legacy = true, .debug_only = true},
+    "-maxtipage=<n>", std::optional<int64_t>, common::SettingOptions{.debug_only = true, .allow_disabled = false},
     "Maximum tip age in seconds to consider node in initial block download (default: %u)">
     ::HelpArgs<Ticks<std::chrono::seconds>(DEFAULT_MAX_TIP_AGE)>
-    ::Category<OptionsCategory::DEBUG_TEST>;
+    ::Category<OptionsCategory::DEBUG_TEST>
+    // Up to ten years.
+    ::Range<0, 10 * 365 * 24 * 60 * 60>;
 
 } // namespace settings
 
