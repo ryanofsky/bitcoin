@@ -943,10 +943,9 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
 
         if (!parser.IsArgSet(key)) {
             desc += "unset";
-            BOOST_CHECK(!parser.IsArgNegated(key));
             BOOST_CHECK(!SettingToString(parser.GetSetting(key)));
             BOOST_CHECK(parser.GetSettingsList(key).empty());
-        } else if (parser.IsArgNegated(key)) {
+        } else if (parser.GetSetting(key).isFalse()) {
             desc += "negated";
             BOOST_CHECK_EQUAL(SettingToString(parser.GetSetting(key)).value_or("default"), "0");
             BOOST_CHECK(parser.GetSettingsList(key).empty());

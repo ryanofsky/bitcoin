@@ -168,7 +168,7 @@ static void SetupCliArgs(ArgsManager& argsman)
 
 std::optional<std::string> RpcWalletName(const ArgsManager& args)
 {
-    // Check IsArgNegated to return nullopt instead of "0" if -norpcwallet is specified
+    // Return nullopt instead of "0" if -norpcwallet is specified
     if (settings::RpcWallet::Value(args).isFalse()) return std::nullopt;
     return settings::RpcWallet::Get(args);
 }

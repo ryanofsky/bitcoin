@@ -71,10 +71,10 @@ static std::string SettingName(const std::string& arg)
 /**
  * Parse "name", "section.name", "noname", "section.noname" settings keys.
  *
- * @note Where an option was negated can be later checked using the
- * IsArgNegated() method. One use case for this is to have a way to disable
- * options that are not normally boolean (e.g. using -nodebuglogfile to request
- * that debug log output is not sent to any file at all).
+ * @note A negated option is stored as false, so code reading it can tell it
+ * was negated. One use case for this is to have a way to disable options that
+ * are not normally boolean (e.g. using -nodebuglogfile to request that debug
+ * log output is not sent to any file at all).
  */
 KeyInfo InterpretKey(std::string key)
 {
@@ -561,11 +561,6 @@ common::SettingsValue ArgsManager::GetPersistentSetting(const std::string& name)
         /*ignore_nonpersistent=*/true, /*get_chain_type=*/false);
 }
 
-bool ArgsManager::IsArgNegated(const std::string& strArg) const
-{
-    return GetSetting(strArg).isFalse();
-}
-
 std::optional<std::string> SettingToString(const common::SettingsValue& value)
 {
     if (value.isNull()) return std::nullopt;
@@ -681,13 +676,6 @@ void ArgsManager::AddArg(const std::string& name, const std::string& help, const
 
     if (info.network_only) {
         m_network_only_args.emplace(arg_name);
-    }
-}
-
-void ArgsManager::AddHiddenArgs(const std::vector<std::string>& names)
-{
-    for (const std::string& name : names) {
-        AddArg(name, "", OptionsCategory::HIDDEN);
     }
 }
 

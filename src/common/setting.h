@@ -241,8 +241,7 @@ struct Setting {
 
     //! Hidden accessor for registering the setting as a hidden setting, in
     //! OptionsCategory::HIDDEN and without help text. Hidden settings are
-    //! not listed in help output, so the help text is dropped, as it is for
-    //! settings registered with ArgsManager::AddHiddenArgs. This also means
+    //! not listed in help output, so the help text is dropped. This also means
     //! a program can register another program's setting as hidden without
     //! needing the functions and variables its help text is formatted with.
     using Hidden = Setting<summary, T, options, nullptr, nullptr, default_fn, OptionsCategory::HIDDEN>;

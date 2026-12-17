@@ -108,7 +108,9 @@ FUZZ_TARGET(system, .init = initialize_system)
                     }
                     hidden_arguments.push_back(hidden_argument);
                 }
-                args_manager.AddHiddenArgs(hidden_arguments);
+                for (const std::string& hidden_argument : hidden_arguments) {
+                    args_manager.AddArg(hidden_argument, "", OptionsCategory::HIDDEN);
+                }
             },
             [&] {
                 args_manager.ClearArgs();
@@ -148,7 +150,6 @@ FUZZ_TARGET(system, .init = initialize_system)
     }
     (void)args_manager.GetUnrecognizedSections();
     (void)args_manager.GetUnsuitableSectionOnlyArgs();
-    (void)args_manager.IsArgNegated(s1);
     (void)args_manager.IsArgSet(s1);
 
     (void)HelpRequested(args_manager);

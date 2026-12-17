@@ -191,7 +191,7 @@ void CheckLegacyConversions(const ArgsManager& args, const std::string& desc)
     CHECK_SAME(Legacy<fs::path>::Get(args, fs::path{"default"}), SettingToPath(value).value_or(fs::path{"default"}));
 
     CHECK_SAME(!Legacy<Unset>::Value(args).isNull(), args.IsArgSet("-s"));
-    CHECK_SAME(Legacy<Unset>::Value(args).isFalse(), args.IsArgNegated("-s"));
+    CHECK_SAME(Legacy<Unset>::Value(args).isFalse(), value.isFalse());
 
     // The As<> accessor retrieves the same values as a setting declared with
     // the type.
@@ -546,15 +546,14 @@ BOOST_AUTO_TEST_CASE(CheckedStoredValues)
         BOOST_CHECK_EQUAL(Checked<int64_t>::Get(args), 5);
     }
 
-    // ArgsManager methods can be called for checked settings.
+    // Values of checked settings are stored with their type.
     {
         ArgsManager args;
         Checked<bool>::Register(args);
         const char* argv[]{"unused", "-s"};
         std::string error;
         BOOST_REQUIRE(args.ParseParameters(2, argv, error));
-        BOOST_CHECK(args.IsArgSet("-s"));
-        BOOST_CHECK(!args.IsArgNegated("-s"));
+        BOOST_CHECK(Checked<bool>::Value(args).isTrue());
     }
 }
 
