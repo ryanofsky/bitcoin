@@ -541,6 +541,10 @@ class ConfArgsTest(BitcoinTestFramework):
         ("-limitdescendantcount", 0, 1000, True),
         ("-datacarriersize", 0, 1000000, True),
         ("-bytespersigop", 0, 100000, False),
+        ("-maxsendbuffer", 0, 1000000, True),
+        ("-maxreceivebuffer", 0, 1000000, True),
+        ("-bantime", 1, 315360000, True),
+        ("-timeout", 1, 3600000, True),
     ]
 
     def test_numeric_ranges(self):

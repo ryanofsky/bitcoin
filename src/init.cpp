@@ -1126,9 +1126,6 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     if (auto result{init::SetLoggingLevel(args)}; !result) return InitError(util::ErrorString(result));
 
     nConnectTimeout = settings::Timeout::Get(args);
-    if (nConnectTimeout <= 0) {
-        nConnectTimeout = DEFAULT_CONNECT_TIMEOUT;
-    }
 
     peer_connect_timeout = settings::PeerTimeout::Get(args);
     if (peer_connect_timeout <= 0) {

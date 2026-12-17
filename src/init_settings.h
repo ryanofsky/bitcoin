@@ -191,10 +191,12 @@ using AsMap = common::Setting<
     ::Category<OptionsCategory::CONNECTION>;
 
 using BanTime = common::Setting<
-    "-bantime=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-bantime=<n>", int64_t, common::SettingOptions{},
     "Default duration (in seconds) of manually configured bans (default: %u)">
     ::Default<DEFAULT_MISBEHAVING_BANTIME>
-    ::Category<OptionsCategory::CONNECTION>;
+    ::Category<OptionsCategory::CONNECTION>
+    // Up to ten years.
+    ::Range<1, 10 * 365 * 24 * 60 * 60>;
 
 using Bind = common::Setting<
     "-bind=<addr>[:<port>][=onion]", std::vector<std::string>, common::SettingOptions{.legacy = true, .network_only = true},
@@ -270,16 +272,18 @@ using InboundRelayPercent = common::Setting<
     ::Category<OptionsCategory::CONNECTION>;
 
 using MaxReceiveBuffer = common::Setting<
-    "-maxreceivebuffer=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-maxreceivebuffer=<n>", int64_t, common::SettingOptions{.allow_disabled = false},
     "Maximum per-connection receive buffer, <n>*1000 bytes (default: %u)">
     ::Default<DEFAULT_MAXRECEIVEBUFFER>
-    ::Category<OptionsCategory::CONNECTION>;
+    ::Category<OptionsCategory::CONNECTION>
+    ::Range<0, 1'000'000>;
 
 using MaxSendBuffer = common::Setting<
-    "-maxsendbuffer=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-maxsendbuffer=<n>", int64_t, common::SettingOptions{.allow_disabled = false},
     "Maximum per-connection memory usage for the send buffer, <n>*1000 bytes (default: %u)">
     ::Default<DEFAULT_MAXSENDBUFFER>
-    ::Category<OptionsCategory::CONNECTION>;
+    ::Category<OptionsCategory::CONNECTION>
+    ::Range<0, 1'000'000>;
 
 using MaxUploadTarget = common::Setting<
     "-maxuploadtarget=<n>", std::string, common::SettingOptions{.legacy = true},
@@ -359,10 +363,12 @@ using NetworkActive = common::Setting<
     ::Category<OptionsCategory::CONNECTION>;
 
 using Timeout = common::Setting<
-    "-timeout=<n>", int64_t, common::SettingOptions{.legacy = true},
+    "-timeout=<n>", int64_t, common::SettingOptions{},
     "Specify socket connection timeout in milliseconds. If an initial attempt to connect is unsuccessful after this amount of time, drop it (minimum: 1, default: %d)">
     ::Default<DEFAULT_CONNECT_TIMEOUT>
-    ::Category<OptionsCategory::CONNECTION>;
+    ::Category<OptionsCategory::CONNECTION>
+    // Up to one hour.
+    ::Range<1, 60 * 60 * 1000>;
 
 using PeerTimeout = common::Setting<
     "-peertimeout=<n>", int64_t, common::SettingOptions{.legacy = true, .debug_only = true},
