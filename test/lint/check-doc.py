@@ -16,7 +16,7 @@ import re
 # with the setting name, or through Setting types declared in settings
 # namespaces in _settings.h files. Both forms can be used in the same program,
 # so both are checked, after mapping Setting types to setting names.
-REGEX_ARG = r'\b(?:GetArg|GetArgs|GetBoolArg|GetIntArg|GetPathArg|IsArgSet|get_net)(?:<[^()]*>)?\("(-[^"]+)"'
+REGEX_ARG = r'\b(?:GetArg|GetArgs|GetBoolArg|GetIntArg|GetPathArg|get_net)(?:<[^()]*>)?\("(-[^"]+)"'
 REGEX_DOC = r'AddArg\("(-[^"=]+?)(?:=|")'
 # Declaration of a Setting type, capturing the type name and the setting name.
 # The name may have no leading dash, as for bitcoin-tx commands. The summary

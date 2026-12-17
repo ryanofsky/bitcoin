@@ -294,14 +294,6 @@ public:
     void ClearPathCache() EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
 
     /**
-     * Return true if the given argument has been manually set
-     *
-     * @param strArg Argument to get (e.g. "-foo")
-     * @return true if the argument has been set
-     */
-    bool IsArgSet(const std::string& strArg) const EXCLUSIVE_LOCKS_REQUIRED(!cs_args);
-
-    /**
      * Set an argument if it doesn't already have a value
      *
      * @param strArg Argument to set (e.g. "-foo")

@@ -334,7 +334,7 @@ BOOST_AUTO_TEST_CASE(util_GetBoolArg)
 
     // Each letter should be set.
     for (const char opt : "abcdef")
-        BOOST_CHECK(testArgs.IsArgSet({'-', opt}) || !opt);
+        BOOST_CHECK(!testArgs.GetSetting({'-', opt}).isNull() || !opt);
 
     // Nothing else should be in the map
     testArgs.LockSettings([&](const common::Settings& s) {
@@ -941,7 +941,7 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
 
         desc += " || ";
 
-        if (!parser.IsArgSet(key)) {
+        if (parser.GetSetting(key).isNull()) {
             desc += "unset";
             BOOST_CHECK(!SettingToString(parser.GetSetting(key)));
             BOOST_CHECK(parser.GetSettingsList(key).empty());
@@ -992,7 +992,7 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
     //
     // Results file is formatted like:
     //
-    //   <input> || <IsArgSet/IsArgNegated/GetArg output> | <GetArgs output> | <GetUnsuitableSectionOnlyArgs output>
+    //   <input> || <GetSetting output> | <GetArgs output> | <GetUnsuitableSectionOnlyArgs output>
     BOOST_CHECK_EQUAL(out_sha_hex, "519f556a4df8f8f98bfa9949192f47439505ff47207da052fbaca3e307039dd9");
 }
 

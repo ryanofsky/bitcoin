@@ -150,7 +150,6 @@ FUZZ_TARGET(system, .init = initialize_system)
     }
     (void)args_manager.GetUnrecognizedSections();
     (void)args_manager.GetUnsuitableSectionOnlyArgs();
-    (void)args_manager.IsArgSet(s1);
 
     (void)HelpRequested(args_manager);
 }
